@@ -1,0 +1,781 @@
+<?xml version='1.0' encoding='utf-8'?>
+<window id="3700" type="dialog">
+  <defaultcontrol>2</defaultcontrol>
+  <controls>
+    <control type="image">
+      <posx>0</posx>
+      <posy>0</posy>
+      <width>1280</width>
+      <height>720</height>
+      <texture>jf-player-vignette.png</texture>
+    </control>
+    <control type="label">
+      <posx>74</posx>
+      <posy>517</posy>
+      <width>330</width>
+      <height>38</height>
+      <label>$INFO[Window(Home).Property(jf.currenttime)]</label>
+      <font>font12</font>
+      <textcolor>fff4f4f7</textcolor>
+      <shadowcolor>b0000000</shadowcolor>
+      <aligny>center</aligny>
+    </control>
+    <control type="label">
+      <posx>1206</posx>
+      <posy>517</posy>
+      <width>330</width>
+      <height>38</height>
+      <label>$INFO[Window(Home).Property(jf.totaltime)]</label>
+      <font>font12</font>
+      <textcolor>fff4f4f7</textcolor>
+      <shadowcolor>b0000000</shadowcolor>
+      <aligny>center</aligny>
+      <align>right</align>
+    </control>
+    <control type="image" id="26">
+      <posx>74</posx>
+      <posy>565</posy>
+      <width>1132</width>
+      <height>6</height>
+      <texture colordiffuse="ff44444c">jf-white.png</texture>
+    </control>
+    <control type="progress" id="22">
+      <posx>74</posx>
+      <posy>565</posy>
+      <width>1132</width>
+      <height>6</height>
+      <texturebg>jf-track-clear.png</texturebg>
+      <midtexture colordiffuse="ff8a8a94">jf-white.png</midtexture>
+      <visible>StringCompare(Window(Home).Property(jf.bufferknown),1)</visible>
+    </control>
+    <control type="progress" id="21">
+      <posx>74</posx>
+      <posy>565</posy>
+      <width>1132</width>
+      <height>6</height>
+      <texturebg>jf-track-clear.png</texturebg>
+      <midtexture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</midtexture>
+    </control>
+    <control type="button" id="1">
+      <posx>74</posx>
+      <posy>593</posy>
+      <width>64</width>
+      <height>64</height>
+      <label />
+      <font>font12b</font>
+      <textcolor>fff4f4f7</textcolor>
+      <focusedcolor>ffffffff</focusedcolor>
+      <textoffsetx>0</textoffsetx>
+      <aligny>center</aligny>
+      <onleft>6</onleft>
+      <onright>2</onright>
+      <onup>20</onup>
+      <ondown>1</ondown>
+      <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-clear.png</texturefocus>
+      <texturenofocus border="8">jf-clear.png</texturenofocus>
+    </control>
+    <control type="image">
+      <posx>88</posx>
+      <posy>607</posy>
+      <width>36</width>
+      <height>36</height>
+      <texture>jf-icon-back.png</texture>
+    </control>
+    <control type="image">
+      <posx>86</posx>
+      <posy>657</posy>
+      <width>40</width>
+      <height>3</height>
+      <texture colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-white.png</texture>
+      <visible>Control.HasFocus(1)</visible>
+    </control>
+    <control type="button" id="2">
+      <posx>170</posx>
+      <posy>593</posy>
+      <width>64</width>
+      <height>64</height>
+      <label />
+      <font>font12b</font>
+      <textcolor>fff4f4f7</textcolor>
+      <focusedcolor>ffffffff</focusedcolor>
+      <textoffsetx>0</textoffsetx>
+      <aligny>center</aligny>
+      <onleft>1</onleft>
+      <onright>3</onright>
+      <onup>20</onup>
+      <ondown>2</ondown>
+      <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-clear.png</texturefocus>
+      <texturenofocus border="8">jf-clear.png</texturenofocus>
+    </control>
+    <control type="image">
+      <posx>184</posx>
+      <posy>607</posy>
+      <width>36</width>
+      <height>36</height>
+      <texture>jf-icon-play.png</texture>
+      <visible>StringCompare(Window(Home).Property(jf.paused),1)</visible>
+    </control>
+    <control type="image">
+      <posx>184</posx>
+      <posy>607</posy>
+      <width>36</width>
+      <height>36</height>
+      <texture>jf-icon-pause.png</texture>
+      <visible>!StringCompare(Window(Home).Property(jf.paused),1)</visible>
+    </control>
+    <control type="image">
+      <posx>182</posx>
+      <posy>657</posy>
+      <width>40</width>
+      <height>3</height>
+      <texture colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-white.png</texture>
+      <visible>Control.HasFocus(2)</visible>
+    </control>
+    <control type="button" id="3">
+      <posx>266</posx>
+      <posy>593</posy>
+      <width>64</width>
+      <height>64</height>
+      <label />
+      <font>font12b</font>
+      <textcolor>fff4f4f7</textcolor>
+      <focusedcolor>ffffffff</focusedcolor>
+      <textoffsetx>0</textoffsetx>
+      <aligny>center</aligny>
+      <onleft>2</onleft>
+      <onright>4</onright>
+      <onup>20</onup>
+      <ondown>3</ondown>
+      <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-clear.png</texturefocus>
+      <texturenofocus border="8">jf-clear.png</texturenofocus>
+    </control>
+    <control type="image">
+      <posx>280</posx>
+      <posy>607</posy>
+      <width>36</width>
+      <height>36</height>
+      <texture>jf-icon-forward.png</texture>
+    </control>
+    <control type="image">
+      <posx>278</posx>
+      <posy>657</posy>
+      <width>40</width>
+      <height>3</height>
+      <texture colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-white.png</texture>
+      <visible>Control.HasFocus(3)</visible>
+    </control>
+    <control type="button" id="4">
+      <posx>362</posx>
+      <posy>593</posy>
+      <width>64</width>
+      <height>64</height>
+      <label />
+      <font>font12b</font>
+      <textcolor>fff4f4f7</textcolor>
+      <focusedcolor>ffffffff</focusedcolor>
+      <textoffsetx>0</textoffsetx>
+      <aligny>center</aligny>
+      <onleft>3</onleft>
+      <onright>5</onright>
+      <onup>20</onup>
+      <ondown>4</ondown>
+      <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-clear.png</texturefocus>
+      <texturenofocus border="8">jf-clear.png</texturenofocus>
+      <visible>StringCompare(Window(Home).Property(jf.hasnext),1)</visible>
+      <enable>StringCompare(Window(Home).Property(jf.hasnext),1)</enable>
+    </control>
+    <control type="image">
+      <posx>376</posx>
+      <posy>607</posy>
+      <width>36</width>
+      <height>36</height>
+      <texture>jf-icon-next.png</texture>
+      <visible>StringCompare(Window(Home).Property(jf.hasnext),1)</visible>
+    </control>
+    <control type="image">
+      <posx>374</posx>
+      <posy>657</posy>
+      <width>40</width>
+      <height>3</height>
+      <texture colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-white.png</texture>
+      <visible>Control.HasFocus(4)</visible>
+    </control>
+    <control type="button" id="5">
+      <posx>1014</posx>
+      <posy>593</posy>
+      <width>64</width>
+      <height>64</height>
+      <label />
+      <font>font12b</font>
+      <textcolor>fff4f4f7</textcolor>
+      <focusedcolor>ffffffff</focusedcolor>
+      <textoffsetx>0</textoffsetx>
+      <aligny>center</aligny>
+      <onleft>4</onleft>
+      <onright>6</onright>
+      <onup>20</onup>
+      <ondown>5</ondown>
+      <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-clear.png</texturefocus>
+      <texturenofocus border="8">jf-clear.png</texturenofocus>
+    </control>
+    <control type="image">
+      <posx>1028</posx>
+      <posy>607</posy>
+      <width>36</width>
+      <height>36</height>
+      <texture>jf-icon-quality.png</texture>
+    </control>
+    <control type="image">
+      <posx>1026</posx>
+      <posy>657</posy>
+      <width>40</width>
+      <height>3</height>
+      <texture colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-white.png</texture>
+      <visible>Control.HasFocus(5)</visible>
+    </control>
+    <control type="button" id="6">
+      <posx>1110</posx>
+      <posy>593</posy>
+      <width>64</width>
+      <height>64</height>
+      <label />
+      <font>font12b</font>
+      <textcolor>fff4f4f7</textcolor>
+      <focusedcolor>ffffffff</focusedcolor>
+      <textoffsetx>0</textoffsetx>
+      <aligny>center</aligny>
+      <onleft>5</onleft>
+      <onright>1</onright>
+      <onup>20</onup>
+      <ondown>6</ondown>
+      <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-clear.png</texturefocus>
+      <texturenofocus border="8">jf-clear.png</texturenofocus>
+    </control>
+    <control type="image">
+      <posx>1124</posx>
+      <posy>607</posy>
+      <width>36</width>
+      <height>36</height>
+      <texture>jf-icon-subtitles.png</texture>
+    </control>
+    <control type="image">
+      <posx>1122</posx>
+      <posy>657</posy>
+      <width>40</width>
+      <height>3</height>
+      <texture colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-white.png</texture>
+      <visible>Control.HasFocus(6)</visible>
+    </control>
+    <control type="button" id="20">
+      <posx>74</posx>
+      <posy>550</posy>
+      <width>1132</width>
+      <height>36</height>
+      <label />
+      <font>font12b</font>
+      <textcolor>fff4f4f7</textcolor>
+      <focusedcolor>ffffffff</focusedcolor>
+      <textoffsetx>0</textoffsetx>
+      <aligny>center</aligny>
+      <onleft>20</onleft>
+      <onright>20</onright>
+      <onup>2</onup>
+      <ondown>2</ondown>
+      <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-clear.png</texturefocus>
+      <texturenofocus border="8">jf-clear.png</texturenofocus>
+    </control>
+    <control type="image" id="24">
+      <posx>74</posx>
+      <posy>561</posy>
+      <width>14</width>
+      <height>14</height>
+      <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-timeline-knob.png</texture>
+    </control>
+    <control type="image" id="30">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="31">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="32">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="33">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="34">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="35">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="36">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="37">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="38">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="39">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="40">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="41">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="42">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="43">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="44">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="45">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="46">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="47">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="48">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="49">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="50">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="51">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="52">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="53">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="54">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="55">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="56">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="57">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="58">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="59">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="60">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="61">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="62">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="63">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="64">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="65">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="66">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="67">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="68">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="69">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="70">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="71">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="72">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="73">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="74">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="75">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="76">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="77">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="78">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="79">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="80">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="81">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="82">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="83">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="84">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="85">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="86">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="87">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="88">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="89">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="90">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="91">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="92">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="image" id="93">
+      <posx>74</posx>
+      <posy>565.5</posy>
+      <width>5</width>
+      <height>5</height>
+      <texture colordiffuse="ffdddddf">jf-dot.png</texture>
+    </control>
+    <control type="label">
+      <posx>438</posx>
+      <posy>593</posy>
+      <width>540</width>
+      <height>34</height>
+      <label>$INFO[Window(Home).Property(jf.chapter)]</label>
+      <font>fontSmall</font>
+      <textcolor>ffccccd2</textcolor>
+      <shadowcolor>b0000000</shadowcolor>
+      <aligny>center</aligny>
+      <visible>Control.HasFocus(20)</visible>
+    </control>
+    <control type="label">
+      <posx>684</posx>
+      <posy>48</posy>
+      <width>520</width>
+      <height>44</height>
+      <label>$INFO[Window(Home).Property(jf.playtitle)]</label>
+      <font>font18b</font>
+      <textcolor>fff4f4f7</textcolor>
+      <shadowcolor>b0000000</shadowcolor>
+      <aligny>center</aligny>
+      <align>right</align>
+    </control>
+    <control type="label">
+      <posx>644</posx>
+      <posy>96</posy>
+      <width>560</width>
+      <height>36</height>
+      <label>$INFO[Window(Home).Property(jf.playepisode)]</label>
+      <font>fontSmall</font>
+      <textcolor>fff4f4f7</textcolor>
+      <shadowcolor>b0000000</shadowcolor>
+      <aligny>center</aligny>
+      <align>right</align>
+    </control>
+  </controls>
+  <animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>
+  <animation effect="fade" start="100" end="0" time="180">WindowClose</animation>
+</window>

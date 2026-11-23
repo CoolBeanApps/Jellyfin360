@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8'?>
+<window id="3702" type="dialog">
+  <defaultcontrol>3</defaultcontrol>
+  <controls>
+    <control type="image">
+      <posx>0</posx>
+      <posy>0</posy>
+      <width>1280</width>
+      <height>720</height>
+      <texture>jf-player-vignette.png</texture>
+    </control>
+    <control type="image">
+      <posx>742</posx>
+      <posy>240</posy>
+      <width>468</width>
+      <height>304</height>
+      <texture>jf-panel.png</texture>
+    </control>
+    <control type="label" id="1">
+      <posx>766</posx>
+      <posy>252</posy>
+      <width>418</width>
+      <height>38</height>
+      <label />
+      <font>font13</font>
+      <textcolor>fff4f4f7</textcolor>
+      <aligny>center</aligny>
+    </control>
+    <control type="image">
+      <posx>766</posx>
+      <posy>300</posy>
+      <width>418</width>
+      <height>2</height>
+      <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texture>
+    </control>
+    <control type="list" id="3">
+      <posx>766</posx>
+      <posy>312</posy>
+      <width>418</width>
+      <height>216</height>
+      <onleft>3</onleft>
+      <onright>3</onright>
+      <onup>3</onup>
+      <ondown>3</ondown>
+      <scrolltime>180</scrolltime>
+      <itemlayout height="54">
+        <control type="label">
+          <posx>12</posx>
+          <posy>0</posy>
+          <width>394</width>
+          <height>50</height>
+          <label>$INFO[ListItem.Label]</label>
+          <font>font12</font>
+          <textcolor>fff4f4f7</textcolor>
+          <aligny>center</aligny>
+          <scroll>false</scroll>
+        </control>
+      </itemlayout>
+      <focusedlayout height="54">
+        <control type="image">
+          <posx>0</posx>
+          <posy>0</posy>
+          <width>418</width>
+          <height>50</height>
+          <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texture>
+        </control>
+        <control type="label">
+          <posx>12</posx>
+          <posy>0</posy>
+          <width>394</width>
+          <height>50</height>
+          <label>$INFO[ListItem.Label]</label>
+          <font>font12</font>
+          <textcolor>ff121214</textcolor>
+          <aligny>center</aligny>
+          <scroll>true</scroll>
+        </control>
+      </focusedlayout>
+    </control>
+  </controls>
+  <animation effect="fade" start="0" end="100" time="160">WindowOpen</animation>
+  <animation effect="fade" start="100" end="0" time="160">WindowClose</animation>
+</window>

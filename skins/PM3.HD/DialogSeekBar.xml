@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<window id="115">
+  <defaultcontrol>1</defaultcontrol>
+  <visible>false</visible>
+  <controls>
+    <control type="label" id="1">
+      <posx>820</posx>
+      <posy>30</posy>
+      <width>390</width>
+      <height>38</height>
+      <label>$INFO[Window(Home).Property(jf.bufferstatus)]</label>
+      <font>font12</font>
+      <textcolor>fff4f4f7</textcolor>
+      <shadowcolor>ff000000</shadowcolor>
+      <aligny>center</aligny>
+      <align>right</align>
+    </control>
+  </controls>
+</window>

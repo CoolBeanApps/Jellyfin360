@@ -1,0 +1,295 @@
+<?xml version='1.0' encoding='utf-8'?>
+<window id="3705">
+  <defaultcontrol>2</defaultcontrol>
+  <allowoverlay>no</allowoverlay>
+  <controls>
+    <control type="image">
+      <posx>0</posx>
+      <posy>0</posy>
+      <width>1280</width>
+      <height>720</height>
+      <texture>jf-background.png</texture>
+    </control>
+    <control type="image">
+      <posx>0</posx>
+      <posy>0</posy>
+      <width>1280</width>
+      <height>720</height>
+      <visible>StringCompare(Window(Home).Property(jf.musicView),backdrop)</visible>
+      <texture colordiffuse="b0ffffff" background="true">$INFO[Window(Home).Property(jf.musiccover)]</texture>
+      <aspectratio>scale</aspectratio>
+    </control>
+    <control type="image">
+      <posx>0</posx>
+      <posy>0</posy>
+      <width>1280</width>
+      <height>720</height>
+      <texture>jf-hero-shade.png</texture>
+    </control>
+    <control type="label">
+      <posx>64</posx>
+      <posy>22</posy>
+      <width>250</width>
+      <height>32</height>
+      <label>NOW PLAYING</label>
+      <font>fontSmall</font>
+      <textcolor>ffb7b7c3</textcolor>
+      <shadowcolor>ff000000</shadowcolor>
+      <aligny>center</aligny>
+    </control>
+    <control type="label">
+      <posx>1196</posx>
+      <posy>22</posy>
+      <width>296</width>
+      <height>32</height>
+      <label>$INFO[Window(Home).Property(jf.musicViewLabel)]</label>
+      <font>fontSmall</font>
+      <textcolor>ffb7b7c3</textcolor>
+      <shadowcolor>ff000000</shadowcolor>
+      <aligny>center</aligny>
+      <align>right</align>
+    </control>
+    <control type="group" id="1710">
+      <posx>0</posx>
+      <posy>0</posy>
+      <width>1280</width>
+      <height>720</height>
+      <visible>StringCompare(Window(Home).Property(jf.musicView),cover)</visible>
+      <control type="image">
+        <posx>480</posx>
+        <posy>88</posy>
+        <width>320</width>
+        <height>320</height>
+        <texture background="true" fallback="jf-square-fallback.png" diffuse="jf-rounded-square-mask.png">$INFO[Window(Home).Property(jf.musiccover)]</texture>
+        <aspectratio>keep</aspectratio>
+      </control>
+      <control type="label">
+        <posx>180</posx>
+        <posy>420</posy>
+        <width>920</width>
+        <height>42</height>
+        <label>$INFO[Window(Home).Property(jf.musictitle)]</label>
+        <font>fontTitle</font>
+        <textcolor>fff4f4f7</textcolor>
+        <shadowcolor>ff000000</shadowcolor>
+        <aligny>center</aligny>
+        <align>center</align>
+        <scroll>true</scroll>
+        <scrollspeed>25</scrollspeed>
+      </control>
+      <control type="label">
+        <posx>180</posx>
+        <posy>466</posy>
+        <width>920</width>
+        <height>28</height>
+        <label>$INFO[Window(Home).Property(jf.musicartist)]</label>
+        <font>fontDetail</font>
+        <textcolor>fff4f4f7</textcolor>
+        <shadowcolor>ff000000</shadowcolor>
+        <aligny>center</aligny>
+        <align>center</align>
+        <scroll>true</scroll>
+        <scrollspeed>25</scrollspeed>
+      </control>
+      <control type="label">
+        <posx>180</posx>
+        <posy>498</posy>
+        <width>920</width>
+        <height>26</height>
+        <label>$INFO[Window(Home).Property(jf.musicalbum)]</label>
+        <font>fontSmall</font>
+        <textcolor>ffb7b7c3</textcolor>
+        <shadowcolor>ff000000</shadowcolor>
+        <aligny>center</aligny>
+        <align>center</align>
+        <scroll>true</scroll>
+        <scrollspeed>25</scrollspeed>
+      </control>
+    </control>
+    <control type="group" id="1711">
+      <posx>0</posx>
+      <posy>0</posy>
+      <width>1280</width>
+      <height>720</height>
+      <visible>StringCompare(Window(Home).Property(jf.musicView),split)</visible>
+      <control type="image">
+        <posx>84</posx>
+        <posy>112</posy>
+        <width>396</width>
+        <height>396</height>
+        <texture background="true" fallback="jf-square-fallback.png" diffuse="jf-rounded-square-mask.png">$INFO[Window(Home).Property(jf.musiccover)]</texture>
+        <aspectratio>keep</aspectratio>
+      </control>
+      <control type="label">
+        <posx>560</posx>
+        <posy>164</posy>
+        <width>636</width>
+        <height>100</height>
+        <label>$INFO[Window(Home).Property(jf.musictitle)]</label>
+        <font>fontTitle</font>
+        <textcolor>fff4f4f7</textcolor>
+        <shadowcolor>ff000000</shadowcolor>
+        <aligny>center</aligny>
+        <scroll>true</scroll>
+      </control>
+      <control type="label">
+        <posx>564</posx>
+        <posy>280</posy>
+        <width>632</width>
+        <height>42</height>
+        <label>$INFO[Window(Home).Property(jf.musicartist)]</label>
+        <font>font18</font>
+        <textcolor>fff4f4f7</textcolor>
+        <shadowcolor>ff000000</shadowcolor>
+        <aligny>center</aligny>
+        <scroll>true</scroll>
+        <scrollspeed>25</scrollspeed>
+      </control>
+      <control type="label">
+        <posx>564</posx>
+        <posy>334</posy>
+        <width>632</width>
+        <height>36</height>
+        <label>$INFO[Window(Home).Property(jf.musicalbum)]</label>
+        <font>fontDetail</font>
+        <textcolor>ffb7b7c3</textcolor>
+        <shadowcolor>ff000000</shadowcolor>
+        <aligny>center</aligny>
+        <scroll>true</scroll>
+        <scrollspeed>25</scrollspeed>
+      </control>
+    </control>
+    <control type="group" id="1712">
+      <posx>0</posx>
+      <posy>0</posy>
+      <width>1280</width>
+      <height>720</height>
+      <visible>StringCompare(Window(Home).Property(jf.musicView),backdrop)</visible>
+      <control type="label">
+        <posx>84</posx>
+        <posy>332</posy>
+        <width>1112</width>
+        <height>116</height>
+        <label>$INFO[Window(Home).Property(jf.musictitle)]</label>
+        <font>fontHero</font>
+        <textcolor>fff4f4f7</textcolor>
+        <shadowcolor>ff000000</shadowcolor>
+        <aligny>center</aligny>
+        <scroll>true</scroll>
+      </control>
+      <control type="label">
+        <posx>88</posx>
+        <posy>466</posy>
+        <width>1108</width>
+        <height>38</height>
+        <label>$INFO[Window(Home).Property(jf.musicartist)]</label>
+        <font>font18</font>
+        <textcolor>fff4f4f7</textcolor>
+        <shadowcolor>ff000000</shadowcolor>
+        <aligny>center</aligny>
+        <scroll>true</scroll>
+        <scrollspeed>25</scrollspeed>
+      </control>
+      <control type="label">
+        <posx>88</posx>
+        <posy>510</posy>
+        <width>1108</width>
+        <height>28</height>
+        <label>$INFO[Window(Home).Property(jf.musicalbum)]</label>
+        <font>fontDetail</font>
+        <textcolor>ffceced6</textcolor>
+        <shadowcolor>ff000000</shadowcolor>
+        <aligny>center</aligny>
+        <scroll>true</scroll>
+        <scrollspeed>25</scrollspeed>
+      </control>
+    </control>
+    <control type="label">
+      <posx>360</posx>
+      <posy>22</posy>
+      <width>520</width>
+      <height>32</height>
+      <label>$INFO[Window(Home).Property(jf.musicqueue)]</label>
+      <font>fontSmall</font>
+      <textcolor>fff4f4f7</textcolor>
+      <shadowcolor>ff000000</shadowcolor>
+      <aligny>center</aligny>
+      <align>center</align>
+      <scroll>true</scroll>
+    </control>
+    <control type="label">
+      <posx>84</posx>
+      <posy>56</posy>
+      <width>1112</width>
+      <height>24</height>
+      <label>$INFO[Window(Home).Property(jf.musicnext)]</label>
+      <font>fontSmall</font>
+      <textcolor>fff4f4f7</textcolor>
+      <shadowcolor>ff000000</shadowcolor>
+      <aligny>center</aligny>
+      <scroll>true</scroll>
+    </control>
+    <control type="label">
+      <posx>84</posx>
+      <posy>618</posy>
+      <width>230</width>
+      <height>30</height>
+      <label>$INFO[Window(Home).Property(jf.currenttime)]</label>
+      <font>fontSmall</font>
+      <textcolor>fff4f4f7</textcolor>
+      <shadowcolor>ff000000</shadowcolor>
+      <aligny>center</aligny>
+      <scroll>true</scroll>
+    </control>
+    <control type="label">
+      <posx>1196</posx>
+      <posy>618</posy>
+      <width>230</width>
+      <height>30</height>
+      <label>$INFO[Window(Home).Property(jf.totaltime)]</label>
+      <font>fontSmall</font>
+      <textcolor>fff4f4f7</textcolor>
+      <shadowcolor>ff000000</shadowcolor>
+      <aligny>center</aligny>
+      <scroll>true</scroll>
+      <align>right</align>
+    </control>
+    <control type="button" id="20">
+      <posx>84</posx>
+      <posy>650</posy>
+      <width>1112</width>
+      <height>40</height>
+      <label />
+      <font>fontSmall</font>
+      <onleft>20</onleft>
+      <onright>20</onright>
+      <onup>2</onup>
+      <ondown>2</ondown>
+      <texturefocus>jf-clear.png</texturefocus>
+      <texturenofocus>jf-clear.png</texturenofocus>
+    </control>
+    <control type="image">
+      <posx>84</posx>
+      <posy>667</posy>
+      <width>1112</width>
+      <height>5</height>
+      <texture colordiffuse="ff44444c">jf-white.png</texture>
+    </control>
+    <control type="progress" id="21">
+      <posx>84</posx>
+      <posy>667</posy>
+      <width>1112</width>
+      <height>5</height>
+      <texturebg>jf-track-clear.png</texturebg>
+      <midtexture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</midtexture>
+    </control>
+    <control type="image" id="24">
+      <posx>84</posx>
+      <posy>663</posy>
+      <width>12</width>
+      <height>12</height>
+      <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-dot.png</texture>
+    </control>
+  </controls>
+  <animation effect="fade" start="0" end="100" time="350">WindowOpen</animation>
+</window>

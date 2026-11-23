@@ -1,0 +1,172 @@
+<?xml version='1.0' encoding='utf-8'?>
+<window id="3703" type="dialog">
+  <controls>
+    <control type="image">
+      <posx>0</posx>
+      <posy>0</posy>
+      <width>1280</width>
+      <height>720</height>
+      <texture>jf-background.png</texture>
+    </control>
+    <control type="group">
+      <posx>0</posx>
+      <posy>0</posy>
+      <width>1280</width>
+      <height>720</height>
+      <visible>StringCompare(Window(Home).Property(jf.artslot),A)</visible>
+      <animation effect="fade" start="0" end="100" time="1100">Visible</animation>
+      <animation effect="fade" start="100" end="0" time="1100">Hidden</animation>
+      <control type="image">
+        <posx>-48</posx>
+        <posy>-24</posy>
+        <width>1376</width>
+        <height>774</height>
+        <texture background="true" fallback="jf-background.png">$INFO[Window(Home).Property(jf.artAimage)]</texture>
+        <aspectratio>scale</aspectratio>
+        <animation effect="slide" start="-24,0" end="24,0" time="14500" tween="linear" condition="StringCompare(Window(Home).Property(jf.artslot),A)">Conditional</animation>
+      </control>
+      <control type="image">
+        <posx>0</posx>
+        <posy>0</posy>
+        <width>1280</width>
+        <height>720</height>
+        <texture>jf-hero-shade.png</texture>
+      </control>
+      <control type="label">
+        <posx>92</posx>
+        <posy>365</posy>
+        <width>820</width>
+        <height>94</height>
+        <label>$INFO[Window(Home).Property(jf.artAtitle)]</label>
+        <font>fontHero</font>
+        <textcolor>fff4f4f7</textcolor>
+        <shadowcolor>b0000000</shadowcolor>
+        <aligny>center</aligny>
+        <wrapmultiline>true</wrapmultiline>
+      </control>
+      <control type="label">
+        <posx>96</posx>
+        <posy>470</posy>
+        <width>1050</width>
+        <height>36</height>
+        <label>$INFO[Window(Home).Property(jf.artAmeta)]</label>
+        <font>fontSmall</font>
+        <textcolor>ffceced6</textcolor>
+        <shadowcolor>b0000000</shadowcolor>
+        <aligny>center</aligny>
+      </control>
+      <control type="textbox">
+        <posx>96</posx>
+        <posy>518</posy>
+        <width>810</width>
+        <height>76</height>
+        <label>$INFO[Window(Home).Property(jf.artAplot)]</label>
+        <font>font12</font>
+        <textcolor>fff4f4f7</textcolor>
+        <shadowcolor>b0000000</shadowcolor>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>96</posx>
+        <posy>610</posy>
+        <width>1040</width>
+        <height>48</height>
+        <label>$INFO[Window(Home).Property(jf.artAcredits)]</label>
+        <font>fontSmall</font>
+        <textcolor>ffbdbdc8</textcolor>
+        <shadowcolor>b0000000</shadowcolor>
+        <autoscroll>false</autoscroll>
+      </control>
+    </control>
+    <control type="group">
+      <posx>0</posx>
+      <posy>0</posy>
+      <width>1280</width>
+      <height>720</height>
+      <visible>StringCompare(Window(Home).Property(jf.artslot),B)</visible>
+      <animation effect="fade" start="0" end="100" time="1100">Visible</animation>
+      <animation effect="fade" start="100" end="0" time="1100">Hidden</animation>
+      <control type="image">
+        <posx>-48</posx>
+        <posy>-24</posy>
+        <width>1376</width>
+        <height>774</height>
+        <texture background="true" fallback="jf-background.png">$INFO[Window(Home).Property(jf.artBimage)]</texture>
+        <aspectratio>scale</aspectratio>
+        <animation effect="slide" start="24,0" end="-24,0" time="14500" tween="linear" condition="StringCompare(Window(Home).Property(jf.artslot),B)">Conditional</animation>
+      </control>
+      <control type="image">
+        <posx>0</posx>
+        <posy>0</posy>
+        <width>1280</width>
+        <height>720</height>
+        <texture>jf-hero-shade.png</texture>
+      </control>
+      <control type="label">
+        <posx>92</posx>
+        <posy>365</posy>
+        <width>820</width>
+        <height>94</height>
+        <label>$INFO[Window(Home).Property(jf.artBtitle)]</label>
+        <font>fontHero</font>
+        <textcolor>fff4f4f7</textcolor>
+        <shadowcolor>b0000000</shadowcolor>
+        <aligny>center</aligny>
+        <wrapmultiline>true</wrapmultiline>
+      </control>
+      <control type="label">
+        <posx>96</posx>
+        <posy>470</posy>
+        <width>1050</width>
+        <height>36</height>
+        <label>$INFO[Window(Home).Property(jf.artBmeta)]</label>
+        <font>fontSmall</font>
+        <textcolor>ffceced6</textcolor>
+        <shadowcolor>b0000000</shadowcolor>
+        <aligny>center</aligny>
+      </control>
+      <control type="textbox">
+        <posx>96</posx>
+        <posy>518</posy>
+        <width>810</width>
+        <height>76</height>
+        <label>$INFO[Window(Home).Property(jf.artBplot)]</label>
+        <font>font12</font>
+        <textcolor>fff4f4f7</textcolor>
+        <shadowcolor>b0000000</shadowcolor>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>96</posx>
+        <posy>610</posy>
+        <width>1040</width>
+        <height>48</height>
+        <label>$INFO[Window(Home).Property(jf.artBcredits)]</label>
+        <font>fontSmall</font>
+        <textcolor>ffbdbdc8</textcolor>
+        <shadowcolor>b0000000</shadowcolor>
+        <autoscroll>false</autoscroll>
+      </control>
+    </control>
+    <control type="label">
+      <posx>94</posx>
+      <posy>40</posy>
+      <width>1000</width>
+      <height>36</height>
+      <label>Paused  •  Press any button to return</label>
+      <font>fontSmall</font>
+      <textcolor>ffceced6</textcolor>
+      <shadowcolor>b0000000</shadowcolor>
+      <aligny>center</aligny>
+    </control>
+    <control type="image">
+      <posx>1142</posx>
+      <posy>630</posy>
+      <width>44</width>
+      <height>44</height>
+      <texture>jf-mark.png</texture>
+    </control>
+  </controls>
+  <animation effect="fade" start="0" end="100" time="900">WindowOpen</animation>
+  <animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
+</window>

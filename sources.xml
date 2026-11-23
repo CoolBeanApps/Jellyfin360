@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sources><video><default>Jellyfin</default><source><name>Jellyfin</name><path>jellyfin://root/</path></source></video><music><default>Jellyfin</default><source><name>Jellyfin</name><path>jellyfin://root/</path></source></music><files><default>Jellyfin</default><source><name>Jellyfin</name><path>jellyfin://root/</path></source></files></sources>

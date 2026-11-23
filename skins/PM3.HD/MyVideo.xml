@@ -1,0 +1,233 @@
+<?xml version='1.0' encoding='utf-8'?>
+<window id="6">
+  <defaultcontrol always="true">50</defaultcontrol>
+  <allowoverlay>no</allowoverlay>
+  <views>50</views>
+  <controls>
+    <control type="image">
+      <posx>0</posx>
+      <posy>0</posy>
+      <width>1280</width>
+      <height>720</height>
+      <texture>jellyfin360-bg.png</texture>
+    </control>
+    <control type="image">
+      <posx>72</posx>
+      <posy>47</posy>
+      <width>40</width>
+      <height>40</height>
+      <texture>jf-mark.png</texture>
+    </control>
+    <control type="label">
+      <posx>126</posx>
+      <posy>39</posy>
+      <width>210</width>
+      <height>56</height>
+      <font>font25</font>
+      <textcolor>fff4f4f7</textcolor>
+      <label>Jellyfin</label>
+    </control>
+    <control type="button" id="201">
+      <posx>454</posx>
+      <posy>40</posy>
+      <width>116</width>
+      <height>46</height>
+      <font>font12</font>
+      <textoffsetx>18</textoffsetx>
+      <textoffsety>0</textoffsety>
+      <label>Home</label>
+      <onclick>ActivateWindow(Home)</onclick>
+      <onleft>206</onleft>
+      <onright>202</onright>
+      <onup>50</onup>
+      <ondown>50</ondown>
+      <texturefocus border="6">jf-button-focus.png</texturefocus>
+      <texturenofocus>jf-clear.png</texturenofocus>
+    </control>
+    <control type="button" id="202">
+      <posx>584</posx>
+      <posy>40</posy>
+      <width>150</width>
+      <height>46</height>
+      <font>font12</font>
+      <textoffsetx>18</textoffsetx>
+      <textoffsety>0</textoffsety>
+      <label>Continue</label>
+      <onclick>ActivateWindow(VideoFiles,jellyfin://resume/,return)</onclick>
+      <onleft>201</onleft>
+      <onright>203</onright>
+      <onup>50</onup>
+      <ondown>50</ondown>
+      <texturefocus border="6">jf-button-focus.png</texturefocus>
+      <texturenofocus>jf-clear.png</texturenofocus>
+    </control>
+    <control type="button" id="203">
+      <posx>748</posx>
+      <posy>40</posy>
+      <width>126</width>
+      <height>46</height>
+      <font>font12</font>
+      <textoffsetx>18</textoffsetx>
+      <textoffsety>0</textoffsety>
+      <label>Latest</label>
+      <onclick>ActivateWindow(VideoFiles,jellyfin://recent/,return)</onclick>
+      <onleft>202</onleft>
+      <onright>204</onright>
+      <onup>50</onup>
+      <ondown>50</ondown>
+      <texturefocus border="6">jf-button-focus.png</texturefocus>
+      <texturenofocus>jf-clear.png</texturenofocus>
+    </control>
+    <control type="button" id="204">
+      <posx>888</posx>
+      <posy>40</posy>
+      <width>150</width>
+      <height>46</height>
+      <font>font12</font>
+      <textoffsetx>18</textoffsetx>
+      <textoffsety>0</textoffsety>
+      <label>Libraries</label>
+      <onclick>ActivateWindow(VideoFiles,jellyfin://views/,return)</onclick>
+      <onleft>203</onleft>
+      <onright>206</onright>
+      <onup>50</onup>
+      <ondown>50</ondown>
+      <texturefocus border="6">jf-button-focus.png</texturefocus>
+      <texturenofocus>jf-clear.png</texturenofocus>
+    </control>
+    <control type="button" id="206">
+      <posx>1052</posx>
+      <posy>40</posy>
+      <width>156</width>
+      <height>46</height>
+      <font>font12</font>
+      <textoffsetx>18</textoffsetx>
+      <textoffsety>0</textoffsety>
+      <label>Search</label>
+      <onclick>JellyfinSearch</onclick>
+      <onleft>204</onleft>
+      <onright>201</onright>
+      <onup>50</onup>
+      <ondown>50</ondown>
+      <texturefocus border="6">jf-button-focus.png</texturefocus>
+      <texturenofocus>jf-clear.png</texturenofocus>
+    </control>
+    <control type="label">
+      <posx>76</posx>
+      <posy>114</posy>
+      <width>1128</width>
+      <height>52</height>
+      <font>font25</font>
+      <textcolor>fff4f4f7</textcolor>
+      <label>$INFO[Container(50).ListItem.Label]</label>
+      <scroll>true</scroll>
+    </control>
+    <control type="wraplist" id="50">
+      <posx>72</posx>
+      <posy>188</posy>
+      <width>1136</width>
+      <height>376</height>
+      <orientation>horizontal</orientation>
+      <focusposition>0</focusposition>
+      <scrolltime>180</scrolltime>
+      <preloaditems>2</preloaditems>
+      <onleft>50</onleft>
+      <onright>50</onright>
+      <onup>201</onup>
+      <ondown>201</ondown>
+      <viewtype label="Posters">list</viewtype>
+      <itemlayout width="226" height="376">
+        <control type="image">
+          <posx>0</posx>
+          <posy>0</posy>
+          <width>210</width>
+          <height>312</height>
+          <texture border="7">jf-poster.png</texture>
+        </control>
+        <control type="image">
+          <posx>7</posx>
+          <posy>7</posy>
+          <width>196</width>
+          <height>298</height>
+          <aspectratio>keep</aspectratio>
+          <texture background="true" fallback="jf-poster-fallback.png">$INFO[ListItem.Thumb]</texture>
+        </control>
+        <control type="label">
+          <posx>8</posx>
+          <posy>325</posy>
+          <width>196</width>
+          <height>42</height>
+          <font>font12</font>
+          <textcolor>ffcbcad4</textcolor>
+          <label>$INFO[ListItem.Label]</label>
+          <scroll>false</scroll>
+        </control>
+      </itemlayout>
+      <focusedlayout width="226" height="376">
+        <control type="image">
+          <posx>0</posx>
+          <posy>0</posy>
+          <width>210</width>
+          <height>312</height>
+          <texture border="7">jf-poster-focus.png</texture>
+        </control>
+        <control type="image">
+          <posx>7</posx>
+          <posy>7</posy>
+          <width>196</width>
+          <height>298</height>
+          <aspectratio>keep</aspectratio>
+          <texture background="true" fallback="jf-poster-fallback.png">$INFO[ListItem.Thumb]</texture>
+        </control>
+        <control type="label">
+          <posx>8</posx>
+          <posy>325</posy>
+          <width>196</width>
+          <height>42</height>
+          <font>font12</font>
+          <textcolor>ffffffff</textcolor>
+          <label>$INFO[ListItem.Label]</label>
+          <scroll>true</scroll>
+        </control>
+      </focusedlayout>
+    </control>
+    <control type="textbox">
+      <posx>76</posx>
+      <posy>578</posy>
+      <width>1120</width>
+      <height>64</height>
+      <font>font12</font>
+      <textcolor>ffb6b5c2</textcolor>
+      <label>$INFO[Container(50).ListItem.Plot]</label>
+    </control>
+    <control type="label">
+      <posx>76</posx>
+      <posy>661</posy>
+      <width>830</width>
+      <height>28</height>
+      <font>font11</font>
+      <textcolor>ffaaa8b9</textcolor>
+      <label>A  Select     B  Back     Left / Right  Browse     Up  Menu</label>
+    </control>
+    <control type="label">
+      <posx>1030</posx>
+      <posy>661</posy>
+      <width>170</width>
+      <height>28</height>
+      <font>font11</font>
+      <textcolor>ffaaa8b9</textcolor>
+      <label>$INFO[Container(50).NumItems] items</label>
+      <align>right</align>
+    </control>
+    <control type="label">
+      <posx>76</posx>
+      <posy>332</posy>
+      <width>1100</width>
+      <height>50</height>
+      <font>font22</font>
+      <textcolor>ffb6b5c2</textcolor>
+      <label>No items to show.</label>
+      <visible>!IntegerGreaterThan(Container(50).NumItems,0)</visible>
+    </control>
+  </controls>
+</window>
