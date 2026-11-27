@@ -1,0 +1,29 @@
+name: Direct client Xbox build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  xbox:
+    # An owner-managed Windows runner with an installed Xbox 360 XDK is required.
+    # Never run untrusted fork/pull-request code on the SDK runner automatically.
+    runs-on: [self-hosted, Windows, xbox360-xdk]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare verified upstream source and apply this variant
+        run: python scripts/prepare_direct.py --output work/native
+      - name: Check Xbox compiler installation
+        shell: pwsh
+        run: python scripts/build_native.py --source work/native --xdk "$env:XEDK" --diagnose
+      - name: Compile the native Xbox application
+        shell: pwsh
+        run: python scripts/build_native.py --source work/native --xdk "$env:XEDK" --output build/native
+      - name: Package the complete application folder
+        shell: pwsh
+        run: python scripts/package_direct.py --source work/native --build build/native --output build/Jellyfin360-Direct-Install.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jellyfin360-Direct-Install
+          path: build/Jellyfin360-Direct-Install.zip
+          if-no-files-found: error

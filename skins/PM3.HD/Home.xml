@@ -1164,7 +1164,7 @@
         <width>1000</width>
         <height>60</height>
         <visible>StringCompare(Window(Home).Property(jf.homeempty),1)</visible>
-        <label>Your library is empty. Check the bridge connection in Settings.</label>
+        <label>Your library is empty. Check your Jellyfin connection in Settings.</label>
         <font>font12</font>
         <textcolor>fff4f4f7</textcolor>
         <shadowcolor>b0000000</shadowcolor>

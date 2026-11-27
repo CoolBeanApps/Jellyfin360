@@ -1,0 +1,34 @@
+name: Direct client host tests
+on:
+  push:
+    branches: [direct-jellyfin]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install host test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ pkg-config libcurl4-openssl-dev python3-pil ffmpeg
+      - name: Prepare verified upstream source and apply this variant
+        run: |
+          python3 scripts/prepare_direct.py --output work/native
+          echo "JF360_SOURCE_ROOT=$PWD/work/native" >> "$GITHUB_ENV"
+      - name: Direct API, native HTTP adapter, UI fetch, and saved-login tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Player, rendering, music, and series regression checks
+        run: |
+          python3 scripts/test_native_playfile.py work/native
+          python3 scripts/test_native_handoff.py work/native
+          python3 scripts/test_native_cold_start.py work/native
+          python3 scripts/test_native_audio_startup.py work/native
+          python3 scripts/test_native_renderer.py work/native
+          python3 scripts/test_native_music_controls.py work/native
+          python3 scripts/test_native_music_render.py work/native
+          python3 scripts/test_native_series.py work/native

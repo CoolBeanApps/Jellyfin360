@@ -1,3 +1,0 @@
-Jellyfin360 0.13.4
-0e557592dbfb7cc2a1e095038f35ff92b1cfc424b1674f4e208e1990e487f6d0
-Targeted PowerPC patch; see source and validation report.

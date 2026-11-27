@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Package only this variant's freshly built, source-matched Xbox executable."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import zipfile
+
+from build_native import source_fingerprint
+
+
+def package(source, build, output):
+    report_path = build / "build.json"
+    executable = build / "Jellyfin360-Direct.xex"
+    if not report_path.is_file() or not executable.is_file():
+        raise ValueError("Native build is missing. No install package can be created.")
+    report = json.loads(report_path.read_text())
+    data = executable.read_bytes()
+    if report.get("variant") != "direct-jellyfin" or data[:4] != b"XEX2":
+        raise ValueError("Expected this variant's native XEX build.")
+    if report.get("xex_sha256") != hashlib.sha256(data).hexdigest():
+        raise ValueError("Executable does not match its native build report.")
+    if report.get("source_sha256") != source_fingerprint(source):
+        raise ValueError("Source changed after compilation. Rebuild before packaging.")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    prefix = "Jellyfin360-Direct/"
+    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(prefix + "default.xex", data)
+        archive.writestr(prefix + "Jellyfin360-Direct.xex", data)
+        archive.write(report_path, prefix + "build.json")
+        for folder in ["skins", "language", "system", "media", "theme", "diagnostics"]:
+            root = source / folder
+            if root.exists():
+                for path in sorted(root.rglob("*")):
+                    if path.is_file() and path.suffix.lower() not in {".xex", ".log"}:
+                        archive.write(path, prefix + path.relative_to(source).as_posix())
+        for name in ["cacert.pem", "CERTIFICATES-LICENSE.txt", "COPYING", "README.md", "VALIDATION.md"]:
+            path = source / name
+            if path.is_file():
+                archive.write(path, prefix + name)
+    return output
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--build", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        print(package(args.source.resolve(), args.build.resolve(), args.output.resolve()))
+    except (ValueError, OSError) as error:
+        parser.exit(2, str(error) + "\n")

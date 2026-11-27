@@ -1,0 +1,72 @@
+// Copyright 2026 Cool Bean Apps. GPL-2.0-or-later.
+#pragma once
+#include "DirectJson.h"
+#include <ctime>
+
+namespace JF360 {
+struct DirectConfig {
+  std::string server, token, userId, deviceId, username;
+};
+struct DirectResponse {
+  long status;
+  std::string body, error;
+  DirectResponse() : status(0) {}
+};
+class DirectTransport {
+public:
+  virtual ~DirectTransport() {}
+  virtual DirectResponse Send(const std::string &method, const std::string &url,
+                              const std::map<std::string, std::string> &headers,
+                              const std::string &body, size_t limit) = 0;
+};
+std::string DirectEncode(const std::string &text);
+std::string DirectQuery(const std::string &url, const std::string &key);
+std::string DirectDecode(const std::string &text);
+std::string NormalizeServer(const std::string &address);
+bool SameServer(const std::string &server, const std::string &url);
+std::string DirectAuthorization(const DirectConfig &config);
+
+// This is a client-side data adapter, linked into the XEX. It opens no listener.
+// XML is an in-memory view model for the existing UI; every network call is REST
+// directly to Jellyfin. Access tokens never appear in generated media/image URLs.
+class DirectClient {
+  DirectTransport &transport;
+  DirectConfig config;
+  struct Session {
+    std::string item, source, playSession, method, type;
+    double base;
+    bool started;
+    Session() : base(0), started(false) {}
+  };
+  std::map<std::string, Session> sessions;
+  unsigned counter;
+  std::map<std::string, Json> itemCache;
+  std::map<std::string, Json> latestEpisodes;
+  std::string homeCache;
+  time_t homeTime;
+  Json Call(const std::string &path,
+            const std::map<std::string, std::string> &query = std::map<std::string, std::string>(),
+            const Json *body = NULL, const std::string &method = "GET", bool authenticated = true);
+  Json Item(const std::string &id, bool fresh = false);
+  Json Listing(const std::string &path, int limit = 80);
+  std::string Directory(const std::string &path, int limit = 80);
+  std::string Entry(const Json &item, bool wide = false);
+  std::string Artwork(const Json &item, const std::string &shape);
+  std::string Home();
+  std::string Details(const std::string &id);
+  std::string Prepare(const std::string &route);
+  std::string Queue(const std::string &route);
+  std::string Captions(const std::string &route);
+  std::string Event(const std::string &route);
+  std::string Next(const Json &item);
+  Json Continue(const std::string &series);
+
+public:
+  explicit DirectClient(DirectTransport &t) : transport(t), counter(0), homeTime(0) {}
+  void Configure(const DirectConfig &c);
+  DirectConfig Login(const std::string &address, const std::string &username,
+                     const std::string &password, const std::string &deviceId);
+  bool Request(const std::string &route, std::string &output, std::string &error, long &status);
+  const DirectConfig &Configuration() const { return config; }
+};
+} // namespace JF360

@@ -1,0 +1,27 @@
+#include "jellyfin360/SeriesPlayback.h"
+#include <cassert>
+#include <iostream>
+using namespace JF360;
+MediaSegment marker(const char* type,double start,double end){MediaSegment s;s.type=type;s.start=start;s.end=end;return s;}
+int main(){
+ std::vector<MediaSegment> segments;segments.push_back(marker("intro",30,85));segments.push_back(marker("outro",1200,1260));
+ EpisodeAutoplay p;p.Begin("one","two",1260,segments);
+ assert(p.SegmentEnd("intro",29)==-1&&p.SegmentEnd("intro",30)==85&&p.SegmentEnd("intro",85)==-1);
+ assert(!p.Update(1199,false,true,100)&&!p.Counting());
+ assert(!p.Update(1200,false,true,200)&&p.Counting()&&p.Remaining()==10);
+ assert(!p.Update(1204,false,true,4200)&&p.Remaining()==6);
+ assert(!p.Update(1204,true,true,24200)&&p.Remaining()==6); // pause/buffering freeze
+ assert(!p.Update(1209,false,true,29200)&&p.Remaining()==1);
+ assert(p.Update(1210,false,true,30200)&&!p.Counting());
+ assert(!p.Update(1212,false,true,32200)); // exactly one transition
+ p.Clear();p.Begin("one","two",1260,segments);p.Update(1200,false,true,100);p.Cancel();
+ p.Begin("one","two",1260,segments);assert(p.Cancelled()&&!p.Update(1215,false,true,20000)); // seek/quality restart
+ p.Begin("two","three",1260,segments);assert(!p.Cancelled());p.Update(1200,false,true,20100);assert(p.Counting());
+ assert(!p.Update(300,false,true,21100)&&!p.Counting());p.Update(1200,false,true,22100);assert(p.Remaining()==10);
+ assert(!p.Update(1201,false,false,23100)&&!p.Counting());p.Update(1202,false,true,24100);assert(p.Remaining()==10);
+ p.Clear();p.Begin("final","",1260,segments);assert(!p.Update(1210,false,true,0)&&!p.Counting());
+ p.Clear();p.Begin("unknown","next",100,std::vector<MediaSegment>());assert(!p.Update(89,false,true,0));p.Update(90,false,true,1);assert(p.Counting());assert(p.Update(99,false,true,10001));
+ p.Clear();p.Begin("known","next",1260,segments);assert(!p.Update(1250,false,true,0));assert(p.Counting());assert(!p.Update(1260,false,true,10000)&&!p.Counting());
+ p.Clear();p.Begin("wrap","next",1260,segments);p.Update(1200,false,true,0xfffff000u);assert(p.Update(1210,false,true,(unsigned int)(0xfffff000u+10000u)));
+ std::cout<<"Production episode countdown passed: real intro/outro bounds, ten-second transition, pause/buffering freeze, cancellation across seek/reprepare, one transition, seek reset, disable, last episode, unknown-credits fallback and clock wrap.\n";
+}

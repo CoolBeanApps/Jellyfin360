@@ -1,0 +1,638 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -211,6 +211,7 @@
+     dll/kernel32/errhandlingapi.cpp
+     dll/kernel32/fibersapi.cpp
+     dll/kernel32/fileapi.cpp
++    dll/kernel32/formatmessage.cpp
+     dll/kernel32/handleapi.cpp
+     dll/kernel32/heapapi.cpp
+     dll/kernel32/interlockedapi.cpp
+@@ -317,7 +318,7 @@
+         -Wl,-segprot,RESV32,-,-
+     )
+ else()
+-    target_link_options(wibo PRIVATE -no-pie -Wl,--image-base=0x70000000)
++    target_link_options(wibo PRIVATE -no-pie -Wl,-Ttext-segment=0x70000000)
+ endif()
+ if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+     target_compile_options(wibo PRIVATE -maccumulate-outgoing-args)
+@@ -539,6 +540,7 @@
+         wibo_add_fixture_bin(NAME test_synchapi SOURCES test/test_synchapi.c)
+         wibo_add_fixture_bin(NAME test_processes SOURCES test/test_processes.c)
+         wibo_add_fixture_bin(NAME test_heap SOURCES test/test_heap.c)
++        wibo_add_fixture_bin(NAME test_heap_threads SOURCES test/test_heap_threads.c)
+         wibo_add_fixture_bin(NAME test_actctx SOURCES test/test_actctx.c)
+         wibo_add_fixture_bin(NAME test_overlapped_io SOURCES test/test_overlapped_io.c)
+         wibo_add_fixture_bin(NAME test_time SOURCES test/test_time.c)
+--- a/src/modules.cpp
++++ b/src/modules.cpp
+@@ -657,7 +657,11 @@
+ 
+ 	reg.builtinAliasLists[module] = {};
+ 	auto &aliasList = reg.builtinAliasLists[module];
+-	const bool pinModule = (module == &lib_lmgr || module == &lib_mspdb);
++	const bool pinModule = (module == &lib_lmgr
++#if WIBO_HAS_MSPDB
++							|| module == &lib_mspdb
++#endif
++	);
+ 	if (pinModule) {
+ 		reg.pinnedModules.insert(raw);
+ 	}
+--- a/src/heap.h
++++ b/src/heap.h
+@@ -7,6 +7,8 @@
+ #include <cstdio>
+ #include <limits>
+ #include <memory>
++#include <mutex>
++#include <unordered_set>
+ #include <vector>
+ 
+ struct mi_heap_s;
+@@ -44,8 +46,11 @@
+ 	bool free(void *ptr);
+ 
+   private:
+-	uint32_t threadId;
+-	detail::HeapInternal internal;
++	struct AllocationState {
++		std::mutex mutex;
++		std::unordered_set<void *> allocations;
++	};
++	std::unique_ptr<AllocationState> state;
+ };
+ 
+ }; // namespace wibo
+--- a/src/heap.cpp
++++ b/src/heap.cpp
+@@ -649,39 +649,40 @@
+ 
+ namespace wibo {
+ 
+-Heap::Heap() : threadId(getThreadId()), internal(g_heapTag++) {}
++Heap::Heap() : state(std::make_unique<AllocationState>()) {}
+ 
+ Heap::~Heap() {
+-	if (getThreadId() != threadId) {
+-		DEBUG_LOG("heap: ~Heap() failed; heap owned by another thread\n");
+-		return;
+-	}
+-	for (mi_heap_t *h : internal.heaps) {
+-		if (h) {
+-			mi_heap_destroy(h);
+-		}
+-	}
+-	internal.heaps.clear();
++	if (!state) return;
++	std::lock_guard lock(state->mutex);
++	for (void *ptr : state->allocations) doFree(ptr);
+ }
+ 
+ void *Heap::malloc(size_t size, bool zero) {
+-	if (getThreadId() != threadId) {
+-		DEBUG_LOG("heap: malloc(%zu) failed; heap owned by another thread\n", size);
+-		return nullptr;
+-	}
+-	return doAlloc(internal, size, zero);
++	std::lock_guard lock(state->mutex);
++	// mimalloc heaps are thread-affine, while a serialized Win32 heap is shared.
++	// Allocate from this thread's guest arena and retain ownership by Win32 heap.
++	void *ptr = doAlloc(g_guestHeap, size, zero);
++	if (ptr) state->allocations.insert(ptr);
++	return ptr;
+ }
+ 
+ void *Heap::realloc(void *ptr, size_t newSize, bool zero) {
+-	if (getThreadId() != threadId) {
+-		DEBUG_LOG("heap: realloc(%p, %zu) failed; heap owned by another thread\n", ptr, newSize);
+-		return nullptr;
+-	}
+-	return doRealloc(internal, ptr, newSize, zero);
+-}
+-
+-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
+-bool Heap::free(void *ptr) { return doFree(ptr); }
++	std::lock_guard lock(state->mutex);
++	if (ptr && !state->allocations.contains(ptr)) return nullptr;
++	void *replacement = ptr ? doRealloc(g_guestHeap, ptr, newSize, zero) : doAlloc(g_guestHeap, newSize, zero);
++	if (replacement) {
++		state->allocations.erase(ptr);
++		state->allocations.insert(replacement);
++	}
++	return replacement;
++}
++
++bool Heap::free(void *ptr) {
++	std::lock_guard lock(state->mutex);
++	if (!ptr) return true;
++	if (!state->allocations.erase(ptr)) return false;
++	return doFree(ptr);
++}
+ 
+ }; // namespace wibo
+ 
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -537,7 +537,7 @@
+ 		sigaltstack(&ss, nullptr);
+ 
+ 		struct sigaction sa = {};
+-		sa.sa_sigaction = [](int sig, siginfo_t *, void *) {
++		sa.sa_sigaction = [](int sig, siginfo_t *info, void *rawContext) {
+ 			// If the cleanup below faults anyway, SA_NODEFER lets us re-enter
+ 			// and the guard sends us straight to _exit, turning what used to be
+ 			// an unhandleable nested fault (process killed by the kernel, core
+@@ -559,6 +559,23 @@
+ 			// overflowed and the kernel killed us silently (measured 11/11 before
+ 			// this change; 0/11 after).
+ 			wibo::sigsafe::rawWrite(STDERR_FILENO, msg, len);
++#if defined(__linux__) && defined(__x86_64__)
++			auto *context = static_cast<ucontext_t *>(rawContext);
++			uintptr_t values[] = {reinterpret_cast<uintptr_t>(info->si_addr),
++				uintptr_t(context->uc_mcontext.gregs[REG_RIP]), uintptr_t(context->uc_mcontext.gregs[REG_RSP]),
++				uintptr_t(context->uc_mcontext.gregs[REG_RSI]), uintptr_t(context->uc_mcontext.gregs[REG_RDI]),
++				uintptr_t(context->uc_mcontext.gregs[REG_RCX]),
++				*reinterpret_cast<const uint32_t *>(context->uc_mcontext.gregs[REG_RSP] + 8)};
++			static const char labels[] = "fault/rip/rsp/si/di/cx/stack8: ";
++			wibo::sigsafe::rawWrite(STDERR_FILENO, labels, sizeof(labels) - 1);
++			for (uintptr_t value : values) {
++				char hex[17];
++				for (int i = 15; i >= 0; --i) { hex[i] = "0123456789abcdef"[value & 15]; value >>= 4; }
++				hex[16] = ' ';
++				wibo::sigsafe::rawWrite(STDERR_FILENO, hex, sizeof(hex));
++			}
++			wibo::sigsafe::rawWrite(STDERR_FILENO, "\n", 1);
++#endif
+ 			// Must stay nonzero: objcache keys "do not cache this compile" off a
+ 			// nonzero child status (objcache src/exec.rs, run.code != 0).
+ 			wibo::sigsafe::rawExitGroup(128 + sig);
+--- a/dll/advapi32/winreg.cpp
++++ b/dll/advapi32/winreg.cpp
+@@ -9,9 +9,11 @@
+ 
+ #include <algorithm>
+ #include <iterator>
++#include <cstring>
+ #include <mutex>
+ #include <string>
+ #include <unordered_set>
++#include <unordered_map>
+ #include <vector>
+ 
+ namespace {
+@@ -46,6 +48,16 @@
+ 
+ std::mutex g_registryMutex;
+ std::unordered_set<std::u16string> g_existingKeys;
++struct RegistryValue { DWORD type; std::vector<BYTE> bytes; };
++std::unordered_map<std::u16string, std::unordered_map<std::u16string, RegistryValue>> g_values;
++
++std::u16string valueKey(LPCWSTR name) {
++	std::u16string result;
++	if (name) for (; *name; ++name) result += wcharToLower(*name);
++	return result;
++}
++
++bool stringValue(DWORD type) { return type == 1 || type == 2 || type == 7; }
+ 
+ std::u16string canonicalizeKeySegment(const std::u16string &input) {
+ 	std::u16string result;
+@@ -119,9 +131,62 @@
+ 					   [hKey](const PredefinedKeyInfo &info) { return info.value == hKey; });
+ }
+ 
++LSTATUS queryValue(HKEY key, LPCWSTR name, LPDWORD reserved, LPDWORD type, BYTE *data, LPDWORD size, bool ansi) {
++	if (reserved || (data && !size)) return ERROR_INVALID_PARAMETER;
++	std::lock_guard lock(g_registryMutex);
++	auto handle = handleDataFromHKeyLocked(key);
++	if (!handle) return ERROR_INVALID_HANDLE;
++	auto values = g_values.find(handle->canonicalPath);
++	if (values == g_values.end() || !values->second.contains(valueKey(name))) {
++		if (type) *type = 0;
++		if (size) *size = 0;
++		return ERROR_FILE_NOT_FOUND;
++	}
++	const auto &value = values->second.at(valueKey(name));
++	if (type) *type = value.type;
++	auto bytes = value.bytes;
++	if (ansi && stringValue(value.type)) {
++		bytes.clear();
++		for (size_t i = 0; i + 1 < value.bytes.size(); i += 2)
++			bytes.push_back(value.bytes[i + 1] ? '?' : value.bytes[i]);
++	}
++	if (!size) return ERROR_SUCCESS;
++	DWORD capacity = *size; *size = DWORD(bytes.size());
++	if (!data) return ERROR_SUCCESS;
++	if (capacity < bytes.size()) return 234; // ERROR_MORE_DATA
++	if (!bytes.empty()) std::memcpy(data, bytes.data(), bytes.size());
++	return ERROR_SUCCESS;
++}
++
+ } // namespace
+ 
+ namespace advapi32 {
++
++LSTATUS WINAPI RegSetValueExW(HKEY key, LPCWSTR name, DWORD reserved, DWORD type, const BYTE *data, DWORD size) {
++	HOST_CONTEXT_GUARD();
++	DEBUG_LOG("RegSetValueExW(%p, %p, %u, %u, %p, %u)\n", key, name, reserved, type, data, size);
++	if (reserved || (!data && size)) return ERROR_INVALID_PARAMETER;
++	std::lock_guard lock(g_registryMutex);
++	auto handle = handleDataFromHKeyLocked(key);
++	if (!handle) return ERROR_INVALID_HANDLE;
++	RegistryValue value{type, {}};
++	if (size) value.bytes.assign(data, data + size);
++	g_values[handle->canonicalPath][valueKey(name)] = std::move(value);
++	return ERROR_SUCCESS;
++}
++
++LSTATUS WINAPI RegSetValueExA(HKEY key, LPCSTR name, DWORD reserved, DWORD type, const BYTE *data, DWORD size) {
++	HOST_CONTEXT_GUARD();
++	DEBUG_LOG("RegSetValueExA(%p, %s, %u, %u, %p, %u)\n", key, name ? name : "", reserved, type, data, size);
++	if (reserved || (!data && size)) return ERROR_INVALID_PARAMETER;
++	auto wideName = stringToWideString(name);
++	std::vector<BYTE> wideData;
++	if (stringValue(type)) {
++		for (DWORD i = 0; i < size; ++i) { wideData.push_back(data[i]); wideData.push_back(0); }
++		data = wideData.data(); size = DWORD(wideData.size());
++	}
++	return RegSetValueExW(key, wideName.data(), reserved, type, data, size);
++}
+ 
+ LSTATUS WINAPI RegCreateKeyExW(HKEY hKey, LPCWSTR lpSubKey, DWORD Reserved, LPWSTR lpClass, DWORD dwOptions,
+ 								 REGSAM samDesired, void *lpSecurityAttributes, PHKEY phkResult,
+@@ -286,20 +351,7 @@
+ 	std::string valueName = lpValueName ? wideStringToString(lpValueName) : std::string("(default)");
+ 	DEBUG_LOG("RegQueryValueExW(%p, %s, %p, %p, %p, %p)\n", hKey, valueName.c_str(), lpReserved, lpType, lpData,
+ 			  lpcbData);
+-	if (lpReserved) {
+-		kernel32::setLastError(ERROR_INVALID_PARAMETER);
+-		return ERROR_INVALID_PARAMETER;
+-	}
+-	if (lpcbData) {
+-		*lpcbData = 0;
+-	}
+-	if (lpType) {
+-		*lpType = 0;
+-	}
+-	(void)hKey;
+-	(void)lpData;
+-	kernel32::setLastError(ERROR_FILE_NOT_FOUND);
+-	return ERROR_FILE_NOT_FOUND;
++	return queryValue(hKey, lpValueName, lpReserved, lpType, lpData, lpcbData, false);
+ }
+ 
+ LSTATUS WINAPI RegQueryValueExA(HKEY hKey, LPCSTR lpValueName, LPDWORD lpReserved, LPDWORD lpType, BYTE *lpData,
+@@ -311,8 +363,8 @@
+ 	if (lpValueName) {
+ 		valueWideStorage = stringToWideString(lpValueName);
+ 	}
+-	return RegQueryValueExW(hKey, lpValueName ? reinterpret_cast<LPCWSTR>(valueWideStorage.data()) : nullptr,
+-							lpReserved, lpType, lpData, lpcbData);
++	return queryValue(hKey, lpValueName ? reinterpret_cast<LPCWSTR>(valueWideStorage.data()) : nullptr,
++							lpReserved, lpType, lpData, lpcbData, true);
+ }
+ 
+ LSTATUS WINAPI RegEnumKeyExW(HKEY hKey, DWORD dwIndex, LPWSTR lpName, LPDWORD lpcchName, LPDWORD lpReserved,
+--- a/dll/advapi32/winreg.h
++++ b/dll/advapi32/winreg.h
+@@ -33,6 +33,9 @@
+ 
+ namespace advapi32 {
+ 
++LSTATUS WINAPI RegSetValueExA(HKEY key, LPCSTR name, DWORD reserved, DWORD type, const BYTE *data, DWORD size);
++LSTATUS WINAPI RegSetValueExW(HKEY key, LPCWSTR name, DWORD reserved, DWORD type, const BYTE *data, DWORD size);
++
+ LSTATUS WINAPI RegCreateKeyExA(HKEY hKey, LPCSTR lpSubKey, DWORD Reserved, LPSTR lpClass, DWORD dwOptions,
+ 							   REGSAM samDesired, void *lpSecurityAttributes, PHKEY phkResult, LPDWORD lpdwDisposition);
+ LSTATUS WINAPI RegCreateKeyExW(HKEY hKey, LPCWSTR lpSubKey, DWORD Reserved, LPWSTR lpClass, DWORD dwOptions,
+--- a/dll/kernel32/timezoneapi.cpp
++++ b/dll/kernel32/timezoneapi.cpp
+@@ -10,6 +10,28 @@
+ #include <ctime>
+ 
+ namespace kernel32 {
++
++BOOL WINAPI SystemTimeToTzSpecificLocalTime(const TIME_ZONE_INFORMATION *zone, const SYSTEMTIME *utc, LPSYSTEMTIME local) {
++	HOST_CONTEXT_GUARD();
++	DEBUG_LOG("SystemTimeToTzSpecificLocalTime(%p, %p, %p)\n", zone, utc, local);
++	if (!utc || !local) { setLastError(ERROR_INVALID_PARAMETER); return FALSE; }
++	FILETIME input, output;
++	if (!SystemTimeToFileTime(utc, &input)) return FALSE;
++	if (!zone) {
++		if (!FileTimeToLocalFileTime(&input, &output)) return FALSE;
++	} else {
++		if (zone->StandardDate.wMonth || zone->DaylightDate.wMonth) {
++			setLastError(ERROR_CALL_NOT_IMPLEMENTED); return FALSE;
++		}
++		int64_t bias = (int64_t(zone->Bias) + zone->StandardBias) * 60 * HUNDRED_NS_PER_SECOND;
++		int64_t ticks = int64_t(fileTimeToDuration(input));
++		if ((bias > 0 && ticks < bias) || (bias < 0 && ticks > INT64_MAX + bias)) {
++			setLastError(ERROR_INVALID_PARAMETER); return FALSE;
++		}
++		output = fileTimeFromDuration(uint64_t(ticks - bias));
++	}
++	return FileTimeToSystemTime(&output, local);
++}
+ 
+ BOOL WINAPI SystemTimeToFileTime(const SYSTEMTIME *lpSystemTime, LPFILETIME lpFileTime) {
+ 	HOST_CONTEXT_GUARD();
+--- a/dll/kernel32/memoryapi.cpp
++++ b/dll/kernel32/memoryapi.cpp
+@@ -13,6 +13,7 @@
+ 
+ #include <cerrno>
+ #include <cstring>
++#include <cstdlib>
+ #include <fcntl.h>
+ #include <iterator>
+ #include <limits>
+@@ -620,6 +621,16 @@
+ LPVOID WINAPI VirtualAlloc(LPVOID lpAddress, SIZE_T dwSize, DWORD flAllocationType, DWORD flProtect) {
+ 	HOST_CONTEXT_GUARD();
+ 	DEBUG_LOG("VirtualAlloc(%p, %zu, %u, %u)\n", lpAddress, dwSize, flAllocationType, flProtect);
++	// Opt-in workaround for the MSVC compiler's demand-commit buffers. It grows
++	// these inside a guest SEH handler, which this loader cannot dispatch. This
++	// deliberately commits the reservation eagerly; default Win32 behavior is
++	// unchanged, and executable/guard/no-access reservations are never changed.
++	const char *precommit = std::getenv("WIBO_PRECOMMIT_RW_RESERVATIONS");
++	if (precommit && std::strcmp(precommit, "1") == 0 && flProtect == PAGE_READWRITE &&
++		flAllocationType == MEM_RESERVE) {
++		flAllocationType |= MEM_COMMIT;
++		DEBUG_LOG("VirtualAlloc: compiler workaround, committing reservation eagerly\n");
++	}
+ 
+ 	void *base = lpAddress;
+ 	std::size_t size = static_cast<std::size_t>(dwSize);
+--- a/dll/kernel32/internal.h
++++ b/dll/kernel32/internal.h
+@@ -167,7 +167,7 @@
+ 	~HeapObject() override;
+ 
+ 	[[nodiscard]] inline bool isOwner() const { return pthread_equal(owner, pthread_self()); }
+-	[[nodiscard]] inline bool canAccess() const { return isProcessHeap || (isOwner() && heap.has_value()); }
++	[[nodiscard]] inline bool canAccess() const { return isProcessHeap || heap.has_value(); }
+ };
+ 
+ inline constexpr HANDLE kPseudoCurrentProcessHandleValue = static_cast<HANDLE>(-1);
+--- a/dll/kernel32/timezoneapi.h
++++ b/dll/kernel32/timezoneapi.h
+@@ -23,6 +23,7 @@
+ namespace kernel32 {
+ 
+ BOOL WINAPI SystemTimeToFileTime(const SYSTEMTIME *lpSystemTime, LPFILETIME lpFileTime);
++BOOL WINAPI SystemTimeToTzSpecificLocalTime(const TIME_ZONE_INFORMATION *zone, const SYSTEMTIME *utc, LPSYSTEMTIME local);
+ BOOL WINAPI FileTimeToSystemTime(const FILETIME *lpFileTime, LPSYSTEMTIME lpSystemTime);
+ BOOL WINAPI FileTimeToLocalFileTime(const FILETIME *lpFileTime, LPFILETIME lpLocalFileTime);
+ BOOL WINAPI LocalFileTimeToFileTime(const FILETIME *lpLocalFileTime, LPFILETIME lpFileTime);
+--- a/dll/kernel32/winbase.h
++++ b/dll/kernel32/winbase.h
+@@ -82,6 +82,7 @@
+ UINT WINAPI GetAtomNameA(ATOM nAtom, LPSTR lpBuffer, int nSize);
+ UINT WINAPI GetAtomNameW(ATOM nAtom, LPWSTR lpBuffer, int nSize);
+ UINT WINAPI SetHandleCount(UINT uNumber);
++DWORD WINAPI FormatMessageW(DWORD flags, LPCVOID source, DWORD id, DWORD language, LPWSTR buffer, DWORD size, LPVOID arguments);
+ // DWORD WINAPI FormatMessageA(DWORD dwFlags, LPCVOID lpSource, DWORD dwMessageId, DWORD dwLanguageId, LPSTR lpBuffer,
+ // 							DWORD nSize, va_list *Arguments);
+ PVOID WINAPI EncodePointer(PVOID Ptr);
+--- /dev/null
++++ b/dll/kernel32/formatmessage.cpp
+@@ -0,0 +1,128 @@
++#include "winbase.h"
++#include "libloaderapi.h"
++#include "common.h"
++#include "context.h"
++#include "errors.h"
++#include "internal.h"
++#include <algorithm>
++#include <cstdio>
++#include <cstring>
++#include <string>
++
++namespace {
++uint16_t read16(const unsigned char *p) { return p[0] | (p[1] << 8); }
++uint32_t read32(const unsigned char *p) { return read16(p) | (uint32_t(read16(p + 2)) << 16); }
++
++bool moduleMessage(HMODULE module, DWORD id, DWORD language, std::u16string &text) {
++	auto resourceId = reinterpret_cast<LPCWSTR>(uintptr_t(1));
++	auto resourceType = reinterpret_cast<LPCWSTR>(uintptr_t(11));
++	HRSRC resource = language ? kernel32::FindResourceExW(module, resourceType, resourceId, WORD(language))
++		: kernel32::FindResourceW(module, resourceId, resourceType);
++	if (!resource) return false;
++	auto size = kernel32::SizeofResource(module, resource);
++	auto data = static_cast<const unsigned char *>(kernel32::LockResource(kernel32::LoadResource(module, resource)));
++	if (!data || size < 4) return false;
++	uint32_t blocks = read32(data);
++	if (blocks > (size - 4) / 12) return false;
++	for (uint32_t b = 0; b < blocks; ++b) {
++		const auto *block = data + 4 + b * 12;
++		uint32_t first = read32(block), last = read32(block + 4), offset = read32(block + 8);
++		if (id < first || id > last) continue;
++		for (uint32_t n = first; ; ++n) {
++			if (offset > size || size - offset < 4) return false;
++			uint16_t length = read16(data + offset), flags = read16(data + offset + 2);
++			if (length < 4 || length > size - offset) return false;
++			if (n == id) {
++				for (uint32_t j = 4; j < length; j += (flags & 1) ? 2 : 1) {
++					if ((flags & 1) && j + 1 >= length) break;
++					char16_t c = (flags & 1) ? read16(data + offset + j) : data[offset + j];
++					if (!c) break;
++					text += c;
++				}
++				return true;
++			}
++			offset += length;
++		}
++	}
++	return false;
++}
++}
++
++namespace kernel32 {
++DWORD WINAPI FormatMessageW(DWORD flags, LPCVOID source, DWORD id, DWORD language,
++							LPWSTR buffer, DWORD size, LPVOID arguments) {
++	HOST_CONTEXT_GUARD();
++	DEBUG_LOG("FormatMessageW(%x, %p, %x, %x, %p, %u, %p)\n", flags, source, id, language, buffer, size, arguments);
++	std::u16string text;
++	if ((flags & 0x400) && !(flags & 0x1800) && source) {
++		text = reinterpret_cast<const char16_t *>(source);
++	} else if (flags & 0x800) {
++		if (!moduleMessage(static_cast<HMODULE>(reinterpret_cast<uintptr_t>(source)), id, language, text)) {
++			setLastError(317); return 0;
++		}
++	} else {
++		setLastError(ERROR_CALL_NOT_IMPLEMENTED); return 0;
++	}
++	const GUEST_PTR *values = nullptr;
++	if (arguments && !(flags & 0x200)) {
++		values = (flags & 0x2000) ? static_cast<const GUEST_PTR *>(arguments)
++			: fromGuestPtr<const GUEST_PTR>(*static_cast<const GUEST_PTR *>(arguments));
++	}
++	std::u16string output;
++	for (size_t i = 0; i < text.size(); ++i) {
++		char16_t c = text[i];
++		if (c != u'%' || i + 1 == text.size()) { output += c; continue; }
++		c = text[++i];
++		if (c == u'0') break;
++		if (c == u'n') { output += u"\r\n"; continue; }
++		if (c == u'r') { output += u'\r'; continue; }
++		if (c == u't') { output += u'\t'; continue; }
++		if (c == u'b') { output += u' '; continue; }
++		if (c < u'1' || c > u'9') { output += c; continue; }
++		size_t begin = i - 1;
++		unsigned index = c - u'0';
++		if (i + 1 < text.size() && text[i+1] >= u'0' && text[i+1] <= u'9') index = index * 10 + text[++i] - u'0';
++		std::u16string format = u"s";
++		if (i + 1 < text.size() && text[i+1] == u'!') {
++			size_t end = text.find(u'!', i + 2);
++			if (end == std::u16string::npos) { setLastError(ERROR_INVALID_PARAMETER); return 0; }
++			format = text.substr(i + 2, end - i - 2); i = end;
++		}
++		if (flags & 0x200) { output += text.substr(begin, i - begin + 1); continue; }
++		if (!values) { setLastError(ERROR_INVALID_PARAMETER); return 0; }
++		GUEST_PTR value = values[index - 1];
++		if (format == u"s" || format == u"ws" || format == u"ls") {
++			if (value) output += fromGuestPtr<const char16_t>(value);
++		} else if (format == u"hs" || format == u"S") {
++			if (value) for (auto p = fromGuestPtr<const unsigned char>(value); *p; ++p) output += *p;
++		} else {
++			std::string spec;
++			for (char16_t f : format) { if (f > 127) { setLastError(ERROR_CALL_NOT_IMPLEMENTED); return 0; } spec += char(f); }
++			if (spec.empty() || spec.find_first_not_of("0123456789-+ #.duxXoc") != std::string::npos) {
++				setLastError(ERROR_CALL_NOT_IMPLEMENTED); return 0;
++			}
++			char kind = spec.back();
++			if (std::string("duxXoc").find(kind) == std::string::npos) { setLastError(ERROR_INVALID_PARAMETER); return 0; }
++			spec.insert(spec.begin(), '%'); char number[256];
++			int count = kind == 'd' ? std::snprintf(number, sizeof(number), spec.c_str(), int32_t(value))
++				: std::snprintf(number, sizeof(number), spec.c_str(), value);
++			if (count < 0 || count >= int(sizeof(number))) { setLastError(ERROR_INSUFFICIENT_BUFFER); return 0; }
++			for (int n = 0; n < count; ++n) output += static_cast<unsigned char>(number[n]);
++		}
++	}
++	if (!buffer) { setLastError(ERROR_INVALID_PARAMETER); return 0; }
++	if ((flags & 0xff) != 0) {
++		// The command-line tools use width 0 or the no-wrap mask. Other widths
++		// require word wrapping and must not silently return incorrectly laid-out text.
++		if ((flags & 0xff) != 0xff) { setLastError(ERROR_CALL_NOT_IMPLEMENTED); return 0; }
++	}
++	if (flags & 0x100) {
++		HLOCAL allocation = LocalAlloc(0, std::max<size_t>(size, output.size() + 1) * sizeof(WCHAR));
++		if (!allocation) { setLastError(ERROR_NOT_ENOUGH_MEMORY); return 0; }
++		*reinterpret_cast<GUEST_PTR *>(buffer) = allocation;
++		buffer = fromGuestPtr<WCHAR>(allocation);
++	} else if (size <= output.size()) { setLastError(ERROR_INSUFFICIENT_BUFFER); return 0; }
++	std::memcpy(buffer, output.c_str(), (output.size() + 1) * sizeof(WCHAR));
++	return static_cast<DWORD>(output.size());
++}
++}
+--- /dev/null
++++ b/test/test_heap_threads.c
+@@ -0,0 +1,36 @@
++#include <stdint.h>
++#include <string.h>
++#include <windows.h>
++#include "test_assert.h"
++
++static HANDLE sharedHeap;
++static void *workerBlock;
++
++static DWORD WINAPI worker(void *unused) {
++	(void)unused;
++	workerBlock = HeapAlloc(sharedHeap, HEAP_ZERO_MEMORY, 64);
++	if (!workerBlock) return 1;
++	for (unsigned i = 0; i < 64; ++i) if (((uint8_t *)workerBlock)[i] != 0) return 2;
++	memset(workerBlock, 0x5a, 64);
++	return 0;
++}
++
++int main(void) {
++	sharedHeap = HeapCreate(0, 0, 0);
++	TEST_CHECK(sharedHeap != NULL);
++	HANDLE thread = CreateThread(NULL, 0, worker, NULL, 0, NULL);
++	TEST_CHECK(thread != NULL);
++	TEST_CHECK_EQ(WAIT_OBJECT_0, WaitForSingleObject(thread, INFINITE));
++	DWORD code = 99;
++	TEST_CHECK(GetExitCodeThread(thread, &code));
++	TEST_CHECK_EQ(0, code);
++	TEST_CHECK(CloseHandle(thread));
++	uint8_t *grown = HeapReAlloc(sharedHeap, HEAP_ZERO_MEMORY, workerBlock, 128);
++	TEST_CHECK(grown != NULL);
++	for (unsigned i = 0; i < 64; ++i) TEST_CHECK_EQ(0x5a, grown[i]);
++	for (unsigned i = 64; i < 128; ++i) TEST_CHECK_EQ(0, grown[i]);
++	TEST_CHECK(HeapFree(sharedHeap, 0, grown));
++	TEST_CHECK(HeapAlloc(sharedHeap, 0, 32) != NULL);
++	TEST_CHECK(HeapDestroy(sharedHeap));
++	return 0;
++}
+--- /dev/null
++++ b/test/test_registry_values.c
+@@ -0,0 +1,33 @@
++#include <string.h>
++#include <wchar.h>
++#include <windows.h>
++#include "test_assert.h"
++
++int main(void) {
++	HKEY key;
++	TEST_CHECK_EQ(ERROR_SUCCESS, RegCreateKeyExA(HKEY_CURRENT_USER, "Software\\WiboJf360Test", 0, NULL, 0, KEY_ALL_ACCESS, NULL, &key, NULL));
++	const char value[] = "Xbox 360";
++	TEST_CHECK_EQ(ERROR_SUCCESS, RegSetValueExA(key, "name", 0, REG_SZ, (const BYTE *)value, sizeof(value)));
++	DWORD type = 0, size = 0;
++	TEST_CHECK_EQ(ERROR_SUCCESS, RegQueryValueExW(key, L"NAME", NULL, &type, NULL, &size));
++	TEST_CHECK_EQ(REG_SZ, type);
++	TEST_CHECK_EQ(sizeof(L"Xbox 360"), size);
++	wchar_t wide[32]; size = sizeof(wide);
++	TEST_CHECK_EQ(ERROR_SUCCESS, RegQueryValueExW(key, L"name", NULL, &type, (BYTE *)wide, &size));
++	TEST_CHECK(wcscmp(wide, L"Xbox 360") == 0);
++	char narrow[32]; size = sizeof(narrow);
++	TEST_CHECK_EQ(ERROR_SUCCESS, RegQueryValueExA(key, "name", NULL, &type, (BYTE *)narrow, &size));
++	TEST_CHECK_EQ(sizeof(value), size);
++	TEST_CHECK(strcmp(narrow, value) == 0);
++	size = 2;
++	TEST_CHECK_EQ(ERROR_MORE_DATA, RegQueryValueExA(key, "name", NULL, &type, (BYTE *)narrow, &size));
++	TEST_CHECK_EQ(sizeof(value), size);
++	DWORD number = 123;
++	TEST_CHECK_EQ(ERROR_SUCCESS, RegSetValueExW(key, L"n", 0, REG_DWORD, (BYTE *)&number, sizeof(number)));
++	number = 0; size = sizeof(number);
++	TEST_CHECK_EQ(ERROR_SUCCESS, RegQueryValueExA(key, "n", NULL, &type, (BYTE *)&number, &size));
++	TEST_CHECK_EQ(123, number);
++	TEST_CHECK_EQ(REG_DWORD, type);
++	TEST_CHECK_EQ(ERROR_SUCCESS, RegCloseKey(key));
++	return 0;
++}
+--- /dev/null
++++ b/test/test_formatmessage.c
+@@ -0,0 +1,31 @@
++#include <stdint.h>
++#include <wchar.h>
++#include <windows.h>
++#include "test_assert.h"
++
++int main(void) {
++	wchar_t buffer[128];
++	DWORD_PTR values[] = {(DWORD_PTR)L"Xbox 360", 42, (DWORD_PTR)"linker"};
++	DWORD n = FormatMessageW(FORMAT_MESSAGE_FROM_STRING | FORMAT_MESSAGE_ARGUMENT_ARRAY,
++		L"%1: %2!04X! %3!hs!%0ignored", 0, 0, buffer, 128, (va_list *)values);
++	TEST_CHECK_EQ(wcslen(L"Xbox 360: 002A linker"), n);
++	TEST_CHECK(wcscmp(buffer, L"Xbox 360: 002A linker") == 0);
++	n = FormatMessageW(FORMAT_MESSAGE_FROM_STRING | FORMAT_MESSAGE_IGNORE_INSERTS,
++		L"%1!s! %% %n", 0, 0, buffer, 128, NULL);
++	TEST_CHECK_EQ(wcslen(L"%1!s! % \r\n"), n);
++	TEST_CHECK(wcscmp(buffer, L"%1!s! % \r\n") == 0);
++	LPWSTR allocated = NULL;
++	n = FormatMessageW(FORMAT_MESSAGE_FROM_STRING | FORMAT_MESSAGE_ALLOCATE_BUFFER,
++		L"allocated", 0, 0, (LPWSTR)&allocated, 0, NULL);
++	TEST_CHECK_EQ(9, n);
++	TEST_CHECK(wcscmp(allocated, L"allocated") == 0);
++	TEST_CHECK(LocalFree(allocated) == NULL);
++	SetLastError(0);
++	TEST_CHECK_EQ(0, FormatMessageW(FORMAT_MESSAGE_FROM_STRING, L"large", 0, 0, buffer, 2, NULL));
++	TEST_CHECK_EQ(ERROR_INSUFFICIENT_BUFFER, GetLastError());
++	n = FormatMessageW(FORMAT_MESSAGE_FROM_HMODULE | FORMAT_MESSAGE_ARGUMENT_ARRAY,
++		GetModuleHandleW(NULL), 0x80000001, 0, buffer, 128, (va_list *)values);
++	TEST_CHECK_EQ(wcslen(L"resource: linker"), n);
++	TEST_CHECK(wcscmp(buffer, L"resource: linker") == 0);
++	return 0;
++}

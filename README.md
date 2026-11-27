@@ -1,118 +1,57 @@
-# Jellyfin 360
+# Jellyfin360 Direct
 
-![Development Status](https://img.shields.io/badge/Status-Alpha-orange)
-![Platform](https://img.shields.io/badge/Platform-Xbox%20360-green)
-![Progress](https://img.shields.io/badge/Development-60%25-yellow)
-![Stability](https://img.shields.io/badge/Stability-Unstable-red)
+Experimental native Xbox 360 client that connects directly to Jellyfin. No companion bridge is required by this source variant.
 
-**Your personal media library, brought to the Xbox 360.**
+**Development source, not an installable release. A new Xbox executable has not been compiled or tested on a console.** The prior bridge-dependent executables are deliberately absent from this branch. Host tests are not proof of working Xbox playback.
 
-Jellyfin 360 is an unofficial Jellyfin client designed to bring a modern home entertainment experience to modded Xbox 360 consoles.
+This variant is developed separately from CoolBeanApps/Jellyfin360 main. It includes the modified source files, runtime assets, direct integration, tests and build scripts. The unchanged XBMC-360 source is pinned in UPSTREAM-SOURCE.json; preparation downloads its verified archive and applies this repository as an overlay. This avoids duplicating millions of unchanged upstream lines.
 
-Built on a heavily modified XBMC framework, Jellyfin 360 transforms the traditional media player interface into something closer to Netflix or Hulu, with a focus on browsing and enjoying your personal movie, television, and music collections.
+## Direct connection
 
-The application also includes customization options, allowing you to personalize the interface colors and even change the startup animation sound to make the experience your own.
+The Xbox app asks for the Jellyfin server URL, username and password. It obtains and saves an access token, user ID and device ID in `jellyfin360-direct.xml`. It never saves the password. Old bridge keys are not Jellyfin tokens and are not migrated. Normal watch history remains on the same Jellyfin server/account.
 
-## Development Status
+The client calls Jellyfin directly for authentication, libraries, movies, episodes, music, images, playback negotiation, subtitles and progress. Jellyfin still performs transcoding on the server. Neither ZimaOS nor a custom bridge is part of the client protocol.
 
-**Current Stage: Alpha | Approximately 60% Complete**
+Existing screens and controller behavior are retained. An internal XML view model preserves the UI's data contract; its historical `/v1/*.xml` names are resolved inside the executable. They are never HTTP requests and no local server/listener is introduced. The HTTP tests reject any `/v1/` request reaching the network.
 
-Jellyfin 360 is currently functional but unstable. Much of the application's foundation is in place, although several significant playback issues prevent it from being considered stable.
+Compatibility streaming requests H.264 baseline, AAC stereo, at most 30 fps, and the selected 360p/480p/720p bounds. Music uses MP3 stereo. Original requests the source unchanged. These are requested output constraints, not evidence that every source/resolution plays smoothly on Xbox hardware.
 
-The project is actively being developed, with the goal of delivering a reliable, customizable Jellyfin experience on the Xbox 360.
+Image and media requests use the normal Jellyfin Authorization header, scoped to the configured server. HTTPS validates the bundled Mozilla roots from certifi; custom private roots may need an appropriate replacement bundle. The client does not silently downgrade authenticated HTTPS or follow authenticated redirects. Enter the final server URL, including its configured base path when applicable.
 
-### What Works
+## Build and test status
 
-- Connecting to a Jellyfin media server through the companion bridge application
-- Browsing the media library
-- Playing certain movies, television episodes, and music
-- Playing supported content already listed in Continue Watching
-- Customizing elements of the user interface, including colors
-- Customizing the startup animation sound
-- Navigating a redesigned, entertainment-focused interface
+See [VALIDATION.md](VALIDATION.md) for the checks actually run and the missing native build requirements. This branch does not contain a new `.xex` or an install ZIP.
 
-### Known Issues
+Run host integration tests on Linux:
 
-- **Playback is currently limited primarily to content already listed under Continue Watching.** Starting other movies, episodes, or music tracks may fail.
-- The application requires a separate bridge running on the Jellyfin server or another compatible system.
-- Direct Jellyfin server login without the bridge is not currently supported.
-- Playback reliability and application stability still require improvement.
-- Some functionality remains incomplete or inconsistent.
+```bash
+sudo apt-get install g++ pkg-config libcurl4-openssl-dev python3-pil ffmpeg
+python3 scripts/prepare_direct.py --output work/native
+JF360_SOURCE_ROOT="$PWD/work/native" python3 -m unittest discover -s tests -v
+```
 
-These limitations are a major focus of ongoing development.
+Tests compile the production direct client, its actual curl transport, the GUI fetch function, the saved-login functions, and the native XML parser with host-only platform adapters. They use a controlled HTTP Jellyfin fixture and ASan/UBSan. Rendering checks use host device adapters, not Xbox GPU emulation.
 
-## Installation
+The `Direct client host tests` GitHub workflow repeats the integration and selected player/UI regression checks. A green host job does not produce an Xbox executable.
 
-Jellyfin 360 requires two components to function:
+## Native Xbox build
 
-1. **Jellyfin 360 Client:** Runs directly on your modded Xbox 360.
-2. **Jellyfin 360 Bridge:** Runs on a compatible server or computer and communicates with your Jellyfin installation.
+An existing Xbox 360 XDK installation and compatible build environment are required. No proprietary compiler, SDK, or SDK headers are included.
 
-### Xbox 360 Setup
+Prepare the complete source once with `python scripts/prepare_direct.py --output work/native`. On a Windows machine with the XDK and its MSBuild integration installed:
 
-1. Download the latest available Jellyfin 360 client build.
-2. Extract the application files.
-3. Copy the application folder to your Xbox 360's internal storage or a USB flash drive.
-4. Launch the application using your preferred homebrew launcher.
+```powershell
+python scripts/build_native.py --source work/native --xdk "$env:XEDK" --diagnose
+python scripts/build_native.py --source work/native --xdk "$env:XEDK" --output build/native
+python scripts/package_direct.py --source work/native --build build/native --output build/Jellyfin360-Direct-Install.zip
+```
 
-### Server Setup
+The manual `Direct client Xbox build` workflow requires an owner-managed Windows runner labeled `xbox360-xdk`, with `XEDK` configured and Python/cryptography available. It is intentionally not triggered by pull requests. The Linux route uses the same external XDK through patched Wibo; see [docs/LINUX_BUILD.md](docs/LINUX_BUILD.md).
 
-1. Download the companion Jellyfin 360 Bridge application.
-2. Install and configure the bridge on a compatible server or computer.
-3. Ensure the bridge can communicate with your Jellyfin server.
-4. Configure Jellyfin 360 to connect through the bridge.
+Packaging requires a new native build report, a matching executable hash and matching source fingerprint. It refuses to package the old bridge executable or an absent build. If compilation succeeds, the result is a complete Xbox app folder; copy the entire folder and launch `default.xex`. Do not mix it with a previous release.
 
-**Important:** The bridge is currently mandatory. Jellyfin 360 cannot connect to an arbitrary Jellyfin server using only your normal account credentials.
+Console tests still needed: login/relaunch, fresh Play, Resume, 360p/480p/720p/Original, seeking, visible A/V, subtitles, music focus/control alignment, queue transitions, episode transitions, watch progress, reconnect and account changes. No hardware reliability or performance claim is made yet.
 
-For now, this project is best suited for users who operate their own home servers or have permission to install additional applications on the server hosting their media.
+## Attribution
 
-## Customization
-
-Jellyfin 360 is designed to feel more like a dedicated home entertainment console than a traditional file browser.
-
-Current customization options include:
-
-- **Interface Colors:** Change supported UI colors to personalize the appearance.
-- **Startup Sound:** Replace the startup animation sound with one of your choosing.
-- **Entertainment-Focused Layout:** Browse your media through a redesigned interface inspired by modern streaming platforms.
-
-The goal is to give users a media player that feels like their own, rather than a generic application.
-
-## Project Goals
-
-Development is focused on transforming Jellyfin 360 into a reliable, fully functional media center.
-
-Current priorities include:
-
-- Fixing playback for content outside Continue Watching
-- Improving movie, television, and music playback
-- Improving overall application stability
-- Optimizing interface responsiveness
-- Expanding customization options
-- Improving the bridge setup and connection process
-- Exploring ways to reduce or eliminate the need for a companion bridge
-- Continuing to refine the modern, streaming-inspired interface
-
-## Requirements
-
-- A compatible modded Xbox 360
-- A working Jellyfin media server
-- Access to install and run the Jellyfin 360 Bridge
-- An active network connection between the Xbox 360 and the bridge
-- Storage space for the Xbox 360 application
-
-## Disclaimer
-
-Jellyfin 360 is an unofficial, independently developed application. It is not affiliated with or endorsed by the official Jellyfin project, Microsoft, Netflix, or Hulu.
-
-This software is currently in Alpha development. Expect bugs, playback issues, missing functionality, and occasional instability.
-
-The application is not yet suitable as a replacement for a reliable everyday Jellyfin client, but it is available for anyone interested in experimenting with bringing modern media streaming to older console hardware.
-
-## A Note from the Creator
-
-> This project isn't 100% stable yet, but if you'd like to try it out, you absolutely can. I think it's awesome.
->
-> - Christian
-
-Development is ongoing, and the goal is to keep improving the experience until Jellyfin 360 becomes a dependable media player for the Xbox 360.
+Based on XBMC-360 and the existing Jellyfin360 prototype. Original authors and dependency license files are retained. See COPYING, UPSTREAM-XBMC.md, dependency notices, and CERTIFICATES-LICENSE.txt. Unofficial project, not affiliated with Jellyfin or Microsoft.
