@@ -39,7 +39,7 @@ python3 scripts/build_native.py \
   --output work/native-build --jobs 4
 ```
 
-The driver compiles 1,838 source units, archives 21 libraries, links the main
+The driver compiles 1,840 source units, archives 21 libraries, links the main
 application, runs imagexex, and produces `work/native-build/Jellyfin360-Direct.xex`.
 It also writes `build.json` with the executable hash and hardware-test status.
 The project manifest is pinned; this driver is not a general MSBuild replacement.
@@ -68,3 +68,14 @@ execution/title metadata and LAN socket flags, and updates the header digest.
 It does not sign the executable for a stock console. Your console must already
 be able to run unsigned homebrew.
 
+
+## Direct 0.14.0 build notes
+
+The full native build was repeated successfully on 2026-11-28. Wibo was built
+with GCC 14, CMake/Ninja, the pinned source and patch above, and Python/libclang.
+When selecting a Python interpreter explicitly, pass `-DPython3_EXECUTABLE=...`
+to CMake. `AUTOVENV=0` can reuse an already installed matching clang Python
+binding rather than creating a per-script virtual environment. Set
+`-DLIBCLANG_LIBRARY=/absolute/path/libclang.so` when it is outside system paths.
+The PDB shim was built using i686-w64-mingw32-g++ 14 and copied under both names
+listed above. See VALIDATION.md and VERIFICATION.json for the resulting build.

@@ -2,7 +2,7 @@
 
 Experimental native Xbox 360 client that connects directly to Jellyfin. No companion bridge is required by this source variant.
 
-**Development source, not an installable release. A new Xbox executable has not been compiled or tested on a console.** The prior bridge-dependent executables are deliberately absent from this branch. Host tests are not proof of working Xbox playback.
+**Native Xbox 360 build completed: Jellyfin360 Direct 0.14.0. Physical console playback remains untested.** The install package contains a newly compiled `default.xex`, runtime assets and a local 720p test launcher. Source and executable hashes are recorded in VERIFICATION.json. Host tests are not proof of working Xbox playback.
 
 This variant is developed separately from CoolBeanApps/Jellyfin360 main. It includes the modified source files, runtime assets, direct integration, tests and build scripts. The unchanged XBMC-360 source is pinned in UPSTREAM-SOURCE.json; preparation downloads its verified archive and applies this repository as an overlay. This avoids duplicating millions of unchanged upstream lines.
 
@@ -20,7 +20,7 @@ Image and media requests use the normal Jellyfin Authorization header, scoped to
 
 ## Build and test status
 
-See [VALIDATION.md](VALIDATION.md) for the checks actually run and the missing native build requirements. This branch does not contain a new `.xex` or an install ZIP.
+See [INSTALL.txt](INSTALL.txt) for installation and [VALIDATION.md](VALIDATION.md) for the checks actually run. The complete install ZIP is distributed separately; compiler tools and generated executable files are not checked into this source branch.
 
 Run host integration tests on Linux:
 

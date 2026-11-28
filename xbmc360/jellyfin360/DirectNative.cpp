@@ -1,6 +1,6 @@
 // Copyright 2026 Cool Bean Apps. GPL-2.0-or-later.
-#include <winsockx.h>
 #include <xtl.h>
+#include <winsockx.h>
 #define CURL CURL_HANDLE
 #include <curl/curl.h>
 #undef CURL

@@ -19,6 +19,7 @@ pre=r'''
 #include <iostream>
 #include "jellyfin360/MusicQueue.h"
 #include "jellyfin360/SeriesPlayback.h"
+#include "jellyfin360/Protocol.h"
 typedef unsigned int DWORD;typedef long LONG;
 volatile LONG mainVideoOwner=0;
 struct RenderManager{bool uploaded,drawn;RenderManager():uploaded(true),drawn(true){}bool HasVideoFrame(){return uploaded;}bool HasRenderedFrame(){return drawn;}bool HasPresentedFrame(){return drawn;}}g_renderManager;
@@ -30,7 +31,7 @@ struct Detail{std::string id,type,title,next;};Detail playing;
 JF360::MusicQueue musicQueue;
 const int MUSIC_WINDOW=13705,WINDOW_HOME=10000,WINDOW_FULLSCREEN_VIDEO=12005;
 struct Windows{int window;Windows():window(MUSIC_WINDOW){}int GetActiveWindow(){return window;}void ActivateWindow(int id){window=id;}}g_windowManager;
-bool active=false,changing=false,musicOpen=false,busy=false,playbackRecoveryUsed=false,readFail=false,openFail=false;
+bool active=false,changing=false,videoStartPending=false,musicOpen=false,busy=false,playbackRecoveryUsed=false,readFail=false,openFail=false;
 DWORD lastErrorTime=0,playOpenedAt=0;double recoveryPosition=0,failedReplayAt=0,playBase=0,position=0,lastSeek=-1;
 std::string playSession,playQuality="audio",lastPlayerError,failedReplayPath;
 int playSubtitle=-1,opened=0,sequence=0,notices=0;
@@ -52,14 +53,14 @@ namespace JF360{
 }
 '''
 tests=r'''
-std::string path(){return "http://bridge/v1/stream/"+playing.id+".mp3?session="+playSession;}
+std::string path(){return "http://jellyfin/Audio/"+playing.id+"/stream.mp3?jf360_kind=audio&jf360_session="+playSession;}
 void load(int count=3,int selected=0){
  std::vector<JF360::MusicTrack> tracks;for(int n=0;n<count;n++){JF360::MusicTrack t;t.id=std::string(1,'A'+n);t.title=t.id;tracks.push_back(t);}musicQueue.Load(tracks,selected,false,99);musicQueue.SetRepeat(0);active=false;changing=false;readFail=false;openFail=false;pendingNext=pendingFailure=failedReplay=0;opened=0;position=0;lastSeek=-1;lastErrorTime=0;lastPlayerError.clear();notices=0;g_windowManager.window=MUSIC_WINDOW;assert(PlayMusicAt(selected,true));g_windowManager.window=MUSIC_WINDOW;
 }
 void finish(){std::string event=path();int before=opened;JF360::PlaybackEnded(true);assert(active&&opened==before);assert(JF360::HandleMusicPlaybackEvent(event,true));assert(!active&&pendingNext==1&&opened==before);JF360::CheckPlaybackError();assert(pendingNext==0);}
 int main(){
  load();finish();assert(active&&playing.id=="B"&&musicQueue.Cursor()==1&&opened==2);JF360::CheckPlaybackError();assert(opened==2);
- std::string stale="http://bridge/v1/stream/A.mp3?session=old";assert(!JF360::HandleMusicPlaybackEvent(stale,true)&&active&&pendingNext==0);
+ std::string stale="http://jellyfin/Audio/A/stream.mp3?jf360_kind=audio&jf360_session=old";assert(!JF360::HandleMusicPlaybackEvent(stale,true)&&active&&pendingNext==0);
  load();musicQueue.SetRepeat(2);std::string old=path();finish();assert(active&&playing.id=="A"&&musicQueue.Cursor()==0&&opened==2&&path()!=old);assert(!JF360::HandleMusicPlaybackEvent(old,true)&&pendingNext==0);
  assert(AdvanceMusic(false)&&playing.id=="B");
  load(3,2);finish();assert(!active&&musicQueue.Cursor()==2&&opened==1);assert(JF360::HandleMusicPlaybackEvent(path(),true));JF360::CheckPlaybackError();assert(opened==1);
@@ -80,7 +81,7 @@ cpp=O/'music_handoff_probe.cpp';cpp.write_text(pre+helpers+'\nnamespace JF360 {\
 exe=O/'music_handoff_probe'
 subprocess.run(['g++','-std=c++03','-O2','-I'+str(S/'xbmc360'),str(cpp),'-o',str(exe)],check=True)
 subprocess.run([str(exe)],check=True)
-queue_probe=Path(__file__).resolve().parents[1]/'native/music_queue_probe.cpp'
+queue_probe=Path(__file__).resolve().parents[1]/'tests/music_queue_probe.cpp'
 queue_exe=O/'music_queue_probe'
 subprocess.run(['g++','-std=c++03','-O2','-I'+str(S/'xbmc360/jellyfin360'),str(queue_probe),'-o',str(queue_exe)],check=True)
 subprocess.run([str(queue_exe)],check=True)

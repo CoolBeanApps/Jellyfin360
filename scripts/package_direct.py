@@ -27,6 +27,7 @@ def package(source, build, output):
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(prefix + "default.xex", data)
         archive.writestr(prefix + "Jellyfin360-Direct.xex", data)
+        archive.writestr(prefix + "Jellyfin360-Direct-Playback-Test.xex", data)
         archive.write(report_path, prefix + "build.json")
         for folder in ["skins", "language", "system", "media", "theme", "diagnostics"]:
             root = source / folder
@@ -34,7 +35,7 @@ def package(source, build, output):
                 for path in sorted(root.rglob("*")):
                     if path.is_file() and path.suffix.lower() not in {".xex", ".log"}:
                         archive.write(path, prefix + path.relative_to(source).as_posix())
-        for name in ["cacert.pem", "CERTIFICATES-LICENSE.txt", "COPYING", "README.md", "VALIDATION.md"]:
+        for name in ["cacert.pem", "CERTIFICATES-LICENSE.txt", "COPYING", "README.md", "VALIDATION.md", "INSTALL.txt", "VERIFICATION.json"]:
             path = source / name
             if path.is_file():
                 archive.write(path, prefix + name)

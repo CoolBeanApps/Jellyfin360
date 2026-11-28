@@ -1,0 +1,30 @@
+Jellyfin360 Direct 0.14.0
+
+1. Extract the ZIP on your computer.
+2. Copy the ENTIRE Jellyfin360-Direct folder to a new folder on your Xbox 360.
+3. Launch default.xex with your usual homebrew launcher.
+4. Enter your Jellyfin server URL, for example http://192.168.1.50:8096,
+   and your Jellyfin username and password.
+
+There is no bridge to install or start on ZimaOS. Jellyfin itself must be
+running and reachable from the Xbox. Jellyfin still handles transcoding.
+Use your final server address, including any configured URL base path.
+Your password is not saved; the app saves the Jellyfin access token.
+
+Keep skins, language, media and cacert.pem beside default.xex. The XEX by
+itself is not the complete app. Use this as a separate install, without
+mixing files from an older bridge release. The launch screen identifies
+this version as Jellyfin360 Direct 0.14.0.
+
+The Xbox 360 executable is a .xex. A Windows .exe cannot run on the Xbox.
+Your Xbox must already be able to run unsigned homebrew.
+
+Optional local check: launch Jellyfin360-Direct-Playback-Test.xex. Expect
+an eight-second 720p moving pattern, timer and tone. Relaunch default.xex
+for normal use. This checks local playback only, not Jellyfin streaming.
+
+This release was compiled for Xbox 360 and checked on the build host.
+It has NOT been tested on a physical console. In particular, actual login,
+visible video/audio, high-resolution playback and controller alignment
+still need checking on your Xbox. No claim of verified console playback
+is made. If playback fails, keep jellyfin360.log beside this default.xex.

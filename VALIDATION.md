@@ -1,6 +1,6 @@
 # Jellyfin360 Direct validation
 
-Status: source implementation and host validation. Native Xbox compilation is blocked; physical console testing has not happened.
+Status: native Xbox 360 compilation and host validation completed for Direct 0.14.0 on 2026-11-28. Physical console testing has not happened.
 
 ## Integration checks
 
@@ -25,14 +25,18 @@ The following production-source probes passed with host adapters:
 
 These checks do not rasterize on the Xbox GPU, exercise actual controller input, or prove audible/visible media playback on the console. Higher-resolution playback remains unverified on the Xbox.
 
-## Native build attempt
+## Native Xbox build
 
-`python3 scripts/build_native.py --source work/native --diagnose` exits 2:
+The full Release build completed on x86-64 Linux using the Xbox 360 PowerPC compiler 16.00.11886.00, linker 10.00.11886.00, imagexex from XDK 21256.3 and the pinned patched Wibo toolchain described in docs/LINUX_BUILD.md.
 
-- Xbox 360 XDK path/compiler is unavailable.
-- Patched Wibo loader and the isolated Xbox linker are unavailable for the Linux build route.
-- No default.xex was generated.
+- 1,840 native source units compiled across 22 projects, with zero compiler failures.
+- 21 libraries archived; the application linked successfully with no unresolved-symbol errors.
+- imagexex generated the new development image. configure_xex.py validated its header digest, development image and PowerPC PE header, removed development encryption and set this project's execution metadata and LAN socket flags.
+- The newly built executable and exact source fingerprint are recorded in VERIFICATION.json and the install folder's build.json.
+- The direct network adapter required an include-order correction discovered by the real Xbox compiler; the corrected source compiled successfully.
 
-No new XDK compilation is claimed. The packaging command also exits 2 when no native build is present. Old executable files are removed from this branch so they cannot be mistaken for the direct client.
+The 33 direct integration tests passed again after the native correction. Twelve production-source regression scripts passed: playfile, handoff, cold_start, audio_startup, renderer, music_controls, music_render, series, lock_ownership, music, music_loading and feedback. The older music handoff test was updated to use the direct stream URL/session marker and the current startup-state adapter; its queue probe is now included in tests/.
 
-The compiler/linker, XEX boot, live user Jellyfin server, console GPU/controller, A/V timing, reconnection behavior and load times still need native/device validation. The new native build and package workflows are prepared but have not been run on an XDK-equipped runner.
+The local diagnostic clip was regenerated for Direct 0.14.0: 1280x720, 24 fps, H.264 Constrained Baseline level 3.1, yuv420p, AAC LC stereo at 48 kHz. Host FFmpeg decoded the full clip without errors. The optional test launcher is an identical copy of this newly compiled executable; its filename selects the existing local-test startup path.
+
+Still untested: XEX boot on hardware, the user's live Jellyfin server, physical controller focus alignment, Xbox GPU presentation, audible/visible streaming, 360p/480p/720p/Original performance, reconnection and load times. The build host has no Xbox console or usable full-system Xbox emulator. A successful compile and host probes do not establish working console playback.
