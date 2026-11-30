@@ -14,4 +14,4 @@ Installation: exit the app and copy the complete extracted Jellyfin360-Direct fo
 
 Jellyfin must already have a working Live TV tuner/M3U source. Your user needs Live TV and transcoding permissions. Recording schedules and DVR management are not included in this iteration.
 
-Validation: native Xbox client and helper compiled; 108 host tests and 13 player/UI regression scripts passed. An isolated Jellyfin 12.4 server test also passed three channel tunes with H.264/AAC output decoded by host FFmpeg. Physical Xbox video/audio, tuner behavior on your server, USB, GitHub TLS and updater relaunch remain unverified. 4K remains experimental.
+Validation: native Xbox client and helper compiled; 109 host tests and 13 player/UI regression scripts passed. An isolated Jellyfin 12.4 server test also passed three channel tunes with H.264/AAC output decoded by host FFmpeg. Physical Xbox video/audio, tuner behavior on your server, USB, GitHub TLS and updater relaunch remain unverified. 4K remains experimental.

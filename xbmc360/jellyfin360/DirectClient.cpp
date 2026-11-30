@@ -1205,6 +1205,20 @@ std::string DirectClient::Event(const std::string &route) {
                      : !s.started    ? "/Sessions/Playing"
                                      : "/Sessions/Playing/Progress";
   if (state == "stop") {
+    homeCache.clear();
+    // Preserve ordinary movie/episode stop bookkeeping while keeping tuner
+    // cleanup independent of reporting failures and additional metadata calls.
+    std::map<std::string, Json>::iterator cached = itemCache.find(s.item);
+    if (s.type != "TvChannel" && cached != itemCache.end()) {
+      Json item = cached->second;
+      item["UserData"]["PlaybackPositionTicks"] = Json::Num(Number(ticks));
+      cached->second = item;
+      std::string series = item["SeriesId"].Text();
+      if (!series.empty()) {
+        if (latestEpisodes.size() >= 256) latestEpisodes.erase(latestEpisodes.begin());
+        latestEpisodes[series] = item;
+      }
+    }
     std::string failure;
     try { Call(path, Params(), &body, "POST"); } catch (const std::exception& e) { failure = e.what(); }
     // Tuner release must still run if the watch-state report failed.

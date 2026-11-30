@@ -480,6 +480,13 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
         self.assertIn("jellyfin://livetv/", links)
         self.assertEqual(links.count("jellyfin://livetv/"), 1)
 
+    def test_stop_retains_last_episode_and_final_position(self):
+        result = self.prepare(identifier="e1")
+        self.request(f"/v1/event?session={result.findtext('session')}&state=stop&seconds=42")
+        resume = self.listing("jellyfin://resume/")
+        self.assertEqual(resume.findtext("item/id"), "e1")
+        self.assertEqual(resume.findtext("item/resume"), "420000000")
+
     def test_live_channel_browsing_has_numbers_programs_and_paging(self):
         result = self.listing("jellyfin://livetv/")
         self.assertEqual(result.get("content"), "livetv")
