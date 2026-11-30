@@ -236,5 +236,10 @@ void JF360::PollPlayback(const char *path, double seconds, bool playing, bool pa
   }
 }
 namespace JF360 {
+void ReleaseLiveSession(const std::string& session) {
+  Config config;
+  if (!session.empty() && LoadConnection(config))
+    QueueReport(config, "/v1/live-close.xml?session=" + Encode(session));
+}
 bool Connection(Config &config) { return LoadConnection(config); }
 } // namespace JF360

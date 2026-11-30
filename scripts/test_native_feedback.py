@@ -14,6 +14,7 @@ natural=utils[utils.index('bool CStringUtils::IsNaturalNumber('):utils.index('bo
 progress=(S/'xbmc360/guilib/GUIProgressControl.cpp').read_text()
 render=progress[progress.index('void CGUIProgressControl::Render()'):progress.index('bool CGUIProgressControl::CanFocus()')]
 pre=r'''
+#include "jellyfin360/PlaybackQuality.h"
 #include <cassert>
 #include <cmath>
 #include <cstdlib>

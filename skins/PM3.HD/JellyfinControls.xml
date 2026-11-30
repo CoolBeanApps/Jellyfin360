@@ -80,6 +80,7 @@
       <width>36</width>
       <height>36</height>
       <texture>jf-icon-back.png</texture>
+      <visible>!StringCompare(Window(Home).Property(jf.livetv),1)</visible>
     </control>
     <control type="image">
       <posx>86</posx>
@@ -155,6 +156,7 @@
       <width>36</width>
       <height>36</height>
       <texture>jf-icon-forward.png</texture>
+      <visible>!StringCompare(Window(Home).Property(jf.livetv),1)</visible>
     </control>
     <control type="image">
       <posx>278</posx>
@@ -740,16 +742,18 @@
       <texture colordiffuse="ffdddddf">jf-dot.png</texture>
     </control>
     <control type="label">
-      <posx>438</posx>
-      <posy>593</posy>
-      <width>540</width>
-      <height>34</height>
+      <posx>304</posx>
+      <posy>517</posy>
+      <width>672</width>
+      <height>38</height>
       <label>$INFO[Window(Home).Property(jf.chapter)]</label>
       <font>fontSmall</font>
       <textcolor>ffccccd2</textcolor>
       <shadowcolor>b0000000</shadowcolor>
       <aligny>center</aligny>
-      <visible>Control.HasFocus(20)</visible>
+      <visible>!IsEmpty(Window(Home).Property(jf.chapter))</visible>
+      <align>center</align>
+      <scroll>true</scroll>
     </control>
     <control type="label">
       <posx>684</posx>
@@ -762,6 +766,7 @@
       <shadowcolor>b0000000</shadowcolor>
       <aligny>center</aligny>
       <align>right</align>
+      <visible>!StringCompare(Window(Home).Property(jf.livetv),1)</visible>
     </control>
     <control type="label">
       <posx>644</posx>
@@ -774,6 +779,86 @@
       <shadowcolor>b0000000</shadowcolor>
       <aligny>center</aligny>
       <align>right</align>
+      <visible>!StringCompare(Window(Home).Property(jf.livetv),1)</visible>
+    </control>
+    <control type="image">
+      <posx>88</posx>
+      <posy>607</posy>
+      <width>36</width>
+      <height>36</height>
+      <texture>jf-icon-previous.png</texture>
+      <visible>StringCompare(Window(Home).Property(jf.livetv),1)</visible>
+    </control>
+    <control type="image">
+      <posx>280</posx>
+      <posy>607</posy>
+      <width>36</width>
+      <height>36</height>
+      <texture>jf-icon-next.png</texture>
+      <visible>StringCompare(Window(Home).Property(jf.livetv),1)</visible>
+    </control>
+    <control type="group">
+      <visible>StringCompare(Window(Home).Property(jf.livetv),1)</visible>
+      <control type="image">
+        <posx>74</posx>
+        <posy>42</posy>
+        <width>170</width>
+        <height>78</height>
+        <texture>$INFO[Window(Home).Property(jf.channellogo)]</texture>
+        <aspectratio>keep</aspectratio>
+      </control>
+      <control type="label">
+        <posx>74</posx>
+        <posy>124</posy>
+        <width>190</width>
+        <height>30</height>
+        <label>$INFO[Window(Home).Property(jf.channelname)]</label>
+        <font>fontSmall</font>
+        <textcolor>fff4f4f7</textcolor>
+        <shadowcolor>b0000000</shadowcolor>
+        <aligny>center</aligny>
+        <align>left</align>
+        <scroll>true</scroll>
+      </control>
+      <control type="label">
+        <posx>280</posx>
+        <posy>48</posy>
+        <width>720</width>
+        <height>60</height>
+        <label>$INFO[Window(Home).Property(jf.playtitle)]</label>
+        <font>font18b</font>
+        <textcolor>fff4f4f7</textcolor>
+        <shadowcolor>b0000000</shadowcolor>
+        <aligny>center</aligny>
+        <align>center</align>
+        <scroll>true</scroll>
+      </control>
+      <control type="label">
+        <posx>1050</posx>
+        <posy>48</posy>
+        <width>156</width>
+        <height>60</height>
+        <label>$INFO[Window(Home).Property(jf.channelnumber)]</label>
+        <font>font18b</font>
+        <textcolor>fff4f4f7</textcolor>
+        <shadowcolor>b0000000</shadowcolor>
+        <aligny>center</aligny>
+        <align>right</align>
+        <scroll>true</scroll>
+      </control>
+      <control type="label">
+        <posx>1050</posx>
+        <posy>112</posy>
+        <width>156</width>
+        <height>30</height>
+        <label>LIVE</label>
+        <font>fontSmall</font>
+        <textcolor>fff4f4f7</textcolor>
+        <shadowcolor>b0000000</shadowcolor>
+        <aligny>center</aligny>
+        <align>right</align>
+        <scroll>true</scroll>
+      </control>
     </control>
   </controls>
   <animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>

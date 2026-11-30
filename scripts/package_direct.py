@@ -22,6 +22,14 @@ def package(source, build, output):
         raise ValueError("Executable does not match its native build report.")
     if report.get("source_sha256") != source_fingerprint(source):
         raise ValueError("Source changed after compilation. Rebuild before packaging.")
+    helper = build / "Jellyfin360-Updater.xex"
+    if not helper.is_file() or helper.read_bytes()[:4] != b"XEX2":
+        raise ValueError("The freshly compiled Xbox updater is missing.")
+    if report.get("helper_sha256") != hashlib.sha256(helper.read_bytes()).hexdigest():
+        raise ValueError("Xbox updater does not match the native build report.")
+    version, channel = report.get("version"), report.get("channel")
+    if not version or channel not in {"official", "developer"} or report.get("updater_format") != 1:
+        raise ValueError("Native build has no valid updater version/channel metadata.")
     output.parent.mkdir(parents=True, exist_ok=True)
     prefix = "Jellyfin360-Direct/"
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -29,11 +37,15 @@ def package(source, build, output):
         archive.writestr(prefix + "Jellyfin360-Direct.xex", data)
         archive.writestr(prefix + "Jellyfin360-Direct-Playback-Test.xex", data)
         archive.write(report_path, prefix + "build.json")
-        for folder in ["skins", "language", "system", "media", "theme", "diagnostics"]:
+        archive.write(helper, prefix + "Jellyfin360-Updater.xex")
+        info = {"product": "jellyfin360-direct-xbox360", "version": version,
+                "channel": channel, "updater_format": 1}
+        archive.writestr(prefix + "release-info.json", json.dumps(info, indent=2) + "\n")
+        for folder in ["skins", "language", "system", "media", "diagnostics"]:
             root = source / folder
             if root.exists():
                 for path in sorted(root.rglob("*")):
-                    if path.is_file() and path.suffix.lower() not in {".xex", ".log"}:
+                    if path.is_file() and path.suffix.lower() not in {".xex", ".log"} and path.relative_to(source).as_posix() != "system/mediasources.xml":
                         archive.write(path, prefix + path.relative_to(source).as_posix())
         for name in ["cacert.pem", "CERTIFICATES-LICENSE.txt", "COPYING", "README.md", "VALIDATION.md", "INSTALL.txt", "VERIFICATION.json"]:
             path = source / name

@@ -1,3 +1,5 @@
+#include "jellyfin360/UpdateNative.h"
+#include "jellyfin360/Version.h"
 #include "Application.h"
 #include "jellyfin360/JellyfinDirectory.h"
 #include "jellyfin360/JellyfinUI.h"
@@ -662,6 +664,7 @@ void CApplication::Process()
 // We get called every 500ms
 void CApplication::ProcessSlow()
 {
+    JF360::PollUpdates(false); // Background release checks also run during fullscreen playback.
 	JF360::PollPlayback(IsPlaying() ? m_itemCurrentFile->GetPath().c_str() : "", GetTime(), IsPlaying(), m_pPlayer && m_pPlayer->IsPaused());
     JF360::CheckPlaybackError();
     JF360::UpdatePlaybackUI();
@@ -1434,9 +1437,9 @@ namespace {
 void RenderJellyfinBuildLabel(){
  int window=g_windowManager.GetActiveWindow();if(window!=WINDOW_HOME&&window!=13705)return;
  CGUIFont* font=g_fontManager.GetFont("fontSmall");if(!font)return;
- const char* label="Jellyfin360 Direct 0.14.0";vecText text;for(const char* c=label;*c;c++)text.push_back((unsigned char)*c);
+ const char* label="Jellyfin360 Direct " JF360_VERSION;vecText text;for(const char* c=label;*c;c++)text.push_back((unsigned char)*c);
  g_graphicsContext.SetRenderingResolution(g_graphicsContext.GetVideoResolution(),false);
- font->DrawText(g_graphicsContext.GetWidth()*0.94f,window==13705?g_graphicsContext.GetHeight()*0.122f:g_graphicsContext.GetHeight()*0.04f,0xffffffff,0xff000000,text,XBFONT_RIGHT,320);
+ font->DrawText(g_graphicsContext.GetWidth()*0.94f,window==13705?g_graphicsContext.GetHeight()*0.958f:g_graphicsContext.GetHeight()*0.04f,0xffffffff,0xff000000,text,XBFONT_RIGHT,320);
 }
 }
 
@@ -2439,6 +2442,8 @@ void CApplication::Cleanup()
 
 void CApplication::Stop()
 {
+ JF360::StopUpdates();
+  JF360::ShutdownDiagnostics();
 	try
 	{
 		CLog::Log(LOGNOTICE, "Storing total System Uptime");

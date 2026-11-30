@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<window id="3708" type="dialog">
+  <controls>
+    <control type="image">
+      <posx>910</posx>
+      <posy>28</posy>
+      <width>342</width>
+      <height>112</height>
+      <texture>jf-rating-card.png</texture>
+    </control>
+    <control type="label">
+      <posx>926</posx>
+      <posy>40</posy>
+      <width>310</width>
+      <height>28</height>
+      <label>New update available</label>
+      <font>fontSmall</font>
+      <textcolor>ffffffff</textcolor>
+      <aligny>center</aligny>
+    </control>
+    <control type="label">
+      <posx>926</posx>
+      <posy>72</posy>
+      <width>310</width>
+      <height>28</height>
+      <label>$INFO[Window(Home).Property(jf.updatetoastversion)]</label>
+      <font>fontSmall</font>
+      <textcolor>ffffffff</textcolor>
+      <aligny>center</aligny>
+    </control>
+    <control type="label">
+      <posx>926</posx>
+      <posy>103</posy>
+      <width>310</width>
+      <height>28</height>
+      <label>Settings &gt; Application updates</label>
+      <font>font10</font>
+      <textcolor>ffffffff</textcolor>
+      <aligny>center</aligny>
+    </control>
+  </controls>
+</window>

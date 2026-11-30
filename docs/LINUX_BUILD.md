@@ -39,7 +39,7 @@ python3 scripts/build_native.py \
   --output work/native-build --jobs 4
 ```
 
-The driver compiles 1,840 source units, archives 21 libraries, links the main
+The driver compiles 1,847 source units, archives 21 libraries, links the main
 application, runs imagexex, and produces `work/native-build/Jellyfin360-Direct.xex`.
 It also writes `build.json` with the executable hash and hardware-test status.
 The project manifest is pinned; this driver is not a general MSBuild replacement.

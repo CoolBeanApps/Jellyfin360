@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = Path(os.environ.get("JF360_SOURCE_ROOT", ROOT))
+SOURCE = Path(os.environ.get("JF360_SOURCE_ROOT", ROOT / "work/native"))
 
 
 class ConnectionTests(unittest.TestCase):

@@ -5,7 +5,7 @@
       <posx>738</posx>
       <posy>16</posy>
       <width>526</width>
-      <height>192</height>
+      <height>326</height>
       <texture>jf-rating-card.png</texture>
     </control>
     <control type="label">
@@ -21,11 +21,21 @@
     </control>
     <control type="textbox">
       <posx>752</posx>
-      <posy>54</posy>
+      <posy>178</posy>
       <width>496</width>
-      <height>144</height>
+      <height>152</height>
       <label>$INFO[Window(Home).Property(jf.debugtext)]</label>
       <font>font10</font>
+      <textcolor>fff4f4f7</textcolor>
+      <autoscroll>false</autoscroll>
+    </control>
+    <control type="textbox">
+      <posx>752</posx>
+      <posy>54</posy>
+      <width>496</width>
+      <height>116</height>
+      <label>$INFO[Window(Home).Property(jf.debugmetrics)]</label>
+      <font>fontSmall</font>
       <textcolor>fff4f4f7</textcolor>
       <autoscroll>false</autoscroll>
     </control>

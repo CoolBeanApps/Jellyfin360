@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Check release bytes; optionally exercise the production host installer."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import zipfile
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def verify(package, manifest, probe=None, previous=None):
+    metadata = json.loads(manifest.read_text())
+    assert package.name == metadata['package_name']
+    assert package.stat().st_size == metadata['package_size']
+    assert sha(package.read_bytes()) == metadata['package_sha256']
+    with zipfile.ZipFile(package) as archive:
+        assert archive.testzip() is None, 'ZIP CRC error'
+        prefix = 'Jellyfin360-Direct/'
+        entries = {name[len(prefix):]: archive.read(name) for name in archive.namelist()
+                   if name.startswith(prefix) and not name.endswith('/')}
+    assert set(entries) == {item['path'] for item in metadata['files']}
+    for item in metadata['files']:
+        data = entries[item['path']]
+        assert len(data) == item['size'] and sha(data) == item['sha256'], item['path']
+    assert entries['default.xex'] == entries['Jellyfin360-Direct.xex'] == entries['Jellyfin360-Direct-Playback-Test.xex']
+    build = json.loads(entries['build.json'])
+    assert build['version'] == metadata['version'] and build['channel'] == metadata['channel']
+    assert sha(entries['default.xex']) == build['xex_sha256']
+    assert sha(entries['Jellyfin360-Updater.xex']) == build['helper_sha256']
+    for name in entries:
+        assert not name.startswith('theme/')
+        assert name not in {'jellyfin360-direct.xml', 'jellyfin360-settings.xml',
+                            'jellyfin360-updates.json', 'system/mediasources.xml'}
+    result = dict(version=metadata['version'], channel=metadata['channel'],
+                  package_sha256=metadata['package_sha256'], package_bytes=package.stat().st_size,
+                  manifest_sha256=sha(manifest.read_bytes()), files=len(entries),
+                  all_file_hashes_verified=True, zip_crc_verified=True,
+                  xex_sha256=build['xex_sha256'], helper_sha256=build['helper_sha256'],
+                  actual_package_host_install=False, console_tested=False)
+    if probe:
+        with tempfile.TemporaryDirectory(prefix='jf360-real-package-') as temp:
+            root = Path(temp)
+            if previous:
+                with zipfile.ZipFile(previous) as old:
+                    old.extractall(root)
+                root = root / 'Jellyfin360-Direct'
+            state = root / 'jf360-update'
+            state.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(package, state / 'package.zip')
+            shutil.copy2(manifest, state / 'manifest.json')
+            private = {'jellyfin360-direct.xml': b'fixture-private-login',
+                       'jellyfin360-settings.xml': b'fixture-private-preferences',
+                       'jellyfin360-updates.json': b'fixture-private-channel-preferences',
+                       'theme/background.png': b'fixture-private-theme'}
+            for name, data in private.items():
+                path = root / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(data)
+            old_main = (root / 'default.xex').read_bytes() if (root / 'default.xex').exists() else None
+            for command in ['stage', 'ready', 'install', 'finalize']:
+                subprocess.run([str(probe.resolve()), command, str(root)], check=True,
+                               env=dict(os.environ, ASAN_OPTIONS='detect_leaks=0'),
+                               capture_output=True, text=True)
+            for name, data in entries.items():
+                assert (root / name).read_bytes() == data, name
+            for name, data in private.items():
+                assert (root / name).read_bytes() == data, name
+            if old_main:
+                assert (state / 'backup/default.xex').read_bytes() == old_main
+            result.update(actual_package_host_install=True, private_files_preserved=True,
+                          deferred_helper_finalized=True, previous_main_backed_up=bool(old_main))
+    return result
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('package', type=Path)
+    parser.add_argument('manifest', type=Path)
+    parser.add_argument('--probe', type=Path)
+    parser.add_argument('--previous', type=Path)
+    parser.add_argument('--report', type=Path)
+    args = parser.parse_args()
+    record = verify(args.package, args.manifest, args.probe, args.previous)
+    text = json.dumps(record, indent=2) + '\n'
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(text)
+    print(text)

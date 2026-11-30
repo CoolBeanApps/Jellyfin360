@@ -1,0 +1,58 @@
+// Copyright 2026 Cool Bean Apps. GPL-2.0-or-later.
+#include <xtl.h>
+#include <winsockx.h>
+#include "UpdateNative.h"
+#include "UpdateHttp.h"
+#include "UpdateEngine.h"
+#include "Version.h"
+#include "Application.h"
+#include "utils/CriticalSection.h"
+#include "utils/SingleLock.h"
+#include <stdexcept>
+namespace JF360 {
+namespace {
+using namespace Update;
+Store storage("D:\\");CCriticalSection stateLock;UpdateView view;Release release;
+HANDLE thread=NULL;volatile LONG cancel=0;bool initialized=false,automaticChecked=false,automaticInstallAttempted=false;
+DWORD initializedAt=0;
+struct Worker:Progress {
+ bool download;Release selected;Settings settings;
+ Worker(bool d,const Release& r,const Settings& s):download(d),selected(r),settings(s){}
+ bool Report(const std::string& status,unsigned done,unsigned total){if(InterlockedCompareExchange(&cancel,0,0))return false;CSingleLock lock(stateLock);view.status=status;view.percent=total?(int)((double)done*100/total):0;if(view.percent>100)view.percent=100;return true;}
+ void Run(){try{
+  Http http(storage,*this);
+  if(!download){Release best;for(unsigned page=1;page<=10;++page){std::string text=http.Catalog(page);best=SelectRelease(text,settings.channel,best);Json rows=Json::Parse(text);if(rows.array.size()<100)break;if(page==10)throw std::runtime_error("Too many GitHub releases. No update was selected.");}
+   CSingleLock lock(stateLock);release=best;view.available=Available(best,JF360_VERSION,ParseChannel(JF360_BUILD_CHANNEL),true);view.version=best.version;view.notes=best.notes;view.percent=0;
+   view.status=!best.valid?std::string("No ")+ChannelLabel(settings.channel)+" update packages have been published yet.":view.available?std::string("Available: ")+best.version:"You have the latest version in this channel.";
+  }else{
+   BeginStaging(storage);std::string text=http.Metadata(selected.manifest);Manifest manifest=Manifest::Parse(text,&selected);
+   if(storage.FreeSpace()<RequiredSpace(manifest))throw std::runtime_error("Not enough free storage to download and stage this update.");
+   if(!storage.Exists("Jellyfin360-Updater.xex"))throw std::runtime_error("The Xbox updater is missing. Copy the complete install folder first.");
+   http.Download(selected.package);StagePackage(storage,manifest,*this);if(InterlockedCompareExchange(&cancel,0,0))throw std::runtime_error("Update cancelled.");
+   unsigned char random[32];if(XNetRandom(random,sizeof(random))!=0)throw std::runtime_error("Could not create an update transaction.");const char* hex="0123456789abcdef";std::string nonce;for(int n=0;n<32;++n){nonce+=hex[random[n]>>4];nonce+=hex[random[n]&15];}MakeReady(storage,manifest,text,nonce);
+   CSingleLock lock(stateLock);if(InterlockedCompareExchange(&cancel,0,0))throw std::runtime_error("Update cancelled.");view.ready=true;view.percent=100;view.status="Ready. The app will restart when playback has stopped.";
+  }
+ }catch(const std::exception& e){CSingleLock lock(stateLock);view.status=e.what();view.ready=false;view.percent=0;if(download){try{storage.Remove("jf360-update/ready.json");storage.Remove("jf360-update/ready.json.bak");}catch(const std::exception&){}}}
+  CSingleLock lock(stateLock);view.busy=false;
+ }
+ static DWORD WINAPI Entry(LPVOID p){Worker* w=(Worker*)p;w->Run();delete w;return 0;}
+};
+void Reap(){if(thread&&WaitForSingleObject(thread,0)==WAIT_OBJECT_0){CloseHandle(thread);thread=NULL;}}
+bool Start(bool download,std::string& error){Reap();if(thread||view.busy||view.ready){error="An update operation is already in progress.";return false;}if(download&&!view.available){error="Check for an update in this channel first.";return false;}if(download)automaticInstallAttempted=true;InterlockedExchange(&cancel,0);Worker* worker=new Worker(download,release,view.settings);view.busy=true;view.percent=0;view.status=download?"Preparing update":"Checking GitHub releases";if(!download){automaticInstallAttempted=false;view.available=false;view.version.clear();view.notes.clear();release=Release();}thread=CreateThread(NULL,0,Worker::Entry,worker,0,NULL);if(!thread){delete worker;view.busy=false;error="Could not start the update worker.";view.status=error;return false;}return true;}
+void LogBoot(const char* error){FILE* f=std::fopen("D:\\jellyfin360-update.log","ab");if(f){std::fprintf(f,"Startup recovery: %s\n",error);std::fclose(f);}}
+}
+void UpdateBootRecovery(){try{if(Update::HasTransaction(storage)){if(Update::NeedsRecovery(storage)){if(!storage.Exists("Jellyfin360-Updater.xex")){LogBoot("Recovery helper is missing; retain jf360-update.");XLaunchNewImage(XLAUNCH_KEYWORD_DEFAULT_APP,0);}XLaunchNewImage("D:\\Jellyfin360-Updater.xex",0);}Update::FinalizeHelper(storage);}}catch(const std::exception& e){LogBoot(e.what());if(storage.Exists("Jellyfin360-Updater.xex"))XLaunchNewImage("D:\\Jellyfin360-Updater.xex",0);XLaunchNewImage(XLAUNCH_KEYWORD_DEFAULT_APP,0);}}
+void InitializeUpdates(){if(initialized)return;initialized=true;initializedAt=GetTickCount();CSingleLock lock(stateLock);view.settings=Update::LoadSettings(storage);view.settings.autoInstall=false;view.status="Updates have not been checked yet.";
+ if(view.settings.installedVersion!=JF360_VERSION){view.settings.channel=Update::ParseChannel(JF360_BUILD_CHANNEL);view.settings.installedVersion=JF360_VERSION;try{Update::SaveSettings(storage,view.settings);}catch(const std::exception& e){view.status=e.what();}}}
+UpdateView GetUpdateView(){CSingleLock lock(stateLock);return view;}
+bool SetUpdateChannel(Update::Channel channel,std::string& error){CSingleLock lock(stateLock);Reap();if(view.busy||thread||view.ready){error="Cancel the current update operation before changing channels.";return false;}if(channel==view.settings.channel)return true;Update::Settings next=view.settings;next.channel=channel;next.autoInstall=false;try{Update::SaveSettings(storage,next);}catch(const std::exception& e){error=e.what();return false;}view.settings=next;view.available=false;view.version.clear();view.notes.clear();release=Update::Release();view.status=std::string("Channel: ")+Update::ChannelLabel(channel)+". Check for updates to continue.";return true;}
+bool SetUpdateOptions(bool check,bool install,std::string& error){if(install){error="Update downloads always require your confirmation.";return false;}CSingleLock lock(stateLock);Update::Settings next=view.settings;next.autoCheck=check;next.autoInstall=false;try{Update::SaveSettings(storage,next);}catch(const std::exception& e){error=e.what();return false;}view.settings=next;return true;}
+bool CheckUpdates(std::string& error){CSingleLock lock(stateLock);return Start(false,error);}
+bool InstallUpdate(std::string& error){CSingleLock lock(stateLock);return Start(true,error);}
+std::string TakeUpdateNotice(){CSingleLock lock(stateLock);if(!view.available||view.busy)return "";std::string key=std::string(Update::ChannelId(view.settings.channel))+":"+view.version;if(key==view.settings.notifiedRelease)return "";view.settings.notifiedRelease=key;try{Update::SaveSettings(storage,view.settings);}catch(const std::exception& e){view.status=e.what();}return view.version;}
+void CancelUpdate(){InterlockedExchange(&cancel,1);CSingleLock lock(stateLock);automaticInstallAttempted=true;if(view.ready){view.ready=false;view.status="Update installation cancelled.";try{storage.Remove("jf360-update/ready.json");storage.Remove("jf360-update/ready.json.bak");}catch(const std::exception& e){view.status=e.what();}}}
+void StopUpdates(){InterlockedExchange(&cancel,1);if(thread){WaitForSingleObject(thread,INFINITE);CloseHandle(thread);thread=NULL;}}
+void PollUpdates(bool idle){if(!initialized)return;Reap();bool launch=false;{CSingleLock lock(stateLock);if(view.ready&&idle&&!view.busy&&!thread){view.ready=false;launch=true;}else if(!thread&&!view.busy&&!view.ready){std::string error;if(!automaticChecked&&(DWORD)(GetTickCount()-initializedAt)>=8000){automaticChecked=true;if(view.settings.autoCheck)Start(false,error);}}}
+ if(launch){g_application.Stop();XLaunchNewImage("D:\\Jellyfin360-Updater.xex",0);}
+}
+}

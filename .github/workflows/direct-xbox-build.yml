@@ -1,6 +1,16 @@
 name: Direct client Xbox build
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Compiled semantic version (Developer needs a suffix)
+        required: true
+        default: 0.17.0-dev.1
+      channel:
+        description: Separate update channel
+        type: choice
+        options: [official, developer]
+        default: developer
 permissions:
   contents: read
 jobs:
@@ -11,6 +21,12 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: Select the compiled release channel
+        shell: pwsh
+        env:
+          BUILD_VERSION: ${{ inputs.version }}
+          BUILD_CHANNEL: ${{ inputs.channel }}
+        run: python scripts/set_version.py "$env:BUILD_VERSION" --channel "$env:BUILD_CHANNEL"
       - name: Prepare verified upstream source and apply this variant
         run: python scripts/prepare_direct.py --output work/native
       - name: Check Xbox compiler installation
@@ -21,9 +37,16 @@ jobs:
         run: python scripts/build_native.py --source work/native --xdk "$env:XEDK" --output build/native
       - name: Package the complete application folder
         shell: pwsh
-        run: python scripts/package_direct.py --source work/native --build build/native --output build/Jellyfin360-Direct-Install.zip
+        env:
+          BUILD_VERSION: ${{ inputs.version }}
+        run: |
+          $packagePath = Join-Path build ("Jellyfin360-Direct-" + $env:BUILD_VERSION + "-Xbox360.zip")
+          python scripts/package_direct.py --source work/native --build build/native --output "$packagePath"
+          python scripts/make_update_manifest.py "$packagePath" --output build/Jellyfin360-Direct-Update.json
       - uses: actions/upload-artifact@v4
         with:
-          name: Jellyfin360-Direct-Install
-          path: build/Jellyfin360-Direct-Install.zip
+          name: Jellyfin360-Direct-${{ inputs.version }}-${{ inputs.channel }}
+          path: |
+            build/Jellyfin360-Direct-*-Xbox360.zip
+            build/Jellyfin360-Direct-Update.json
           if-no-files-found: error

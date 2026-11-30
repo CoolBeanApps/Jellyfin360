@@ -21,6 +21,23 @@ def source_fingerprint(source):
     return digest.hexdigest()
 
 
+def complete_report(source, xdk, output, report, wibo=None, linker=None):
+    from build_update_helper import build
+    helper, details = build(source, xdk, output / "helper", wibo, linker)
+    target = output / "Jellyfin360-Updater.xex"
+    shutil.copy2(helper, target)
+    import re
+    version = (source / "xbmc360/jellyfin360/Version.h").read_text()
+    report["version"] = re.search(r'#define JF360_VERSION "([^"]+)"', version).group(1)
+    report["channel"] = re.search(r'#define JF360_BUILD_CHANNEL "([^"]+)"', version).group(1)
+    report["helper_sha256"] = details["xex_sha256"]
+    report["helper_native_units"] = details["native_units"]
+    report["updater_format"] = 1
+    report["auto_update"] = True
+    report["console_tested"] = False
+    (output / "build.json").write_text(json.dumps(report, indent=2) + "\n")
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--source",type=Path,required=True,help="Prepared source tree")
@@ -74,7 +91,7 @@ def main():
         report["console_tested"]=False
         report["variant"]="direct-jellyfin"
         report["source_sha256"]=source_sha
-        (output/"build.json").write_text(json.dumps(report,indent=2))
+        complete_report(a.source.resolve(), a.xdk.resolve(), output, report, a.wibo, a.linker)
         print("Built Xbox 360 executable:",final)
         return 0
     env=os.environ.copy();env["XEDK"]=str(a.xdk.resolve())+os.sep
@@ -94,7 +111,7 @@ def main():
     report["console_tested"]=False
     report["variant"]="direct-jellyfin"
     report["source_sha256"]=source_sha
-    (output/"build.json").write_text(json.dumps(report,indent=2))
+    complete_report(a.source.resolve(), a.xdk.resolve(), output, report, a.wibo, a.linker)
     print("Built Xbox 360 executable:",final)
     return 0
 

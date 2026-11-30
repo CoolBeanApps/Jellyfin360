@@ -36,3 +36,4 @@ jobs:
           python3 scripts/test_native_music.py work/native
           python3 scripts/test_native_music_loading.py work/native
           python3 scripts/test_native_feedback.py work/native
+          python3 scripts/test_native_artwork.py work/native

@@ -1,6 +1,7 @@
 #include "include.h"
 #include "GUIWindow.h"
 #include "jellyfin360/EmbeddedSkin.h"
+#include "jellyfin360/Version.h"
 #include "GUIWindowManager.h"
 #include "LocalizeStrings.h"
 #include "TextureManager.h"
@@ -65,7 +66,7 @@ bool CGUIWindow::Load(const CStdString& strFileName, bool bContainsPath)
   TiXmlDocument document;document.Parse(embedded.c_str());
   if(document.Error()||!document.RootElement()){CLog::Log(LOGERROR,"Invalid embedded skin: %s",strFileName.c_str());return false;}
   m_coordsRes=HDTV_720p;
-  CLog::Log(LOGNOTICE,"Jellyfin360 Direct 0.14.0 embedded skin: %s",strFileName.c_str());
+  CLog::Log(LOGNOTICE,"Jellyfin360 Direct " JF360_VERSION " embedded skin: %s",strFileName.c_str());
   return Load(document);
  }
 	RESOLUTION resToUse = INVALID;

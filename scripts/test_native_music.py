@@ -21,7 +21,7 @@ pre=r'''
 #include "jellyfin360/SeriesPlayback.h"
 #include "jellyfin360/Protocol.h"
 typedef unsigned int DWORD;typedef long LONG;
-volatile LONG mainVideoOwner=0;
+volatile LONG mainVideoOwner=0,pendingLiveReturn=0;
 struct RenderManager{bool uploaded,drawn;RenderManager():uploaded(true),drawn(true){}bool HasVideoFrame(){return uploaded;}bool HasRenderedFrame(){return drawn;}bool HasPresentedFrame(){return drawn;}}g_renderManager;
 LONG InterlockedExchange(volatile LONG* p,LONG n){LONG old=*p;*p=n;return old;}
 LONG InterlockedCompareExchange(volatile LONG* p,LONG n,LONG expected){LONG old=*p;if(old==expected)*p=n;return old;}
@@ -47,6 +47,7 @@ void Play(const Detail& d,double at,const std::string& quality,int subtitle,bool
  assert(at==0&&quality=="audio"&&subtitle==-1);opened++;active=!openFail;if(active){playing=d;musicOpen=true;g_windowManager.window=WINDOW_HOME;char session[24];sprintf(session,"session%d",++sequence);playSession=session;}
 }
 namespace JF360{
+ void ReleaseLiveSession(const std::string&){}
  bool IsBusy(){return busy;}
  void CaptureLog(int,const char*){}void NoticeUI(const std::string&,const std::string& =""){notices++;}
  std::string Query(const std::string& path,const std::string& key){size_t at=path.find(key+"=");if(at==std::string::npos)return "";std::string value=path.substr(at+key.size()+1);return value.substr(0,value.find('&'));}

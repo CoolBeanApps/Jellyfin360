@@ -3,6 +3,7 @@ import subprocess,argparse,tempfile
 R=Path(__file__).resolve().parents[1];parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('source',type=Path);parser.add_argument('--output',type=Path);args=parser.parse_args();SRC=args.source.resolve();OUT=(args.output or Path(tempfile.mkdtemp(prefix='jf360-host-'))).resolve();OUT.mkdir(parents=True,exist_ok=True);s=(SRC/'xbmc360/guilib/GUIImage.cpp').read_text()
 a=s.index('void CGUIImage::Render()');b=s.index('bool CGUIImage::OnAction(',a);body=s[a:b]
 pre=r'''
+#include "jellyfin360/Artwork.h"
 #include <cassert>
 #include <string>
 #include <vector>
@@ -14,7 +15,7 @@ struct CTimeUtils{static unsigned GetFrameTime(){return frame;}};
 struct CGUIInfoLabel{static CStdString GetLabel(const CStdString& s,int,bool){return s;}};
 struct Info{CStdString fallback;CStdString GetFallback(){return fallback;}};
 struct CGUIControl{void Render(){}};
-class CGUITexture{public:CStdString filename;bool ready,failed;CGUITexture(const char* p=""):filename(p),ready(false),failed(false){}bool FailedToAlloc(){return failed;}const CStdString& GetFileName(){return filename;}void SetFileName(const CStdString& p){filename=p;ready=filename.Find("/v1/")<0&&!p.IsEmpty();failed=false;}void AllocResources(){}bool ReadyToRender(){return ready;}void SetAlpha(unsigned char){}void SetDiffuseColor(unsigned){}void Render(){if(ready){if(filename.Find("/v1/")>=0)covers++;else placeholders++;}}};
+class CGUITexture{public:CStdString filename;bool ready,failed;CGUITexture(const char* p=""):filename(p),ready(false),failed(false){}bool FailedToAlloc(){return failed;}const CStdString& GetFileName(){return filename;}void SetFileName(const CStdString& p){filename=p;ready=filename.Find("/v1/")<0&&!JF360::IsDirectArtwork(filename.c_str())&&!p.IsEmpty();failed=false;}void AllocResources(){}bool ReadyToRender(){return ready;}void SetAlpha(unsigned char){}void SetDiffuseColor(unsigned){}void Render(){if(ready){if(filename.Find("/v1/")>=0||JF360::IsDirectArtwork(filename.c_str()))covers++;else placeholders++;}}};
 class CGUIImage:public CGUIControl{public:
  struct CFadingTexture{CGUITexture* m_texture;unsigned m_fadeTime;CFadingTexture(const CGUITexture& t,unsigned f):m_texture(new CGUITexture(t)),m_fadeTime(f){}~CFadingTexture(){delete m_texture;}};
  int m_parentID;unsigned m_crossFadeTime,m_currentFadeTime,m_lastRenderTime,m_diffuseColor;Info m_info;CGUITexture m_texture;CStdString m_currentTexture;vector<CFadingTexture*> m_fadingTextures;
@@ -31,8 +32,9 @@ int main(){
   image.m_texture.ready=true;image.m_texture.failed=false;frame+=16;image.Render();frame+=16;image.Render();assert(covers>0&&image.m_fadingTextures.empty());}
  {CGUIImage local("missing.png","jf-poster-fallback.png");local.m_texture.failed=true;local.Render();assert(local.m_texture.GetFileName()=="jf-poster-fallback.png");}
  {CGUIImage background("http://bridge:8098/v1/branding.jpg?key=fixture","");background.m_texture.failed=true;background.Render();assert(background.m_texture.GetFileName()==background.m_currentTexture&&background.m_fadingTextures.empty());}
+ {const char* direct="http://jellyfin:8096/Items/movie/Images/Primary?Format=Jpg&jf360_user=user";CGUIImage image(direct,"jf-poster-fallback.png");image.m_texture.failed=true;int before=covers;image.Render();assert(image.m_texture.GetFileName()==direct&&image.m_fadingTextures.size()==1);image.m_texture.ready=true;image.m_texture.failed=false;frame+=200;image.Render();frame+=200;image.Render();assert(covers>before&&image.m_texture.GetFileName()==direct);}
  std::cout<<"Production CGUIImage::Render keeps the remote cover during failure, shows its placeholder across retry delay, displays recovered art, preserves branding requests without a placeholder and retains ordinary local-file fallback. Native GPU/network not simulated.\n";
 }
 '''
 p=OUT/'native_artwork_probe.cpp';p.write_text(pre+body+tests);exe=p.with_suffix('')
-subprocess.run(['g++','-std=c++03','-O2',str(p),'-o',str(exe)],check=True);subprocess.run([str(exe)],check=True)
+subprocess.run(['g++','-std=c++03','-O2','-I'+str(SRC/'xbmc360'),str(p),'-o',str(exe)],check=True);subprocess.run([str(exe)],check=True)

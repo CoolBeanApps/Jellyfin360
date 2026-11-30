@@ -1,42 +1,29 @@
-# Jellyfin360 Direct validation
+# Direct 0.17.0-dev.1 validation
 
-Status: native Xbox 360 compilation and host validation completed for Direct 0.14.0 on 2026-11-28. Physical console testing has not happened.
+The release uses the real Xbox 360 PowerPC XDK compiler, the pinned patched Wibo loader, and the same native runtime as the existing Direct client. It builds 1,847 client units across 22 projects and 21 native libraries, plus 13 units for the standalone updater. No Windows executable or older Xbox binary is substituted.
 
-## Integration checks
+Exact test totals, native executable hashes and the prepared-source fingerprint are recorded in VERIFICATION.json and build.json. The release package is generated only from a matching native build. Its manifest contains exact package and per-file hashes.
 
-`JF360_SOURCE_ROOT=work/native python3 -m unittest discover -s tests -v` compiles production C++03 code and runs 33 tests against a real local HTTP fixture. The actual DirectNative curl transport and GUI Fetch body are compiled with host lock/socket-factory/time adapters; the request, authentication and response logic is unchanged. No custom bridge is running. The fixture rejects custom `/v1/` network routes and access tokens in URL queries.
+Host integration checks cover direct Jellyfin APIs and saved login, USB report writing to the chosen destination, credential removal, bounded log excerpts, write/disconnection failures, existing-report protection and last-session state. They also exercise unique-frame FPS measurement, the full descending quality ladder and removal of forced frame-rate limits.
 
-Coverage includes direct login, failed/expired login, server base paths, Pascal/camel-case DTOs, Unicode/surrogates, malformed/deep JSON, large tick values, fresh playback at zero, resume/seek offsets, 360p/480p/720p profiles, Original without transcoding, MP3 music, subtitle metadata/cues/burn-in, intro/outro markers, next/continue episodes, one resume entry per series, short/deduplicated season labels, ordered playlist duplicates, queue pagination, artwork account scope, same-server authorization and explicit API errors. Saved-login tests cover atomic replacement, backup recovery and refusing old bridge keys.
+The production asynchronous subtitle worker is exercised with real host threads and the production XML parser. Scenarios cover delayed loading, cache reuse, track changes, subtitles off, extraction failure, item changes and account changes. Video rendering, the server network and Xbox thread APIs use host adapters in these tests.
 
-ASan and UBSan are enabled for the direct HTTP/client probe. LeakSanitizer is disabled in this execution environment. The portable direct client also compiles as C++03 with `-Wall -Wextra -Werror`.
+Updater checks cover separate public Official/Developer releases, build-channel defaults, ignored legacy automatic-install preferences, a once-per-release notification and zero downloads after repeated background polls. Every tested download begins with the explicit install entry point. Existing checksum, archive-safety, storage-preservation, cancellation, helper handoff and recovery checks remain, including simulated cuts at 44 install, 11 recovery and 8 helper-finalization boundaries.
 
-## Existing native player and UI checks
+Player/UI regression checks include playfile, handoff, cold_start, audio_startup, renderer, music_controls, music_render, series, lock_ownership, music, music_loading, feedback and artwork. The artwork check includes extensionless direct Jellyfin image URLs; URL keyboard clicks execute the production input handler. Layout checks confirm the new shortcut controls, thinner selector pixels and chapter-label position. Existing rendering adapters retain 108 music draw combinations and 14 video texture cases through 1080p.
 
-The following production-source probes passed with host adapters:
+## Live TV checks
 
-- Complete Application::PlayFile: fresh/Resume wait for a presented frame, failure paths reject no-frame/audio-only startup, callbacks and graphics-lock ownership.
-- Native Play/fullscreen/pause/recovery: bounded compatibility retry, unchanged resume point, explicit failures and no unnecessary stop/start handoff.
-- Audio-first transport stream fixture: old probe lacks video dimensions; current probe identifies and decodes an H.264 video frame. Direct stream URL shapes exercise the actual startup guard and timeout.
-- Native audio startup: music does not wait for a video frame.
-- Application/RenderManager/RGB renderer: menu/video exclusion, synchronization, allocation/upload failures and 14 texture cases through 1080p.
-- Music transport: all eight button bounds and navigation cycles, exact embedded/runtime XML match.
-- Music draw path: 108 focus/repeat/shuffle combinations at 720p and 1080p, using production button/nine-slice/quad code; ASan/UBSan.
-- Episode metadata/return/Next/Stop/pause, skip bounds, autoplay countdown/cancellation, stale callbacks and deferred handoff.
+The controlled HTTP suite includes channel browsing and paging, fresh/missing guide data, channel logo/name/number metadata, tuning without preloaded media sources, stale stored media-source IDs, automatic and explicit live-stream opening, LiveStreamId propagation, single-tuner switching, stale stop notifications, stop-report failures, rejected playback preparation, idempotent cleanup and permission/empty states.
 
-These checks do not rasterize on the Xbox GPU, exercise actual controller input, or prove audible/visible media playback on the console. Higher-resolution playback remains unverified on the Xbox.
+The production native input and playback bodies are exercised for previous/next channel wrapping, left/right shoulders, media buttons, suppression while busy, starts at zero, failed decoder opens and unexpected EOF returning to browsing. Both the embedded and on-disk player layouts use a left channel logo, centered program title, and right channel number. Long program titles scroll. These tests use host player/rendering adapters.
 
-## Native Xbox build
+scripts/test_live_tv_server.py can additionally provision an isolated real Jellyfin server with two original synthetic M3U channels. It compiles the production C++ client, negotiates live sessions, downloads its progressive transcodes, checks H.264/AAC and decodes frames with host FFmpeg while switching channels. The test uses fresh local data and does not access saved user servers. docs/LIVE-TV-VALIDATION-0.17.0-dev.1.json records the completed Jellyfin 12.4 run: channels 2.1, 10 and 2.1 were tuned in sequence, their 480p H.264/AAC output downloaded, and at least 12 frames per stream decoded by host FFmpeg. The source was 720p/24 FPS and all three transcodes retained 24 FPS. This run found and corrected stale media-source IDs in channel metadata.
 
-The full Release build completed on x86-64 Linux using the Xbox 360 PowerPC compiler 16.00.11886.00, linker 10.00.11886.00, imagexex from XDK 21256.3 and the pinned patched Wibo toolchain described in docs/LINUX_BUILD.md.
+## Physical console limits
 
-- 1,840 native source units compiled across 22 projects, with zero compiler failures.
-- 21 libraries archived; the application linked successfully with no unresolved-symbol errors.
-- imagexex generated the new development image. configure_xex.py validated its header digest, development image and PowerPC PE header, removed development encryption and set this project's execution metadata and LAN socket flags.
-- The newly built executable and exact source fingerprint are recorded in VERIFICATION.json and the install folder's build.json.
-- The direct network adapter required an include-order correction discovered by the real Xbox compiler; the corrected source compiled successfully.
+There is no attached physical Xbox. Console video/audio performance, the image decoder/GPU path, controller focus, USB hot-plug/write behavior, GitHub TLS from the Xbox, FATX power-loss durability and helper-to-client relaunch remain unverified. A native compile and host tests do not prove those behaviors. 4K is an experimental requested transcode preset, not a claim of smooth 4K playback.
 
-The 33 direct integration tests passed again after the native correction. Twelve production-source regression scripts passed: playfile, handoff, cold_start, audio_startup, renderer, music_controls, music_render, series, lock_ownership, music, music_loading and feedback. The older music handoff test was updated to use the direct stream URL/session marker and the current startup-state adapter; its queue probe is now included in tests/.
+Text subtitles can still take time for Jellyfin to extract the first time; playback continues while the result loads. Bitmap subtitle burn-in requires a stream replacement. Presented FPS is a recent count of distinct drawn frames after successful presentation, not GUI redraws or server encoder processing speed. Source metadata may be absent or approximate for variable-rate/interlaced files.
 
-The local diagnostic clip was regenerated for Direct 0.14.0: 1280x720, 24 fps, H.264 Constrained Baseline level 3.1, yuv420p, AAC LC stereo at 48 kHz. Host FFmpeg decoded the full clip without errors. The optional test launcher is an identical copy of this newly compiled executable; its filename selects the existing local-test startup path.
-
-Still untested: XEX boot on hardware, the user's live Jellyfin server, physical controller focus alignment, Xbox GPU presentation, audible/visible streaming, 360p/480p/720p/Original performance, reconnection and load times. The build host has no Xbox console or usable full-system Xbox emulator. A successful compile and host probes do not establish working console playback.
+A report includes only logs and session state already written by the app. It cannot invent a crash dump or export while the console is completely frozen. Host fault injection does not establish physical FATX rename/cache durability.

@@ -13,7 +13,7 @@ def body(path,signature):
         level+=(text[end]=='{')-(text[end]=='}');end+=1
     return text[start:end]+'\n'
 def run(name,text):
-    f=O/(name+'.cpp');f.write_text(text);exe=O/name
+    f=O/(name+'.cpp');f.write_text('#include "jellyfin360/Version.h"\n'+text);exe=O/name
     subprocess.run(['g++','-std=c++17','-O2','-pthread','-I'+str(S),str(f),'-o',str(exe)],check=True)
     subprocess.run([str(exe)],check=True,timeout=20)
 locks=r'''
@@ -42,10 +42,11 @@ struct CSingleExit{CCriticalSection& s;unsigned n;CSingleExit(CCriticalSection& 
 const int LOGNOTICE=2,LOGERROR=4;struct CLog{static void Log(int,const char*,...){} };
 '''
 rm=locks+r'''
+#include "jellyfin360/VideoMetrics.h"
 struct Graphics:CCriticalSection{int cleared=0;void Clear(DWORD color){assert(color==0xff000000);cleared++;}}g_graphicsContext;
 struct YV12Image{unsigned char* plane[3];};
 struct Renderer{bool fail=false;int rendered=0,released=0;unsigned char pixel=0;bool GetImage(YV12Image* i){CSingleLock g(g_graphicsContext);if(fail)return false;i->plane[0]=&pixel;return true;}void ReleaseImage(){released++;}void RenderUpdate(bool,DWORD,DWORD){CSingleLock g(g_graphicsContext);assert(pixel==42);rendered++;}};
-struct CRenderManager{Renderer* m_pRenderer=NULL;CCriticalSection m_frameSection;volatile LONG m_frameSerial=0,m_drawnFrame=0,m_presentedFrame=0;DWORD m_imageGraphicsDepth=0;
+struct CRenderManager{Renderer* m_pRenderer=NULL;CCriticalSection m_frameSection;volatile LONG m_frameSerial=0,m_drawnFrame=0,m_presentedFrame=0;DWORD m_imageGraphicsDepth=0;JF360::PresentedFrameRate m_frameRate;
  int GetImage(YV12Image*);void ReleaseImage();void ResetVideoFrame();void RenderUpdate(bool,DWORD=0,DWORD=255);bool HasVideoFrame(){return m_frameSerial!=0;}};
 '''
 for name in ['int CRenderManager::GetImage(','void CRenderManager::ReleaseImage()','void CRenderManager::ResetVideoFrame()','void CRenderManager::RenderUpdate(']:rm+=body('cores/VideoRenderers/RenderManager.cpp',name)
@@ -91,7 +92,7 @@ int main(){
  events.clear();g_windowManager.current=11000;g_application.Render();assert(count("home")==1&&count("video")==0&&count("present")==1);
  events.clear();g_windowManager.current=WINDOW_HOME;g_graphicsContext.full=false;JF360::mainVideo=false;g_application.video=false;g_application.Render();assert(count("home")==1&&count("video")==0&&count("present")==1);
  events.clear();JF360::mainVideo=true;g_application.video=true;device.presentResult=-1;int committed=g_renderManager.commits;g_application.Render();assert(g_renderManager.commits==committed);device.presentResult=0;
- assert(buildLabel=="Jellyfin360 0.13.4");
+ assert(buildLabel=="Jellyfin360 Direct " JF360_VERSION);
  events.clear();g_application.m_pd3dDevice=NULL;g_application.Render();assert(count("present")==0);
  std::cout<<"Production Application/ApplicationRenderer passed: one GUI-thread frame for video, HUD and dialogs; no Home draw under active video; paused/playing/menu/audio paths.\n";
 }

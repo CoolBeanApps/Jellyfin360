@@ -68,7 +68,7 @@ for direction in ['back','forward']:
 keymap=E.parse(S/'system/keymap.xml');assert keymap.findtext('FullscreenVideo/gamepad/dpadleft')=='StepBack';assert keymap.findtext('FullscreenVideo/gamepad/dpadright')=='StepForward'
 native=(S/'xbmc360/guilib/windows/GUIWindowHome.cpp').read_text();assert 'if(action==ACTION_STEP_BACK||action==ACTION_SMALL_STEP_BACK){Seek(-10);' in native and 'if(action==ACTION_STEP_FORWARD){Seek(10);' in native
 report={'client_version':'0.11.0','hero_actions_to_shelf_gap_px':40,'home_description_font_px':16,'detail_title_font_px':38,
-        'artwork_selector_stroke_px':10,'independent_selector_preference':True,'literal_search_digits':True,
+        'artwork_selector_stroke_px':5,'independent_selector_preference':True,'literal_search_digits':True,
         'timeline_y_px':565,'timeline_height_px':6,'timeline_knob_center_y_px':568,'dpad_skip_seconds':10,
         'seek_feedback_ms':500,'rating_fill_alpha':153/255,'native_gpu_tested':False}
 if a.report:a.report.write_text(json.dumps(report,indent=2)+'\n')

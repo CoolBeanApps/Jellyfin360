@@ -42,17 +42,18 @@ struct CGUIDialog{bool running;CGUIDialog():running(false){}bool IsDialogRunning
 struct WindowManager{int current,activations;WindowManager():current(10000),activations(0){}int GetActiveWindow(){return current;}void ActivateWindow(int id){current=id;activations++;}void* GetWindow(int){return &dialog;}}g_windowManager;
 const int CONTROLS_WINDOW=13700;int controlOpens=0;void Controls(){controlOpens++;dialog.running=true;}
 const int WINDOW_HOME=10000;
-struct VideoTag{std::string m_strTitle,m_strPlot;};struct MusicTag{void SetTitle(const char*){}void SetArtist(const char*){}void SetAlbum(const char*){}void SetDuration(int){}void SetLoaded(){}};
+struct VideoTag{std::string m_strTitle,m_strPlot,m_strStatus;};struct MusicTag{void SetTitle(const char*){}void SetArtist(const char*){}void SetAlbum(const char*){}void SetDuration(int){}void SetLoaded(){}};
 struct CFileItem{std::string title,path,mime,thumb;bool m_bIsFolder;long m_lStartOffset;VideoTag video;MusicTag music;
  CFileItem(const char* t):title(t),m_bIsFolder(false),m_lStartOffset(0){}void SetPath(const char* p){path=p;}void SetProperty(const char*,bool){}void SetMimeType(const char* m){mime=m;}void SetThumbnailImage(const char* t){thumb=t;}VideoTag* GetVideoInfoTag(){return &video;}MusicTag* GetMusicInfoTag(){return &music;}};
 struct FakePlayer{bool paused,buffering;FakePlayer():paused(false),buffering(false){}bool IsBuffering(){return buffering;}void Pause(){paused=!paused;}};
 struct Application{FakePlayer player;FakePlayer* m_pPlayer;std::vector<int> answers;std::vector<CFileItem> opened;int stops;bool video;Application():m_pPlayer(&player),stops(0),video(true){}bool IsPlayingVideo(){return video;}
  bool IsPaused(){return player.paused;}bool PlayFile(const CFileItem& f){player.paused=false;opened.push_back(f);size_t i=opened.size()-1;return i<answers.size()?answers[i]!=0:true;}void StopPlaying(){stops++;}}g_application;
 bool busy=false,videoTransition=false,active=false,changing=false,musicGoingBack=false,musicOpen=false,videoStartPending=false,pauseControlsShown=false;
-bool playbackRecoveryUsed=false;DWORD playOpenedAt=0,ratingUntil=0;double recoveryPosition=0,playBase=0;
+bool playbackRecoveryUsed=false;DWORD playOpenedAt=0,ratingUntil=0;double recoveryPosition=0,playBase=0,sourceFrameRate=0;
 std::string playQuality="480p",playSession,captionItem,failedReplayPath,lastPlayerError;int playSubtitle=-1,playBurnSubtitle=-1,captionTrack=-1;DWORD lastErrorTime=0;
-volatile LONG pendingFailure=0,pendingNext=0,failedReplay=0;double failedReplayAt=0;
+volatile LONG pendingFailure=0,pendingNext=0,failedReplay=0,pendingLiveReturn=0;DWORD liveHeaderUntil=0;double failedReplayAt=0;
 namespace JF360{
+ std::vector<std::string> releasedLive;void ReleaseLiveSession(const std::string& session){releasedLive.push_back(session);}
  struct CaptionCue{};
  std::vector<std::string> requests,notices;bool requestFailure=false;
  bool IsBusy(){return busy;}bool Connection(Config& c){c.server="http://server:8096";return true;}
@@ -72,11 +73,12 @@ double Position(){return playBase;}
 void UpdatePosition(){}void Next(){}bool AdvanceMusic(bool){return false;}void SeekAbsolute(double,bool=false){}
 '''
 adapters=r'''
+void CancelCaptionLoad(){}void CancelLiveMetadata(){}void PollLiveMetadata(){}void BeginCaptionLoad(const Detail&,int){}void PollCaptions(){}void PollUpdateNotice(){}
 bool NativeTrack(const Detail&,int){return false;}bool LoadCaptions(const Detail&,int,std::vector<JF360::CaptionCue>&){return false;}
 std::vector<Detail> musicHistory;Detail playing;
 '''
 tests=r'''
-void reset(){mainVideoOwner=0;g_renderManager.uploaded=g_renderManager.drawn=true;videoStartPending=false;pauseControlsShown=false;controlOpens=0;dialog.running=false;g_windowManager.current=WINDOW_HOME;g_windowManager.activations=0;g_application.video=true;g_application.player.buffering=false;g_application.opened.clear();g_application.answers.clear();g_application.stops=0;g_application.player.paused=false;JF360::requests.clear();JF360::notices.clear();JF360::requestFailure=false;active=false;busy=false;changing=false;playbackRecoveryUsed=false;pendingFailure=0;pendingNext=0;lastErrorTime=0;lastPlayerError.clear();playing=Detail();clockNow=1000;}
+void reset(){mainVideoOwner=0;g_renderManager.uploaded=g_renderManager.drawn=true;videoStartPending=false;pauseControlsShown=false;controlOpens=0;dialog.running=false;g_windowManager.current=WINDOW_HOME;g_windowManager.activations=0;g_application.video=true;g_application.player.buffering=false;g_application.opened.clear();g_application.answers.clear();g_application.stops=0;g_application.player.paused=false;JF360::requests.clear();JF360::releasedLive.clear();JF360::notices.clear();JF360::requestFailure=false;active=false;busy=false;changing=false;playbackRecoveryUsed=false;pendingFailure=0;pendingNext=0;lastErrorTime=0;lastPlayerError.clear();playing=Detail();clockNow=1000;}
 Detail movie(){Detail d;d.id="movie";d.type="Movie";d.title="A movie";d.plot="Its plot";d.duration=7200;return d;}
 int main(){
  Detail d=movie();
@@ -100,6 +102,8 @@ int main(){
  reset();Play(d,0,"480p",-1);active=false;JF360::PlaybackEnded(false);JF360::CheckPlaybackError();assert(g_application.opened.size()==1); // intentional stop is not retried
  reset();active=true;g_application.player.paused=true;g_application.answers.push_back(0);g_application.answers.push_back(1);Play(d,300,"720p",-1,true);assert(active&&g_application.opened.size()==2&&playBase==300&&g_application.player.paused);
  reset();JF360::requestFailure=true;Play(d,0,"480p",-1);assert(g_application.opened.empty()&&!changing&&!busy&&JF360::notices.size()==1);
+ reset();d.type="TvChannel";d.duration=0;g_application.answers.push_back(0);g_application.answers.push_back(1);Play(d,500,"720p",-1);assert(active&&playBase==0&&playQuality=="360p"&&JF360::releasedLive.size()==1&&liveHeaderUntil>clockNow);assert(g_application.opened[0].video.m_strStatus=="livetv"&&g_application.opened[1].video.m_strStatus=="livetv");assert(JF360::requests[0].find("start=0&subtitle=-1")!=std::string::npos);
+ reset();d.type="TvChannel";d.duration=0;Play(d,0,"480p",-1);JF360::requestFailure=true;Play(d,0,"480p",-1,true);assert(!active&&g_application.stops==1&&!mainVideoOwner&&JF360::releasedLive.size()==1);
  std::cout<<"Production cold start/fullscreen/pause/Play/PlaybackEnded/CheckPlaybackError passed: bounded retry, same resume point, video/audio separation, original fallback, decoder failure, intentional stop, metadata failure and existing no-StopPlaying handoff. Xbox decoder/output not simulated.\n";
 }
 '''

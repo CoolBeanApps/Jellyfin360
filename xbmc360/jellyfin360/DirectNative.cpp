@@ -5,6 +5,7 @@
 #include <curl/curl.h>
 #undef CURL
 #include "DirectNative.h"
+#include "Version.h"
 #include "JellyfinUI.h"
 #include "Protocol.h"
 #include "filesystem/CurlSessionPool.h"
@@ -65,7 +66,7 @@ public:
     curl_easy_setopt(easy, CURLOPT_CAINFO, "D:\\cacert.pem");
     curl_easy_setopt(easy, CURLOPT_CONNECTTIMEOUT, 8L);
     curl_easy_setopt(easy, CURLOPT_TIMEOUT, timeout);
-    curl_easy_setopt(easy, CURLOPT_USERAGENT, "Jellyfin360-Direct/0.14.0");
+    curl_easy_setopt(easy, CURLOPT_USERAGENT, "Jellyfin360-Direct/" JF360_VERSION);
     curl_easy_setopt(easy, CURLOPT_HTTPHEADER, list);
     curl_easy_setopt(easy, CURLOPT_WRITEFUNCTION, Receive);
     curl_easy_setopt(easy, CURLOPT_WRITEDATA, &t);

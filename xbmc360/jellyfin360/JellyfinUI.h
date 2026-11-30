@@ -11,10 +11,13 @@ namespace JF360 {
  bool PlaybackAction(int action); void PlaybackEnded(bool ended); void CheckPlaybackError();
  bool HandleMusicPlaybackEvent(const std::string& path,bool ended);
  int ControllerDeadzone();bool PlaybackButton(int button);bool EpisodeOverlay();
- void CaptureLog(int level,const char* text);
+ void ShutdownDiagnostics();
+void CaptureLog(int level,const char* text);
  void ReplaySeekFailed(const std::string& path,double seconds);
  bool ObserveInput(int action);
  void UpdateTimedText();
  bool LocalCaptions();bool RatingOverlay();bool SeekOverlay();
+ bool LiveOverlay();
+ void ReleaseLiveSession(const std::string& session);
  std::string Redact(const std::string& text);
 }

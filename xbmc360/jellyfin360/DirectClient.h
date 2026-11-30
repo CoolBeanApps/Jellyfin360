@@ -33,7 +33,7 @@ class DirectClient {
   DirectTransport &transport;
   DirectConfig config;
   struct Session {
-    std::string item, source, playSession, method, type;
+    std::string item, source, playSession, method, type, liveStream;
     double base;
     bool started;
     Session() : base(0), started(false) {}
@@ -53,7 +53,10 @@ class DirectClient {
   std::string Entry(const Json &item, bool wide = false);
   std::string Artwork(const Json &item, const std::string &shape);
   std::string Home();
-  std::string Details(const std::string &id);
+  std::string Details(const std::string &id, bool channel = false);
+  std::string LiveChannels(const std::string &route);
+  void Release(Session &session);
+  void ReleaseLiveSessions(const std::string &session = "");
   std::string Prepare(const std::string &route);
   std::string Queue(const std::string &route);
   std::string Captions(const std::string &route);

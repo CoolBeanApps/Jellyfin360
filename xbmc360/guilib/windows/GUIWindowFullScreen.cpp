@@ -283,7 +283,7 @@ void CGUIWindowFullScreen::Render()
 
 bool CGUIWindowFullScreen::NeedRenderFullScreen()
 {
- if(JF360::LocalCaptions()||JF360::RatingOverlay()||JF360::SeekOverlay()||JF360::EpisodeOverlay())return true;
+ if(JF360::LocalCaptions()||JF360::RatingOverlay()||JF360::SeekOverlay()||JF360::EpisodeOverlay()||JF360::LiveOverlay())return true;
 	CSingleLock lock (g_graphicsContext);
 
 	if(g_application.m_pPlayer)

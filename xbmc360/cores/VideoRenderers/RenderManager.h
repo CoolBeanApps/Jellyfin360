@@ -3,6 +3,7 @@
 
 #include "BaseRenderer.h"
 #include "RGBRenderer.h"
+#include "jellyfin360/VideoMetrics.h"
 
 #include "utils\SharedSection.h"
 #include "utils/CriticalSection.h"
@@ -33,8 +34,9 @@ public:
  bool HasVideoFrame()const{return m_frameSerial!=0;}
  bool HasRenderedFrame()const{return m_drawnFrame!=0;}
  bool HasPresentedFrame()const{return m_presentedFrame!=0;}
- void VideoFramePresented(){if(HasRenderedFrame())InterlockedExchange(&m_presentedFrame,1);}
- void VideoFrameDrawn(){InterlockedExchange(&m_drawnFrame,1);}
+ void VideoFramePresented(){if(HasRenderedFrame()){m_frameRate.Presented((unsigned)m_drawnFrame,GetTickCount());InterlockedExchange(&m_presentedFrame,1);}}
+ double PresentedFPS();
+ void VideoFrameDrawn(){InterlockedExchange(&m_drawnFrame,m_frameSerial);}
  CCriticalSection& FrameSection(){return m_frameSection;}
 	void ReleaseImage();
 	void PrepareDisplay();
@@ -55,6 +57,7 @@ protected:
 	CSharedSection m_sharedSection;
  CCriticalSection m_frameSection;
  volatile LONG m_frameSerial,m_drawnFrame,m_presentedFrame;DWORD m_imageGraphicsDepth;
+ JF360::PresentedFrameRate m_frameRate;
 };
 
 extern CRenderManager g_renderManager;

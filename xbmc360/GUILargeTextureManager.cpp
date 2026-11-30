@@ -19,6 +19,7 @@
  */
 
 #include "GUILargeTextureManager.h"
+#include "jellyfin360/Artwork.h"
 #include "pictures\Picture.h"
 #include "GUISettings.h"
 #include "FileItem.h"
@@ -125,7 +126,7 @@ void CGUILargeTextureManager::Process()
     LPDIRECT3DTEXTURE9 texture = NULL;
     CPicture pic;
     CFileItem file(path, false);
-    if (file.IsPicture()) // ignore non-pictures
+    if (file.IsPicture() || JF360::IsDirectArtwork(path.c_str())) // extensionless Jellyfin images
     { // check for filename only (i.e. lookup in skin/media/)
       CStdString loadPath(path);
       if ((size_t)path.FindOneOf("/\\") == CStdString::npos)

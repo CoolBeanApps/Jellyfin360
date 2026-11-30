@@ -45,6 +45,7 @@ CGUIDialogKeyboard::CGUIDialogKeyboard(void)
 	m_bIsConfirmed = false;
 	m_bShift = false;
 	m_hiddenInput = false;
+ m_urlMode = false;
 	m_filtering = FILTERING_NONE;
 	m_keyType = LOWER;
 	m_strHeading = "";
@@ -60,6 +61,7 @@ void CGUIDialogKeyboard::OnInitWindow()
 	CGUIDialog::OnInitWindow();
 
 	m_bIsConfirmed = false;
+ CStdString heading=m_strHeading;heading.ToLower();m_urlMode=!m_hiddenInput&&(heading.Find("server address")>=0||heading.Find("server url")>=0);CGUIWindow* home=g_windowManager.GetWindow(WINDOW_HOME);if(home)home->SetProperty("jf.urlkeyboard",m_urlMode);
 
 	// Set alphabetic (capitals)
 	UpdateButtons();
@@ -244,6 +246,11 @@ bool CGUIDialogKeyboard::OnMessage(CGUIMessage& message)
 		case GUI_MSG_CLICKED:
 		{
 			int iControl = message.GetSenderId();
+            if(iControl>=320&&iControl<=326){
+                if(m_urlMode){const char* parts[]={"http://","https://",".","/",":",":8096",":8920"};const char* text=parts[iControl-320];for(;*text;++text)Character((WCHAR)*text);}
+                return true;
+            }
+
 
 			switch (iControl)
 			{

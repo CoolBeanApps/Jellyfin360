@@ -622,7 +622,7 @@
       <onleft>301</onleft>
       <onright>304</onright>
       <onup>90</onup>
-      <ondown>49</ondown>
+      <ondown>320</ondown>
     </control>
     <control type="button" id="304">
       <posx>275</posx>
@@ -638,7 +638,7 @@
       <onleft>302</onleft>
       <onright>32</onright>
       <onup>90</onup>
-      <ondown>49</ondown>
+      <ondown>321</ondown>
     </control>
     <control type="button" id="32">
       <posx>460</posx>
@@ -654,7 +654,7 @@
       <onleft>304</onleft>
       <onright>8</onright>
       <onup>90</onup>
-      <ondown>49</ondown>
+      <ondown>322</ondown>
     </control>
     <control type="button" id="8">
       <posx>645</posx>
@@ -670,7 +670,7 @@
       <onleft>32</onleft>
       <onright>300</onright>
       <onup>90</onup>
-      <ondown>49</ondown>
+      <ondown>323</ondown>
     </control>
     <control type="button" id="300">
       <posx>830</posx>
@@ -686,7 +686,7 @@
       <onleft>8</onleft>
       <onright>301</onright>
       <onup>90</onup>
-      <ondown>49</ondown>
+      <ondown>324</ondown>
     </control>
     <control type="button" id="301">
       <posx>1015</posx>
@@ -702,18 +702,18 @@
       <onleft>300</onleft>
       <onright>302</onright>
       <onup>90</onup>
-      <ondown>49</ondown>
+      <ondown>325</ondown>
     </control>
     <control type="image">
       <posx>80</posx>
-      <posy>608</posy>
+      <posy>660.0</posy>
       <width>28</width>
       <height>28</height>
       <texture>jf-pad-a.png</texture>
     </control>
     <control type="label">
       <posx>118</posx>
-      <posy>607</posy>
+      <posy>659.0</posy>
       <width>130</width>
       <height>30</height>
       <label>Select</label>
@@ -723,14 +723,14 @@
     </control>
     <control type="image">
       <posx>238</posx>
-      <posy>608</posy>
+      <posy>660.0</posy>
       <width>28</width>
       <height>28</height>
       <texture>jf-pad-x.png</texture>
     </control>
     <control type="label">
       <posx>276</posx>
-      <posy>607</posy>
+      <posy>659.0</posy>
       <width>130</width>
       <height>30</height>
       <label>Delete</label>
@@ -740,14 +740,14 @@
     </control>
     <control type="image">
       <posx>396</posx>
-      <posy>608</posy>
+      <posy>660.0</posy>
       <width>28</width>
       <height>28</height>
       <texture>jf-pad-y.png</texture>
     </control>
     <control type="label">
       <posx>434</posx>
-      <posy>607</posy>
+      <posy>659.0</posy>
       <width>130</width>
       <height>30</height>
       <label>Space</label>
@@ -757,14 +757,14 @@
     </control>
     <control type="image">
       <posx>554</posx>
-      <posy>608</posy>
+      <posy>660.0</posy>
       <width>44</width>
       <height>28</height>
       <texture>jf-button.png</texture>
     </control>
     <control type="label">
       <posx>554</posx>
-      <posy>608</posy>
+      <posy>660.0</posy>
       <width>44</width>
       <height>28</height>
       <label>LB</label>
@@ -775,7 +775,7 @@
     </control>
     <control type="label">
       <posx>608</posx>
-      <posy>607</posy>
+      <posy>659.0</posy>
       <width>130</width>
       <height>30</height>
       <label>Shift</label>
@@ -785,14 +785,14 @@
     </control>
     <control type="image">
       <posx>742</posx>
-      <posy>608</posy>
+      <posy>660.0</posy>
       <width>64</width>
       <height>28</height>
       <texture>jf-button.png</texture>
     </control>
     <control type="label">
       <posx>742</posx>
-      <posy>608</posy>
+      <posy>660.0</posy>
       <width>64</width>
       <height>28</height>
       <label>Start</label>
@@ -803,7 +803,7 @@
     </control>
     <control type="label">
       <posx>816</posx>
-      <posy>607</posy>
+      <posy>659.0</posy>
       <width>130</width>
       <height>30</height>
       <label>Done</label>
@@ -813,20 +813,146 @@
     </control>
     <control type="image">
       <posx>956</posx>
-      <posy>608</posy>
+      <posy>660.0</posy>
       <width>28</width>
       <height>28</height>
       <texture>jf-pad-b.png</texture>
     </control>
     <control type="label">
       <posx>994</posx>
-      <posy>607</posy>
+      <posy>659.0</posy>
       <width>130</width>
       <height>30</height>
       <label>Cancel</label>
       <font>fontSmall</font>
       <textcolor>fff4f4f7</textcolor>
       <aligny>center</aligny>
+    </control>
+    <control type="button" id="320">
+      <posx>90</posx>
+      <posy>575</posy>
+      <width>145</width>
+      <height>48</height>
+      <label>http://</label>
+      <font>fontSmall</font>
+      <align>center</align>
+      <aligny>center</aligny>
+      <textcolor>fff4f4f7</textcolor>
+      <texturefocus>jf-button-focus.png</texturefocus>
+      <texturenofocus>jf-card.png</texturenofocus>
+      <visible>StringCompare(Window(Home).Property(jf.urlkeyboard),1)</visible>
+      <onleft>326</onleft>
+      <onright>321</onright>
+      <onup>302</onup>
+      <ondown>49</ondown>
+    </control>
+    <control type="button" id="321">
+      <posx>250</posx>
+      <posy>575</posy>
+      <width>145</width>
+      <height>48</height>
+      <label>https://</label>
+      <font>fontSmall</font>
+      <align>center</align>
+      <aligny>center</aligny>
+      <textcolor>fff4f4f7</textcolor>
+      <texturefocus>jf-button-focus.png</texturefocus>
+      <texturenofocus>jf-card.png</texturenofocus>
+      <visible>StringCompare(Window(Home).Property(jf.urlkeyboard),1)</visible>
+      <onleft>320</onleft>
+      <onright>322</onright>
+      <onup>304</onup>
+      <ondown>49</ondown>
+    </control>
+    <control type="button" id="322">
+      <posx>410</posx>
+      <posy>575</posy>
+      <width>145</width>
+      <height>48</height>
+      <label>.</label>
+      <font>fontSmall</font>
+      <align>center</align>
+      <aligny>center</aligny>
+      <textcolor>fff4f4f7</textcolor>
+      <texturefocus>jf-button-focus.png</texturefocus>
+      <texturenofocus>jf-card.png</texturenofocus>
+      <visible>StringCompare(Window(Home).Property(jf.urlkeyboard),1)</visible>
+      <onleft>321</onleft>
+      <onright>323</onright>
+      <onup>32</onup>
+      <ondown>49</ondown>
+    </control>
+    <control type="button" id="323">
+      <posx>570</posx>
+      <posy>575</posy>
+      <width>145</width>
+      <height>48</height>
+      <label>/</label>
+      <font>fontSmall</font>
+      <align>center</align>
+      <aligny>center</aligny>
+      <textcolor>fff4f4f7</textcolor>
+      <texturefocus>jf-button-focus.png</texturefocus>
+      <texturenofocus>jf-card.png</texturenofocus>
+      <visible>StringCompare(Window(Home).Property(jf.urlkeyboard),1)</visible>
+      <onleft>322</onleft>
+      <onright>324</onright>
+      <onup>8</onup>
+      <ondown>49</ondown>
+    </control>
+    <control type="button" id="324">
+      <posx>730</posx>
+      <posy>575</posy>
+      <width>145</width>
+      <height>48</height>
+      <label>:</label>
+      <font>fontSmall</font>
+      <align>center</align>
+      <aligny>center</aligny>
+      <textcolor>fff4f4f7</textcolor>
+      <texturefocus>jf-button-focus.png</texturefocus>
+      <texturenofocus>jf-card.png</texturenofocus>
+      <visible>StringCompare(Window(Home).Property(jf.urlkeyboard),1)</visible>
+      <onleft>323</onleft>
+      <onright>325</onright>
+      <onup>300</onup>
+      <ondown>49</ondown>
+    </control>
+    <control type="button" id="325">
+      <posx>890</posx>
+      <posy>575</posy>
+      <width>145</width>
+      <height>48</height>
+      <label>:8096</label>
+      <font>fontSmall</font>
+      <align>center</align>
+      <aligny>center</aligny>
+      <textcolor>fff4f4f7</textcolor>
+      <texturefocus>jf-button-focus.png</texturefocus>
+      <texturenofocus>jf-card.png</texturenofocus>
+      <visible>StringCompare(Window(Home).Property(jf.urlkeyboard),1)</visible>
+      <onleft>324</onleft>
+      <onright>326</onright>
+      <onup>301</onup>
+      <ondown>49</ondown>
+    </control>
+    <control type="button" id="326">
+      <posx>1050</posx>
+      <posy>575</posy>
+      <width>145</width>
+      <height>48</height>
+      <label>:8920</label>
+      <font>fontSmall</font>
+      <align>center</align>
+      <aligny>center</aligny>
+      <textcolor>fff4f4f7</textcolor>
+      <texturefocus>jf-button-focus.png</texturefocus>
+      <texturenofocus>jf-card.png</texturenofocus>
+      <visible>StringCompare(Window(Home).Property(jf.urlkeyboard),1)</visible>
+      <onleft>325</onleft>
+      <onright>320</onright>
+      <onup>301</onup>
+      <ondown>49</ondown>
     </control>
   </controls>
 </window>

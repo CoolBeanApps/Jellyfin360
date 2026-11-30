@@ -1,57 +1,79 @@
-# Jellyfin360 Direct
+# Jellyfin360 Direct 0.17.0-dev.1
 
-Experimental native Xbox 360 client that connects directly to Jellyfin. No companion bridge is required by this source variant.
+Unofficial native Xbox 360 Jellyfin client. It connects directly to Jellyfin and checks GitHub directly for app updates. No bridge or companion service is required on ZimaOS.
 
-**Native Xbox 360 build completed: Jellyfin360 Direct 0.14.0. Physical console playback remains untested.** The install package contains a newly compiled `default.xex`, runtime assets and a local 720p test launcher. Source and executable hashes are recorded in VERIFICATION.json. Host tests are not proof of working Xbox playback.
+This is a Developer build. Both the client and standalone Xbox updater have been compiled with the Xbox 360 XDK. Physical console playback, GitHub TLS and installer/restart testing remain unverified. See VALIDATION.md.
 
-This variant is developed separately from CoolBeanApps/Jellyfin360 main. It includes the modified source files, runtime assets, direct integration, tests and build scripts. The unchanged XBMC-360 source is pinned in UPSTREAM-SOURCE.json; preparation downloads its verified archive and applies this repository as an overlay. This avoids duplicating millions of unchanged upstream lines.
+## Install this version once
 
-## Direct connection
+Exit the app and copy the complete extracted Jellyfin360-Direct folder contents into your Xbox app folder. Launch default.xex. Keep Jellyfin360-Updater.xex, skins, language, media and cacert.pem beside it. An Xbox 360 uses XEX executables.
 
-The Xbox app asks for the Jellyfin server URL, username and password. It obtains and saves an access token, user ID and device ID in `jellyfin360-direct.xml`. It never saves the password. Old bridge keys are not Jellyfin tokens and are not migrated. Normal watch history remains on the same Jellyfin server/account.
+Version 0.14.0 has no updater, so this first upgrade requires a manual copy. The package contains no saved login, preferences or custom theme files. Your existing jellyfin360-direct.xml, jellyfin360-settings.xml, theme folder and system/mediasources.xml are preserved when copying over an existing Direct installation. Jellyfin itself must remain running for media playback.
 
-The client calls Jellyfin directly for authentication, libraries, movies, episodes, music, images, playback negotiation, subtitles and progress. Jellyfin still performs transcoding on the server. Neither ZimaOS nor a custom bridge is part of the client protocol.
+## Live TV in 0.17
 
-Existing screens and controller behavior are retained. An internal XML view model preserves the UI's data contract; its historical `/v1/*.xml` names are resolved inside the executable. They are never HTTP requests and no local server/listener is introduced. The HTTP tests reject any `/v1/` request reaching the network.
+Open Live TV in Your libraries. Channels come from your existing Jellyfin Live TV setup, ordered by channel number. Select a channel to tune it. Jellyfin must have a working tuner or M3U source, and your user must have Live TV and transcoding access. No additional bridge is needed.
 
-Compatibility streaming requests H.264 baseline, AAC stereo, at most 30 fps, and the selected 360p/480p/720p bounds. Music uses MP3 stereo. Original requests the source unchanged. These are requested output constraints, not evidence that every source/resolution plays smoothly on Xbox hardware.
+The player displays the channel logo at the top left, the current program title in the middle, and the channel number at the top right. If guide data is missing, the channel name is used as the title. The name also appears below the logo. The header appears briefly when tuning and when opening player controls. Guide metadata refreshes in the background without retuning.
 
-Image and media requests use the normal Jellyfin Authorization header, scoped to the configured server. HTTPS validates the bundled Mozilla roots from certifi; custom private roots may need an appropriate replacement bundle. The client does not silently downgrade authenticated HTTPS or follow authenticated redirects. Enter the final server URL, including its configured base path when applicable.
+Previous/next media controls and the left/right shoulder buttons select the previous/next channel, wrapping at the ends of the channel list. The left/right transport buttons in player controls switch channels. Movie and episode seek controls retain their usual behavior. Live TV starts at the live stream, ignores saved resume positions, and has no remote DVR seeking in this iteration. Pause remains available.
 
-## Build and test status
+The client negotiates a live source, carries LiveStreamId into its progressive H.264/AAC stream and playback reports, and releases the previous tuner before opening another. Stop, failed preparation/open and orderly exit release the live session. A server or console power loss can still require Jellyfin's own cleanup. Recordings, guide scheduling and DVR management are outside this iteration.
 
-See [INSTALL.txt](INSTALL.txt) for installation and [VALIDATION.md](VALIDATION.md) for the checks actually run. The complete install ZIP is distributed separately; compiler tools and generated executable files are not checked into this source branch.
+## Application updates
 
-Run host integration tests on Linux:
+Open Settings > Application updates.
+
+- Official selects published full releases with a stable version number. This means stable releases of this unofficial Cool Bean Apps project.
+- Developer selects published prereleases with a prerelease version, such as 0.17.0-dev.2. Developer releases are never offered in Official.
+- Automatic checks are on by default. They run in the background after startup.
+- Update now downloads and verifies the selected package, then restarts the app when playback has stopped.
+- Every update download requires confirmation. Background checks never download or install a package. There is no automatic-install toggle, and old automatic-install preferences are ignored.
+- Each newly installed build starts in its compiled channel. Developer builds start with Developer selected; Official builds start with Official. A manual channel choice persists for that installed version.
+- A new version produces one brief corner notice. Rechecking the same release does not repeat it. Settings retains the available update and provides Check for updates.
+- Cancel download prevents installer handoff, including cancellation at the end of preparation.
+
+The Xbox updater runs locally. It stages files, checks SHA-256 and ZIP contents, records a recovery plan, swaps managed app files and retains previous files in jf360-update/backup. Interrupted swaps are recovered before the client loads its UI. The helper itself is replaced by the new client after relaunch so it never overwrites its running executable. Keep jellyfin360-update.log and the jf360-update folder if recovery reports an error.
+
+The update package excludes login files, settings, custom themes and saved network sources. Do not remove the updater state folder while an installation or recovery is in progress.
+
+## Diagnostics, artwork and playback in 0.16
+
+Settings > Export diagnostics to USB opens a storage-device and folder chooser inside the app. Select a mounted USB drive or normal writable data storage. The app creates a separate Jellyfin360-Reports folder and saves recent playback/updater logs, available crash text, previous-session status, build information, memory use and playback metrics. It excludes saved login/configuration and memory dumps, and removes recognized credentials and server authorities from exported text. Review files before posting them publicly. No GitHub sign-in is added to the Xbox.
+
+The debug overlay distinguishes the source/target nominal FPS, the decoded stream FPS and the measured rate of unique video frames actually presented. Presented FPS is a recent sample, not the GUI refresh rate or the server encoder's processing speed. Missing source metadata is shown as not reported. A previous running session indicates an unclean exit, power-off or freeze; it does not prove a crash, and a fully frozen console cannot export until restarted.
+
+Jellyfin image endpoints have no filename extension. The loader now recognizes those endpoints, uses JPEG decoding for requested JPEG art and keeps remote requests alive through transient failures. Poster and backdrop requests still use Jellyfin and retain same-server authentication scoping. Selector artwork is approximately half as thick without changing control positions.
+
+Video quality options are server-converted 4K (2160p), 1080p, 720p, 480p and 360p, in that order. Original-file video is removed; existing Original preferences migrate to 480p. The compatibility profile no longer imposes 30 FPS or a fixed level-3.1 limit on every resolution. The client sends no Framerate or MaxFramerate override, allowing Jellyfin to preserve source cadence. Variable-rate or interlaced sources may still be processed according to the server's transcoder settings. 4K is experimental and requires an additional selection confirmation. No real-time high-resolution performance is claimed for the Xbox's software decoder.
+
+Text subtitles load in the background while video continues, and recently loaded tracks are cached. Turning subtitles off, switching tracks/items, or changing accounts invalidates pending results. Bitmap subtitles still require server burn-in and a stream restart. The current chapter label is centered above the timeline. Server-address entry has persistent http://, https://, dot, slash, colon and port shortcuts below the QWERTY keyboard.
+
+## Publishing updates on GitHub
+
+A source-code commit alone is not an installable update. Every supported release needs these two attached assets:
+
+1. Jellyfin360-Direct-VERSION-Xbox360.zip, compiled with that exact version/channel.
+2. Jellyfin360-Direct-Update.json, generated for that exact ZIP by scripts/make_update_manifest.py.
+
+Use a new semantic version for each update. Mark Developer releases as GitHub prereleases; leave that option off for Official. Drafts, missing assets, bridge packages, mismatched channels and unverified downloads are ignored or rejected. No GitHub account/token is required on the console for this public repository.
+
+The publishing helper creates a draft by default:
 
 ```bash
-sudo apt-get install g++ pkg-config libcurl4-openssl-dev python3-pil ffmpeg
-python3 scripts/prepare_direct.py --output work/native
-JF360_SOURCE_ROOT="$PWD/work/native" python3 -m unittest discover -s tests -v
+python3 scripts/publish_update.py build/Jellyfin360-Direct-0.17.0-dev.1-Xbox360.zip
 ```
 
-Tests compile the production direct client, its actual curl transport, the GUI fetch function, the saved-login functions, and the native XML parser with host-only platform adapters. They use a controlled HTTP Jellyfin fixture and ASan/UBSan. Rendering checks use host device adapters, not Xbox GPU emulation.
+It uses an already authenticated GitHub CLI on the developer's computer. Add --publish only when ready to publish. The Xbox does not need this tool. See docs/UPDATES.md for build and publication details.
 
-The `Direct client host tests` GitHub workflow repeats the integration and selected player/UI regression checks. A green host job does not produce an Xbox executable.
+## Source and builds
 
-## Native Xbox build
+Source: https://github.com/CoolBeanApps/Jellyfin360/tree/direct-jellyfin
 
-An existing Xbox 360 XDK installation and compatible build environment are required. No proprietary compiler, SDK, or SDK headers are included.
+The unchanged XBMC-360 source is pinned in UPSTREAM-SOURCE.json. Prepare it with python3 scripts/prepare_direct.py --output work/native. The overlay includes direct Jellyfin APIs, native UI/player changes, updater code and regression tests. No proprietary SDK tools are distributed.
 
-Prepare the complete source once with `python scripts/prepare_direct.py --output work/native`. On a Windows machine with the XDK and its MSBuild integration installed:
+See docs/LINUX_BUILD.md for the tested Linux/XDK/Wibo build route. The manual Windows XDK workflow also takes separate version and channel inputs; that Windows runner route has not been exercised in this environment.
 
-```powershell
-python scripts/build_native.py --source work/native --xdk "$env:XEDK" --diagnose
-python scripts/build_native.py --source work/native --xdk "$env:XEDK" --output build/native
-python scripts/package_direct.py --source work/native --build build/native --output build/Jellyfin360-Direct-Install.zip
-```
+The integration tests compile production code with host adapters and use controlled HTTP fixtures. They exercise update downloads, checksums, archive limits, settings preservation, worker cancellation, file swaps and simulated interruptions. These checks do not prove physical Xbox GPU/audio, FATX power-loss durability, TLS compatibility or homebrew launch behavior.
 
-The manual `Direct client Xbox build` workflow requires an owner-managed Windows runner labeled `xbox360-xdk`, with `XEDK` configured and Python/cryptography available. It is intentionally not triggered by pull requests. The Linux route uses the same external XDK through patched Wibo; see [docs/LINUX_BUILD.md](docs/LINUX_BUILD.md).
-
-Packaging requires a new native build report, a matching executable hash and matching source fingerprint. It refuses to package the old bridge executable or an absent build. If compilation succeeds, the result is a complete Xbox app folder; copy the entire folder and launch `default.xex`. Do not mix it with a previous release.
-
-Console tests still needed: login/relaunch, fresh Play, Resume, 360p/480p/720p/Original, seeking, visible A/V, subtitles, music focus/control alignment, queue transitions, episode transitions, watch progress, reconnect and account changes. No hardware reliability or performance claim is made yet.
-
-## Attribution
-
-Based on XBMC-360 and the existing Jellyfin360 prototype. Original authors and dependency license files are retained. See COPYING, UPSTREAM-XBMC.md, dependency notices, and CERTIFICATES-LICENSE.txt. Unofficial project, not affiliated with Jellyfin or Microsoft.
+Based on XBMC-360 and the existing Jellyfin360 prototype. Copyright and dependency licenses are retained in COPYING and the source tree. Unofficial project, not affiliated with Jellyfin or Microsoft.

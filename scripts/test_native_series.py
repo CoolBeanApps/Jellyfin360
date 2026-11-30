@@ -7,6 +7,7 @@ text=(S/'xbmc360/guilib/windows/GUIWindowHome.cpp').read_text()
 def section(start,end):
     at=text.index(start);return text[at:text.index(end,at)]
 pre=r'''
+void CancelCaptionLoad(){}void CancelLiveMetadata(){}
 #include <cassert>
 #include <cstdlib>
 #include <cstdio>
@@ -16,10 +17,12 @@ pre=r'''
 #include <iostream>
 #include "tinyxml.h"
 #include "jellyfin360/SeriesPlayback.h"
+#include "jellyfin360/LiveTV.h"
 #include "jellyfin360/Protocol.h"
 #include "jellyfin360/PlaybackFeedback.h"
+#define _snprintf snprintf
 typedef unsigned int DWORD;typedef long LONG;
-volatile LONG mainVideoOwner=0;
+volatile LONG mainVideoOwner=0,pendingLiveReturn=0;std::vector<std::string> liveChannels;std::string liveScope;unsigned int liveChannelsAt=0;
 struct RenderManager{bool uploaded,drawn;RenderManager():uploaded(true),drawn(true){}bool HasVideoFrame(){return uploaded;}bool HasRenderedFrame(){return drawn;}bool HasPresentedFrame(){return drawn;}}g_renderManager;
 DWORD now=1000;DWORD GetTickCount(){return now;}
 LONG InterlockedExchange(volatile LONG* p,LONG v){LONG old=*p;*p=v;return old;}
@@ -39,11 +42,12 @@ std::map<std::string,std::string> props,xml;
 void Prop(const char* k,const std::string& v){props[k]=v;}
 std::string T(const TiXmlElement* e,const char* n){const TiXmlElement* v=e?e->FirstChildElement(n):NULL;return v&&v->GetText()?v->GetText():"";}
 namespace JF360{
- bool IsBusy(){return busy;}void CaptureLog(int,const char*){}void NoticeUI(const std::string&,const std::string& =""){assert(false);}
+ void ReleaseLiveSession(const std::string&){}
+ bool IsBusy(){return busy;}bool Connection(Config& c){c.server="http://server";c.userId="fixture-user";c.token="fixture-token";return true;}void CaptureLog(int,const char*){}void NoticeUI(const std::string&,const std::string& =""){assert(false);}
  std::string Encode(const std::string& s){return s;}std::string Query(const std::string& s,const char*){size_t at=s.find("session=");return at==std::string::npos?"":s.substr(at+8);}
- bool Request(const std::string& route,TiXmlDocument& d,std::string&){std::string id=route.substr(route.find("id=")+3);assert(xml.count(id));d.Parse(xml[id].c_str());return !d.Error();}
+ bool Request(const std::string& route,TiXmlDocument& d,std::string&){if(route.find("/v1/live-channels.xml")==0){assert(xml.count("channels"));d.Parse(xml["channels"].c_str());return !d.Error();}std::string id=route.substr(route.find("id=")+3);assert(xml.count(id));d.Parse(xml[id].c_str());return !d.Error();}
 }
-enum{KEY_BUTTON_X=1,KEY_BUTTON_Y,ACTION_PAUSE,ACTION_STOP,ACTION_NAV_BACK,ACTION_PREVIOUS_MENU,ACTION_SHOW_OSD,ACTION_CONTEXT_MENU,ACTION_MOVE_UP,ACTION_MOVE_DOWN,ACTION_STEP_BACK,ACTION_SMALL_STEP_BACK,ACTION_STEP_FORWARD,ACTION_BIG_STEP_BACK,ACTION_BIG_STEP_FORWARD,ACTION_ANALOG_SEEK_FORWARD,ACTION_ANALOG_SEEK_BACK,ACTION_NEXT_ITEM};
+enum{KEY_BUTTON_X=1,KEY_BUTTON_Y,KEY_BUTTON_LEFT_SHOULDER,KEY_BUTTON_RIGHT_SHOULDER,ACTION_PREV_ITEM,ACTION_PAUSE,ACTION_STOP,ACTION_NAV_BACK,ACTION_PREVIOUS_MENU,ACTION_SHOW_OSD,ACTION_CONTEXT_MENU,ACTION_MOVE_UP,ACTION_MOVE_DOWN,ACTION_STEP_BACK,ACTION_SMALL_STEP_BACK,ACTION_STEP_FORWARD,ACTION_BIG_STEP_BACK,ACTION_BIG_STEP_FORWARD,ACTION_ANALOG_SEEK_FORWARD,ACTION_ANALOG_SEEK_BACK,ACTION_NEXT_ITEM};
 void Controls(){controls++;}void Seek(double s){sought=s;}void SeekAbsolute(double at,bool=false){sought=at;g_application.at=at-playBase;}
 bool AdvanceMusic(bool){assert(false);return false;}
 '''
@@ -57,7 +61,7 @@ void UpdatePosition(){RememberEpisode();}
 void Play(const Detail& d,double at,const std::string& quality,int,bool=false,bool=false,bool=false){opened++;playing=d;playBase=at;g_application.at=0;active=true;playQuality=quality;char s[32];sprintf(s,"session%d",opened);playSession=s;episodeAutoplay.Begin(d.id,d.next,d.duration,d.segments);pendingEpisodeNext=0,pendingEpisodeReturn=0;}
 '''
 read=section('bool ReadDetail(', 'void PresentVideo(){')
-next_stop=section('void Next(){','class PlayerDialog:')
+next_stop=section('bool StartLive(','class PlayerDialog:')
 buttons=section('bool PlaybackButton(int button)', 'void UpdatePlaybackUI()')
 action=section('bool PlaybackAction(int action)', 'void CaptureLog(int level,')
 tests=r'''
@@ -81,6 +85,15 @@ int main(){
  prefs.autoplayEpisodes=false;current=path();assert(JF360::HandleMusicPlaybackEvent(current,true)&&!pendingEpisodeNext);JF360::CheckPlaybackError();assert(opened==count&&g_windowManager.window==WINDOW_HOME);
  prefs.autoplayEpisodes=true;Play(first,0,prefs.quality,-1);current=path();StopPlayback();assert(JF360::HandleMusicPlaybackEvent(current,true)&&!pendingEpisodeNext);JF360::CheckPlaybackError();assert(!active);
  Play(first,0,prefs.quality,-1);g_application.at=1200;episodeAutoplay.Update(1200,false,true,now);assert(JF360::PlaybackButton(KEY_BUTTON_X)&&playing.id=="two");
+ xml["channels"]="<channels><id>channelA</id><id>channelB</id><id>channelA</id></channels>";
+ xml["channelA"]="<details><id>channelA</id><type>TvChannel</type><title>Live News</title><channelname>News Channel</channelname><channelnumber>2.1</channelnumber><channellogo>channelA.jpg</channellogo></details>";
+ xml["channelB"]="<details><id>channelB</id><type>TvChannel</type><title>Sport</title><channelname>Sports Channel</channelname><channelnumber>10</channelnumber></details>";
+ assert(StartLive("channelA")&&playing.type=="TvChannel"&&playBase==0&&liveChannels.size()==2);assert(playing.channelName=="News Channel"&&playing.channelNumber=="2.1"&&playing.channelLogo=="channelA.jpg");
+ sought=-1;assert(JF360::PlaybackAction(ACTION_STEP_FORWARD)&&playing.id=="channelB"&&sought==-1);assert(JF360::PlaybackAction(ACTION_STEP_FORWARD)&&playing.id=="channelA");
+ assert(JF360::PlaybackAction(ACTION_PREV_ITEM)&&playing.id=="channelB");assert(JF360::PlaybackButton(KEY_BUTTON_RIGHT_SHOULDER)&&playing.id=="channelA");assert(JF360::PlaybackButton(KEY_BUTTON_LEFT_SHOULDER)&&playing.id=="channelB");
+ count=opened;busy=true;assert(JF360::PlaybackAction(ACTION_NEXT_ITEM)&&opened==count);busy=false;Next();assert(playing.id=="channelA"&&playBase==0);
+ assert(JF360::AdjacentLiveChannel(std::vector<std::string>(),"missing",1)==-1);std::vector<std::string> one(1,"only");assert(JF360::AdjacentLiveChannel(one,"only",1)==-1);assert(JF360::AdjacentLiveChannel(liveChannels,"missing",-1)==-1);
+ current=path();g_windowManager.window=WINDOW_FULLSCREEN_VIDEO;JF360::PlaybackEnded(true);assert(active);assert(JF360::HandleMusicPlaybackEvent(current,true)&&!active&&pendingLiveReturn&&!pendingNext&&!pendingEpisodeNext);JF360::CheckPlaybackError();assert(g_windowManager.window==WINDOW_HOME&&!active);
  std::cout<<"Production TV metadata, return, Next, Stop, pause and controller bodies passed: current episode/position, short stale-XML protection, remote refresh, start-next at zero, actual skip bounds, cancel through EOF, deferred busy handoff, stale/double callbacks, autoplay Off and user Stop. Platform player/network are adapters; Xbox output not simulated.\n";
 }
 '''

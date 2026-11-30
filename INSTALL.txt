@@ -1,30 +1,59 @@
-Jellyfin360 Direct 0.14.0
+Jellyfin360 Direct 0.17.0-dev.1
 
-1. Extract the ZIP on your computer.
-2. Copy the ENTIRE Jellyfin360-Direct folder to a new folder on your Xbox 360.
-3. Launch default.xex with your usual homebrew launcher.
-4. Enter your Jellyfin server URL, for example http://192.168.1.50:8096,
-   and your Jellyfin username and password.
+INITIAL INSTALL / UPGRADE FROM 0.14.0
+Exit the app. Extract the ZIP and copy ALL contents of Jellyfin360-Direct
+into your Xbox app folder. Allow replacement of app files, then launch
+default.xex. The Xbox executable is a .xex, not a Windows .exe.
 
-There is no bridge to install or start on ZimaOS. Jellyfin itself must be
-running and reachable from the Xbox. Jellyfin still handles transcoding.
-Use your final server address, including any configured URL base path.
-Your password is not saved; the app saves the Jellyfin access token.
+Keep Jellyfin360-Updater.xex and all runtime folders beside default.xex.
+This package does not include saved login/settings or custom theme files.
+An existing Direct installation can keep its Jellyfin credentials and
+preferences. Version 0.14.0 requires this one manual update.
 
-Keep skins, language, media and cacert.pem beside default.xex. The XEX by
-itself is not the complete app. Use this as a separate install, without
-mixing files from an older bridge release. The launch screen identifies
-this version as Jellyfin360 Direct 0.14.0.
+Enter your Jellyfin server URL, username and password if requested.
+No bridge runs on ZimaOS. Jellyfin itself handles media and transcoding.
 
-The Xbox 360 executable is a .xex. A Windows .exe cannot run on the Xbox.
-Your Xbox must already be able to run unsigned homebrew.
+FUTURE UPDATES
+Settings > Application updates > Release channel:
+  Official: published stable/full releases only.
+  Developer: published prereleases only.
 
-Optional local check: launch Jellyfin360-Direct-Playback-Test.xex. Expect
-an eight-second 720p moving pattern, timer and tone. Relaunch default.xex
-for normal use. This checks local playback only, not Jellyfin streaming.
+Automatic checks default to On. Every download asks for confirmation.
+Developer builds initially select Developer; Official builds select Official.
+A new release shows a brief corner notice once. Use Check for updates,
+then Download and install. The app waits for playback to stop before
+restarting into the local updater. No GitHub login is needed on Xbox.
 
-This release was compiled for Xbox 360 and checked on the build host.
-It has NOT been tested on a physical console. In particular, actual login,
-visible video/audio, high-resolution playback and controller alignment
-still need checking on your Xbox. No claim of verified console playback
-is made. If playback fails, keep jellyfin360.log beside this default.xex.
+GitHub releases need BOTH the compiled Xbox ZIP and its matching
+Jellyfin360-Direct-Update.json asset. Source-only releases cannot install.
+A Developer build requires a prerelease version such as 0.16.0-dev.2.
+
+RECOVERY
+If a swap is interrupted, the client starts the local recovery helper
+before loading its UI. Previous managed files are retained in
+jf360-update/backup. Keep jf360-update and jellyfin360-update.log if an
+error occurs. Do not delete these during installation or recovery.
+
+OPTIONAL LOCAL VIDEO CHECK
+Launch Jellyfin360-Direct-Playback-Test.xex for the local 720p test clip.
+Launch default.xex again for normal use. This does not test streaming.
+
+TEST STATUS
+Native compilation and host tests completed. Physical Xbox boot,
+GitHub HTTPS, video/audio, FATX power interruption and installer-to-app
+relaunch remain unverified. Your console must already run homebrew.
+
+USB DIAGNOSTICS
+Settings > Export diagnostics to USB...
+Choose a storage device and folder. A new Jellyfin360-Reports folder
+contains recent logs, build/session information and playback metrics.
+Saved login/settings and memory dumps are excluded. Read and review
+the exported text before sharing it. A frozen app must be restarted first.
+
+VIDEO QUALITY AND DEBUG FPS
+Quality choices, highest first: experimental 4K, 1080p, 720p, 480p, 360p.
+All use Jellyfin server conversion; Original video is no longer offered.
+Source FPS is no longer capped at 30 by the compatibility profile.
+Debug shows source/target, decoded-stream and measured presented FPS.
+4K and other high-resolution performance remain unverified on hardware.
+Text subtitles load in the background; bitmap subtitles require burn-in.

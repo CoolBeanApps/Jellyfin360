@@ -1,5 +1,6 @@
 #include "include.h"
 #include "GUIImage.h"
+#include "jellyfin360/Artwork.h"
 #include "TextureManager.h"
 #include "utils/TimeUtils.h"
 
@@ -80,7 +81,7 @@ void CGUIImage::Render()
     CStdString fallback=CGUIInfoLabel::GetLabel(m_info.GetFallback(),m_parentID,true);
     if (m_texture.FailedToAlloc() && !m_texture.GetFileName().Equals(fallback))
     {
-        bool bridgeArt = m_currentTexture.Find("/v1/image/") >= 0 ||
+        bool bridgeArt = JF360::IsDirectArtwork(m_currentTexture.c_str()) || m_currentTexture.Find("/v1/image/") >= 0 ||
                          m_currentTexture.Find("/v1/branding.jpg") >= 0;
         if (bridgeArt)
         {

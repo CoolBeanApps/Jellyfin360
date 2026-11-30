@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, urlsplit, quote
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = Path(os.environ.get("JF360_SOURCE_ROOT", ROOT))
+SOURCE = Path(os.environ.get("JF360_SOURCE_ROOT", ROOT / "work/native"))
 TOKEN = "fixture-token-0123456789"
 USER = "fixture-user"
 
@@ -51,6 +51,12 @@ class Fixture(BaseHTTPRequestHandler):
     album = item("album", "MusicAlbum", Name="Album")
     artist = item("artist", "MusicArtist", Name="Artist")
     playlist = item("playlist", "Playlist", Name="My playlist")
+    channels = [item("channel1", "TvChannel", Name="News & Weather", ChannelNumber="2.1", MediaSources=[], CurrentProgram=dict(Name="Evening News", Overview="Tonight's headlines")),
+                item("channel2", "TvChannel", Name="Movies", ChannelNumber="10", CurrentProgram=dict(Name="Movie night"))]
+    live_open_required = False
+    live_forbidden = False
+    live_empty = False
+    opened_streams = set()
     songs = [item("track1", "Audio", Name="Track one", AlbumId="album", Artists=["Artist"], Album="Album", IndexNumber=1),
              item("track2", "Audio", Name="Track two", AlbumId="album", Artists=["Artist"], Album="Album", IndexNumber=2)]
 
@@ -77,8 +83,45 @@ class Fixture(BaseHTTPRequestHandler):
             return self.respond(500, {})
         if local == "/System/Info/Public":
             return self.respond(200, dict(ServerName="Fixture Jellyfin"))
+        if local.startswith("/LiveTv/") and self.live_forbidden:
+            return self.respond(403, {})
+        if local == "/LiveTv/Channels":
+            assert self.query.get("AddCurrentProgram") == "true"
+            assert self.query.get("SortBy") == "ChannelNumber,SortName"
+            values = [] if self.live_empty else self.channels
+            offset = int(self.query.get("StartIndex", "0"))
+            limit = int(self.query.get("Limit", "80"))
+            return self.respond(200, dict(Items=values[offset:offset+limit], TotalRecordCount=len(values)))
+        if local.startswith("/LiveTv/Channels/"):
+            value = next((x for x in self.channels if x["Id"] == local.split("/")[-1]), None)
+            return self.respond(200, value) if value else self.respond(404, {})
+        if local == "/LiveStreams/Close":
+            stream = self.query.get("LiveStreamId")
+            if stream not in self.opened_streams:
+                return self.respond(404, {})
+            self.opened_streams.remove(stream)
+            return self.respond(204, None)
+        if local == "/LiveStreams/Open":
+            assert body["OpenToken"] == "fixture-open-token"
+            assert body["ItemId"] in [c["Id"] for c in self.channels]
+            stream = "opened-" + body["PlaySessionId"]
+            self.opened_streams.add(stream)
+            return self.respond(200, dict(MediaSource=dict(Id="native-source", RequiresClosing=True, LiveStreamId=stream, TranscodingUrl=self.transcode_url, MediaStreams=[dict(Type="Video", AverageFrameRate=59.94)])))
         if local.endswith("/PlaybackInfo"):
             type(self).counter += 1
+            if local.split("/")[-2] in [c["Id"] for c in self.channels]:
+                if body.get("MediaSourceId") not in [None, "native-source"]:
+                    return self.respond(200, dict(PlaySessionId="stale-source", MediaSources=[]))
+                if self.opened_streams:
+                    return self.respond(503, dict(Error="Only one tuner"))
+                session = f"session-{self.counter}"
+                if self.live_open_required:
+                    source = dict(Id="native-source", RequiresOpening=True, OpenToken="fixture-open-token")
+                else:
+                    stream = "live-" + session
+                    self.opened_streams.add(stream)
+                    source = dict(Id="native-source", RequiresOpening=True, RequiresClosing=True, LiveStreamId=stream, TranscodingUrl=self.transcode_url, MediaStreams=[dict(Type="Video", AverageFrameRate=59.94)])
+                return self.respond(200, dict(PlaySessionId=session, MediaSources=[source]))
             return self.respond(200, dict(PlaySessionId=f"session-{self.counter}",
                 MediaSources=[dict(Id="source-movie", TranscodingUrl=self.transcode_url)]))
         if local.startswith("/Sessions/") or local == "/Videos/ActiveEncodings":
@@ -107,7 +150,7 @@ class Fixture(BaseHTTPRequestHandler):
         prefix = f"/Users/{USER}/Items/"
         if local.startswith(prefix):
             identifier = local[len(prefix):]
-            values = self.movies + [self.series, self.music, self.album, self.artist, self.playlist] + self.episodes + self.seasons + self.songs
+            values = self.channels + self.movies + [self.series, self.music, self.album, self.artist, self.playlist] + self.episodes + self.seasons + self.songs
             found = next((i for i in values if i["Id"] == identifier), None)
             return self.respond(200, found) if found else self.respond(404, {})
         if local == "/Artists":
@@ -157,7 +200,7 @@ class DirectTests(unittest.TestCase):
         native = (SOURCE / "xbmc360/jellyfin360/DirectNative.cpp").read_text()
         native = "\n".join(line for line in native.splitlines() if not line.startswith("#include "))
         host_native = out / "DirectNativeHost.cpp"
-        host_native.write_text('#include "HostAdapters.h"\n#include "jellyfin360/DirectNative.h"\n' + native)
+        host_native.write_text('#include "HostAdapters.h"\n#include "jellyfin360/DirectNative.h"\n#include "jellyfin360/Version.h"\n' + native)
         home = (SOURCE / "xbmc360/guilib/windows/GUIWindowHome.cpp").read_text()
         job = home[home.index("struct FetchJob {"):home.index("FetchJob* searchJob=")]
         fetch = home[home.index("size_t Receive("):home.index("void CancelSearch(){")]
@@ -198,6 +241,11 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
         Fixture.camel = False
         Fixture.unauthorized = False
         Fixture.failure = ""
+        Fixture.live_open_required = False
+        Fixture.live_forbidden = False
+        Fixture.live_empty = False
+        Fixture.opened_streams = set()
+        Fixture.channels[0]["CurrentProgram"] = dict(Name="Evening News", Overview="Tonight's headlines")
         Fixture.transcode_url = "/Videos/movie/stream.ts?VideoCodec=h264"
         env = dict(os.environ, ASAN_OPTIONS="detect_leaks=0")
         self.process = subprocess.Popen([str(self.exe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -286,11 +334,13 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
         self.assertFalse(request[3]["EnableDirectPlay"])
 
     def test_quality_profiles(self):
-        for quality, width, height in [("360p", "640", "360"), ("480p", "854", "480"), ("720p", "1280", "720")]:
+        for quality, width, height in [("360p", "640", "360"), ("480p", "854", "480"), ("720p", "1280", "720"), ("1080p", "1920", "1080"), ("2160p", "3840", "2160")]:
             query = parse_qs(urlsplit(self.prepare(quality).findtext("url")).query)
             self.assertEqual((query["MaxWidth"][0], query["MaxHeight"][0]), (width, height))
             self.assertEqual(query["Profile"], ["baseline"])
             self.assertEqual(query["CopyTimestamps"], ["false"])
+            self.assertNotIn("Framerate", query)
+            self.assertNotIn("MaxFramerate", query)
 
     def test_resume_and_seek_report_absolute_time(self):
         result = self.prepare(start=1200000000)
@@ -303,12 +353,18 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
         self.assertTrue(events[1][3]["IsPaused"])
         self.assertTrue(any(r[0] == "DELETE" and r[1].endswith("ActiveEncodings") for r in Fixture.records))
 
-    def test_original_position_not_added_twice(self):
-        result = self.prepare("original", 1200000000)
-        self.assertEqual(result.findtext("method"), "DirectPlay")
-        self.request(f"/v1/event?session={result.findtext('session')}&state=start&seconds=121&paused=0")
-        event = next(r for r in Fixture.records if "/Sessions/Playing" in r[1])
-        self.assertEqual(event[3]["PositionTicks"], 1210000000)
+    def test_requested_source_frame_rate_is_not_capped(self):
+        for fps in [23.976, 25, 29.97, 50, 59.94]:
+            Fixture.movies[0]["MediaSources"][0]["MediaStreams"][0]["AverageFrameRate"] = fps
+            result = self.prepare("1080p")
+            self.assertAlmostEqual(float(result.findtext("sourcefps")), fps, places=3)
+            query = parse_qs(urlsplit(result.findtext("url")).query)
+            self.assertNotIn("MaxFramerate", query)
+            self.assertNotIn("Framerate", query)
+            request = [r for r in Fixture.records if r[1].endswith("/PlaybackInfo")][-1]
+            conditions = request[3]["DeviceProfile"]["CodecProfiles"][0]["Conditions"]
+            self.assertNotIn("VideoFramerate", [x["Property"] for x in conditions])
+
 
     def test_playlist_preserves_order_and_duplicates(self):
         result = self.request("/v1/music-queue.xml?id=playlist&start=0")
@@ -409,16 +465,129 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
         self.assertIn("HTTP 500", result["error"])
 
     def test_invalid_subtitle_and_quality_are_rejected(self):
-        for suffix in ["quality=2160p&start=0&subtitle=-1", "quality=480p&start=-1&subtitle=-1", "quality=480p&start=0&subtitle=999"]:
+        for suffix in ["quality=9999p&start=0&subtitle=-1", "quality=480p&start=-1&subtitle=-1", "quality=480p&start=0&subtitle=999"]:
             self.assertFalse(self.command(op="request", route="/v1/prepare.xml?id=movie&" + suffix)["ok"])
 
-    def test_original_does_not_start_transcoding(self):
-        result = self.prepare("original")
+    def test_original_video_is_no_longer_an_available_playback_mode(self):
+        result = self.command(op="request", route="/v1/prepare.xml?id=movie&quality=original&start=0&subtitle=-1")
+        self.assertFalse(result["ok"])
+        self.assertFalse(any(r[1].endswith("/PlaybackInfo") for r in Fixture.records))
+
+
+    def test_live_tv_is_accessible_from_libraries(self):
+        result = self.listing("jellyfin://views/")
+        links = [i.findtext("path") for i in result.findall("item")]
+        self.assertIn("jellyfin://livetv/", links)
+        self.assertEqual(links.count("jellyfin://livetv/"), 1)
+
+    def test_live_channel_browsing_has_numbers_programs_and_paging(self):
+        result = self.listing("jellyfin://livetv/")
+        self.assertEqual(result.get("content"), "livetv")
+        channels = result.findall("item")
+        self.assertEqual(channels[0].findtext("path"), "jellyfin://channel/channel1/")
+        self.assertEqual(channels[0].findtext("label"), "2.1  News & Weather  -  Evening News")
+        self.assertIn("/Items/channel1/Images/Primary?", channels[0].findtext("thumb"))
+        self.assertEqual(self.listing("jellyfin://livetv/?start=1").findtext("item/id"), "channel2")
+
+    def test_live_channel_header_metadata_and_missing_guide(self):
+        result = self.request("/v1/channel.xml?id=channel1")
+        self.assertEqual(result.findtext("title"), "Evening News")
+        self.assertEqual(result.findtext("channelname"), "News & Weather")
+        self.assertEqual(result.findtext("channelnumber"), "2.1")
+        self.assertIn("/Items/channel1/Images/Primary?", result.findtext("channellogo"))
+        self.assertEqual(result.findtext("resume"), "0")
+        Fixture.channels[0]["CurrentProgram"] = {}
+        self.assertEqual(self.request("/v1/channel.xml?id=channel1").findtext("title"), "News & Weather")
+        self.assertFalse(any("MediaSegments" in r[1] for r in Fixture.records))
+
+    def test_live_metadata_refresh_does_not_retune(self):
+        playback = self.prepare(identifier="channel1")
+        Fixture.channels[0]["CurrentProgram"]["Name"] = "Late News"
+        self.assertEqual(self.request("/v1/channel.xml?id=channel1").findtext("title"), "Late News")
+        self.assertEqual(len(Fixture.opened_streams), 1)
+        self.assertEqual(len([r for r in Fixture.records if r[1].endswith("/PlaybackInfo")]), 1)
+
+    def test_live_initial_tune_does_not_require_item_media_sources(self):
+        result = self.prepare(identifier="channel1", start=999000000)
         query = parse_qs(urlsplit(result.findtext("url")).query)
-        self.assertEqual(query["Static"], ["true"])
-        request = next(r for r in Fixture.records if r[1].endswith("/PlaybackInfo"))
-        self.assertTrue(request[3]["EnableDirectPlay"])
-        self.assertFalse(request[3]["EnableTranscoding"])
+        self.assertEqual(query["LiveStreamId"], ["live-" + result.findtext("session")])
+        self.assertEqual(query["StartTimeTicks"], ["0"])
+        self.assertEqual(query["jf360_live"], ["1"])
+        self.assertIn("/Videos/channel1/stream.ts?", result.findtext("url"))
+        self.assertAlmostEqual(float(result.findtext("sourcefps")), 59.94)
+        body = [r[3] for r in Fixture.records if r[1].endswith("/PlaybackInfo")][-1]
+        self.assertNotIn("MediaSourceId", body)
+        self.assertTrue(body["AutoOpenLiveStream"])
+        self.assertFalse(body["EnableDirectPlay"])
+        self.assertFalse(body["AllowVideoStreamCopy"])
+        self.assertNotIn(TOKEN, result.findtext("url"))
+
+    def test_live_explicit_open_fallback(self):
+        Fixture.live_open_required = True
+        result = self.prepare(identifier="channel1")
+        self.assertEqual(parse_qs(urlsplit(result.findtext("url")).query)["LiveStreamId"], ["opened-" + result.findtext("session")])
+        body = [r[3] for r in Fixture.records if r[1].endswith("/LiveStreams/Open")][-1]
+        self.assertEqual(body["ItemId"], "channel1")
+        self.assertEqual(body["StartTimeTicks"], 0)
+        self.assertFalse(body["EnableDirectStream"])
+
+    def test_live_switch_releases_single_tuner_before_next_open(self):
+        first = self.prepare(identifier="channel1")
+        second = self.prepare(identifier="channel2")
+        self.assertNotEqual(first.findtext("session"), second.findtext("session"))
+        self.assertEqual(Fixture.opened_streams, {"live-" + second.findtext("session")})
+        close_at = next(n for n,r in enumerate(Fixture.records) if r[1].endswith("/LiveStreams/Close"))
+        next_at = next(n for n,r in enumerate(Fixture.records) if r[1].endswith("channel2/PlaybackInfo"))
+        self.assertLess(close_at, next_at)
+        self.request(f"/v1/event?session={first.findtext('session')}&state=stop&seconds=10")
+        self.assertEqual(Fixture.opened_streams, {"live-" + second.findtext("session")})
+
+    def test_live_stop_reports_id_and_releases_tuner(self):
+        result = self.prepare(identifier="channel1")
+        session = result.findtext("session")
+        self.request(f"/v1/event?session={session}&state=start&seconds=10")
+        self.request(f"/v1/event?session={session}&state=progress&seconds=50")
+        self.request(f"/v1/event?session={session}&state=stop&seconds=60")
+        events = [r[3] for r in Fixture.records if "/Sessions/Playing" in r[1]]
+        self.assertTrue(all(x["LiveStreamId"] == "live-" + session for x in events))
+        self.assertTrue(all(not x["CanSeek"] for x in events))
+        self.assertFalse(Fixture.opened_streams)
+        self.assertEqual(self.request("/v1/details.xml?id=channel1").findtext("resume"), "0")
+
+    def test_live_stop_releases_tuner_even_if_report_fails(self):
+        result = self.prepare(identifier="channel1")
+        Fixture.failure = "/Sessions/Playing/Stopped"
+        self.assertFalse(self.command(op="request", route=f"/v1/event?session={result.findtext('session')}&state=stop")["ok"])
+        self.assertFalse(Fixture.opened_streams)
+
+    def test_live_invalid_stream_and_no_transcoding_release_opened_tuner(self):
+        for address in ["", "http://external.invalid/stream.ts", "//external.invalid/stream.ts"]:
+            Fixture.transcode_url = address
+            self.assertFalse(self.command(op="request", route="/v1/prepare.xml?id=channel1&quality=480p")["ok"])
+            self.assertFalse(Fixture.opened_streams)
+
+    def test_live_close_supports_failed_player_open_and_idempotence(self):
+        result = self.prepare(identifier="channel1")
+        session = result.findtext("session")
+        self.request(f"/v1/live-close.xml?session={session}")
+        self.assertFalse(Fixture.opened_streams)
+        self.request(f"/v1/live-close.xml?session={session}")
+        self.request("/v1/live-close.xml")
+        self.assertFalse(Fixture.opened_streams)
+
+    def test_live_channel_list_has_empty_and_permission_states(self):
+        Fixture.live_empty = True
+        self.assertEqual(self.listing("jellyfin://livetv/").findall("item"), [])
+        Fixture.live_forbidden = True
+        result = self.command(op="request", route="/v1/list.xml?path=jellyfin%3A%2F%2Flivetv%2F")
+        self.assertFalse(result["ok"])
+        self.assertIn("Live TV access", result["error"])
+
+    def test_live_camel_case_api_and_channel_queue(self):
+        Fixture.camel = True
+        self.assertEqual([x.text for x in self.request("/v1/live-channels.xml?start=0").findall("id")], ["channel1", "channel2"])
+        self.assertEqual(self.request("/v1/channel.xml?id=channel1").findtext("channelnumber"), "2.1")
+        self.assertIn("LiveStreamId", self.prepare(identifier="channel1").findtext("url"))
 
 
 if __name__ == "__main__":

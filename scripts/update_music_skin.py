@@ -117,7 +117,7 @@ def build():
             line([(6,48),(17,48),(44,16),(54,16)]);poly([(48,7),(60,16),(48,25)])
         im.resize((64,64),Image.Resampling.LANCZOS).save(media/('jf-icon-'+name+'.png'))
     im=Image.new('RGBA',(64*scale,64*scale));d=ImageDraw.Draw(im);d.ellipse((0,0,64*scale-1,64*scale-1),fill='white');im.resize((64,64),Image.Resampling.LANCZOS).save(media/'jf-dot.png')
-    im=Image.new('RGBA',(128*scale,128*scale));d=ImageDraw.Draw(im);d.rounded_rectangle((0,0,128*scale-1,128*scale-1),radius=14*scale,outline='white',width=10*scale);im.resize((128,128),Image.Resampling.LANCZOS).save(media/'jf-music-row-focus.png')
+    im=Image.new('RGBA',(128*scale,128*scale));d=ImageDraw.Draw(im);d.rounded_rectangle((0,0,128*scale-1,128*scale-1),radius=14*scale,outline='white',width=5*scale);im.resize((128,128),Image.Resampling.LANCZOS).save(media/'jf-music-row-focus.png')
     print('Built queue controls, independent selectors, square music art, song rows and aligned seek thumb.')
 
 if __name__=='__main__':build()

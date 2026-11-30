@@ -1,0 +1,33 @@
+"""Cross-check release packaging against the production console manifest parser."""
+import hashlib,importlib.util,json,pathlib,subprocess,sys,tempfile,unittest,zipfile
+import test_updates as core
+R=pathlib.Path(__file__).resolve().parents[1];sys.path.insert(0,str(R/'scripts'))
+from package_direct import package
+from build_native import source_fingerprint
+from make_update_manifest import make
+class PackagingTests(unittest.TestCase):
+ def setup_package(self,root):
+  source=root/'source';build=root/'native';source.mkdir();build.mkdir();(source/'xbmc360').mkdir();(source/'xbmc360/marker.cpp').write_text('// source pin\n')
+  app=core.xex('native app');helper=core.xex('installer');(build/'Jellyfin360-Direct.xex').write_bytes(app);(build/'Jellyfin360-Updater.xex').write_bytes(helper);(source/'cacert.pem').write_bytes(b'certificate');(source/'theme').mkdir();(source/'theme/private.png').write_bytes(b'my theme');(source/'system').mkdir();(source/'system/mediasources.xml').write_bytes(b'private network sources');(source/'jellyfin360-direct.xml').write_bytes(b'private token')
+  report=dict(variant='direct-jellyfin',version=core.VERSION,channel='developer',updater_format=1,xex_sha256=core.sha(app),helper_sha256=core.sha(helper),source_sha256=source_fingerprint(source),console_tested=False);(build/'build.json').write_text(json.dumps(report));return source,build,root/core.PACKAGE
+ def test_generated_package_has_updater_and_preserves_private_files(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);source,build,out=self.setup_package(root);package(source,build,out);manifest=make(out,root/'manifest.json')
+   with zipfile.ZipFile(out) as z:
+    names=z.namelist();self.assertIn('Jellyfin360-Direct/Jellyfin360-Updater.xex',names);self.assertNotIn('Jellyfin360-Direct/theme/private.png',names);self.assertNotIn('Jellyfin360-Direct/system/mediasources.xml',names);self.assertFalse(any(n.endswith('jellyfin360-direct.xml') for n in names));self.assertEqual(z.read('Jellyfin360-Direct/default.xex'),z.read('Jellyfin360-Direct/Jellyfin360-Direct.xex'))
+   self.assertEqual(manifest['package_sha256'],core.sha(out.read_bytes()))
+   self.assertEqual(manifest['unpacked_size'],sum(f['size'] for f in manifest['files']))
+ def test_modified_native_binary_cannot_be_packaged(self):
+  with tempfile.TemporaryDirectory() as d:
+   source,build,out=self.setup_package(pathlib.Path(d));(build/'Jellyfin360-Updater.xex').write_bytes(core.xex('different installer'))
+   with self.assertRaises(ValueError):package(source,build,out)
+ def test_wrong_channel_or_filename_cannot_be_published(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);source,build,out=self.setup_package(root);package(source,build,out)
+   wrong=root/'wrong-name.zip';wrong.write_bytes(out.read_bytes())
+   with self.assertRaises(ValueError):make(wrong,root/'manifest.json')
+ def test_set_version_enforces_official_and_developer(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);(root/'xbmc360/jellyfin360').mkdir(parents=True)
+   for version,channel,ok in [('1.2.3','official',True),('1.2.3-dev.2','developer',True),('1.2.3','developer',False),('1.2.3-dev.2','official',False),('1.2.3-dev.01','developer',False)]:
+    r=subprocess.run([sys.executable,str(R/'scripts/set_version.py'),version,'--channel',channel,'--source',str(root)],capture_output=True,text=True);self.assertEqual(r.returncode==0,ok,r.stdout+r.stderr)

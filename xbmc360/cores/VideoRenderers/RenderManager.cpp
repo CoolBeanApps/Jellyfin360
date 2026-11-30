@@ -82,7 +82,7 @@ bool CRenderManager::Configure(int width, int height, int d_width, int d_height,
 		return false;
 	}
 
-	InterlockedExchange(&m_frameSerial,0);InterlockedExchange(&m_drawnFrame,0);InterlockedExchange(&m_presentedFrame,0);
+	InterlockedExchange(&m_frameSerial,0);InterlockedExchange(&m_drawnFrame,0);InterlockedExchange(&m_presentedFrame,0);m_frameRate.Reset();
  bool result = m_pRenderer->Configure(width, height, d_width, d_height);
 	if(result)
 	{
@@ -119,7 +119,7 @@ void CRenderManager::ReleaseImage(){
  DWORD depth=m_imageGraphicsDepth;m_imageGraphicsDepth=0;LeaveCriticalSection(m_frameSection);RestoreCriticalSection(g_graphicsContext,depth);
 }
 void CRenderManager::ResetVideoFrame(){
- CSingleExit releaseGraphics(g_graphicsContext);CSingleLock frame(m_frameSection);InterlockedExchange(&m_frameSerial,0);InterlockedExchange(&m_drawnFrame,0);InterlockedExchange(&m_presentedFrame,0);
+ CSingleExit releaseGraphics(g_graphicsContext);CSingleLock frame(m_frameSection);InterlockedExchange(&m_frameSerial,0);InterlockedExchange(&m_drawnFrame,0);InterlockedExchange(&m_presentedFrame,0);m_frameRate.Reset();
 }
 
 void CRenderManager::PrepareDisplay()
@@ -159,7 +159,7 @@ void CRenderManager::FlipPage(DWORD delay /* = 0LL*/, int source /*= -1*/, EFIEL
 
 void CRenderManager::UnInit()
 {
- CSingleExit releaseGraphics(g_graphicsContext);CSingleLock frame(m_frameSection);InterlockedExchange(&m_frameSerial,0);InterlockedExchange(&m_drawnFrame,0);InterlockedExchange(&m_presentedFrame,0);
+ CSingleExit releaseGraphics(g_graphicsContext);CSingleLock frame(m_frameSection);InterlockedExchange(&m_frameSerial,0);InterlockedExchange(&m_drawnFrame,0);InterlockedExchange(&m_presentedFrame,0);m_frameRate.Reset();
 	m_bIsStarted = false;
 
 	if (m_pRenderer)
@@ -177,3 +177,5 @@ void CRenderManager::SetViewMode(int iViewMode)
 	if (m_pRenderer)
 		m_pRenderer->SetViewMode(iViewMode);
 }
+
+double CRenderManager::PresentedFPS(){CSingleExit releaseGraphics(g_graphicsContext);CSingleLock frame(m_frameSection);return m_frameRate.FPS(GetTickCount());}

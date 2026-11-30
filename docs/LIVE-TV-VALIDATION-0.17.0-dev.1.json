@@ -1,0 +1,44 @@
+{
+  "jellyfin_version": "12.4.0",
+  "channel_count": 2,
+  "physical_xbox_tested": false,
+  "streams": [
+    {
+      "channel_number": "2.1",
+      "bytes": 98304,
+      "video_codec": "h264",
+      "width": 852,
+      "height": 480,
+      "frame_rate": "24/1",
+      "audio_codec": "aac",
+      "audio_channels": 2,
+      "decoded_frames_checked": 12,
+      "sha256": "bf20144fce53180c807866cc567174e705ff3480dd368a89486edf166c2131ed"
+    },
+    {
+      "channel_number": "10",
+      "bytes": 98304,
+      "video_codec": "h264",
+      "width": 852,
+      "height": 480,
+      "frame_rate": "24/1",
+      "audio_codec": "aac",
+      "audio_channels": 2,
+      "decoded_frames_checked": 12,
+      "sha256": "bf20144fce53180c807866cc567174e705ff3480dd368a89486edf166c2131ed"
+    },
+    {
+      "channel_number": "2.1",
+      "bytes": 98304,
+      "video_codec": "h264",
+      "width": 852,
+      "height": 480,
+      "frame_rate": "24/1",
+      "audio_codec": "aac",
+      "audio_channels": 2,
+      "decoded_frames_checked": 12,
+      "sha256": "bf20144fce53180c807866cc567174e705ff3480dd368a89486edf166c2131ed"
+    }
+  ],
+  "passed": true
+}
