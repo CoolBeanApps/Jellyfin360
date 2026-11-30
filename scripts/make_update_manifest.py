@@ -34,8 +34,8 @@ def make(package,output):
     for block in iter(lambda:stream.read(65536),b''):h.update(block)
    digest=h.hexdigest();files.append(dict(path=name,size=entry.file_size,sha256=digest));total+=entry.file_size
    if name=='default.xex' and digest!=report.get('xex_sha256'):raise ValueError('Client executable hash mismatch.')
-   if name=='Jellyfin360-Updater.xex' and digest!=report.get('helper_sha256'):raise ValueError('Updater executable hash mismatch.')
- if not {'default.xex','jellyfin360-updater.xex','release-info.json','cacert.pem'}<=seen:raise ValueError('Install package is incomplete.')
+   if name=='system/jf360-installer.bin' and digest!=report.get('helper_sha256'):raise ValueError('Updater executable hash mismatch.')
+ if not {'default.xex','system/jf360-installer.bin','release-info.json','cacert.pem'}<=seen:raise ValueError('Install package is incomplete.')
  if len(files)>4096 or total>512*1024**2 or package.stat().st_size>256*1024**2:raise ValueError('Update package exceeds console limits.')
  h=hashlib.sha256()
  with package.open('rb') as f:

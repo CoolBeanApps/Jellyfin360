@@ -24,4 +24,6 @@ inline double DecodedFrameRate(const std::string& info){
   size_t at=info.find("fr:");if(at==std::string::npos)return 0;
   double fps=std::strtod(info.c_str()+at+3,NULL);return fps>0&&fps<=240?fps:0;
 }
+inline double DecoderOutputRate(const std::string& info){size_t at=info.find("output:");if(at==std::string::npos)return 0;double fps=std::strtod(info.c_str()+at+7,NULL);return fps>=0&&fps<=240?fps:0;}
+inline unsigned DroppedVideoFrames(const std::string& info){size_t at=info.find("drop:");return at==std::string::npos?0:(unsigned)std::strtoul(info.c_str()+at+5,NULL,10);}
 }

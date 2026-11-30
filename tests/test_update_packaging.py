@@ -14,7 +14,7 @@ class PackagingTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);source,build,out=self.setup_package(root);package(source,build,out);manifest=make(out,root/'manifest.json')
    with zipfile.ZipFile(out) as z:
-    names=z.namelist();self.assertIn('Jellyfin360-Direct/Jellyfin360-Updater.xex',names);self.assertNotIn('Jellyfin360-Direct/theme/private.png',names);self.assertNotIn('Jellyfin360-Direct/system/mediasources.xml',names);self.assertFalse(any(n.endswith('jellyfin360-direct.xml') for n in names));self.assertEqual(z.read('Jellyfin360-Direct/default.xex'),z.read('Jellyfin360-Direct/Jellyfin360-Direct.xex'))
+    names=z.namelist();self.assertIn('Jellyfin360-Direct/system/jf360-installer.bin',names);self.assertNotIn('Jellyfin360-Direct/theme/private.png',names);self.assertNotIn('Jellyfin360-Direct/system/mediasources.xml',names);self.assertFalse(any(n.endswith('jellyfin360-direct.xml') for n in names));self.assertEqual([n for n in names if n.lower().endswith('.xex')],['Jellyfin360-Direct/default.xex'])
    self.assertEqual(manifest['package_sha256'],core.sha(out.read_bytes()))
    self.assertEqual(manifest['unpacked_size'],sum(f['size'] for f in manifest['files']))
  def test_modified_native_binary_cannot_be_packaged(self):

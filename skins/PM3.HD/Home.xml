@@ -334,7 +334,7 @@
         <onleft>101</onleft>
         <onright>1419</onright>
         <onup>1417</onup>
-        <ondown>1401</ondown>
+        <ondown>1420</ondown>
         <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
         <texturenofocus border="8">jf-button.png</texturenofocus>
       </control>
@@ -621,7 +621,7 @@
         <onleft>1404</onleft>
         <onright>1404</onright>
         <onup>1406</onup>
-        <ondown>1410</ondown>
+        <ondown>1421</ondown>
         <texturefocus border="8" colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-button-focus.png</texturefocus>
         <texturenofocus border="8">jf-button.png</texturenofocus>
       </control>
@@ -632,6 +632,42 @@
         <height>44</height>
         <visible>Control.HasFocus(1419)</visible>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
+      </control>
+      <control type="button" id="1420">
+        <posx>168</posx>
+        <posy>666</posy>
+        <width>492</width>
+        <height>34</height>
+        <label>Live TV: $INFO[Window(Home).Property(jf.tvfavorites)]</label>
+        <font>fontSmall</font>
+        <textcolor>fff4f4f7</textcolor>
+        <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+        <textoffsetx>18</textoffsetx>
+        <aligny>center</aligny>
+        <onleft>101</onleft>
+        <onright>1421</onright>
+        <onup>1404</onup>
+        <ondown>1401</ondown>
+        <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+        <texturenofocus border="8">jf-button.png</texturenofocus>
+      </control>
+      <control type="button" id="1421">
+        <posx>686</posx>
+        <posy>666</posy>
+        <width>492</width>
+        <height>34</height>
+        <label>Local 720p playback test</label>
+        <font>fontSmall</font>
+        <textcolor>fff4f4f7</textcolor>
+        <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+        <textoffsetx>18</textoffsetx>
+        <aligny>center</aligny>
+        <onleft>1420</onleft>
+        <onright>1420</onright>
+        <onup>1419</onup>
+        <ondown>1410</ondown>
+        <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+        <texturenofocus border="8">jf-button.png</texturenofocus>
       </control>
     </control>
     <control type="group" id="1190">
@@ -1226,7 +1262,7 @@
         <posy>184</posy>
         <width>1112</width>
         <height>516</height>
-        <visible>!StringCompare(Window(Home).Property(jf.square),1) + !StringCompare(Window(Home).Property(jf.wide),1)</visible>
+        <visible>!StringCompare(Window(Home).Property(jf.tvbrowse),1) + [!StringCompare(Window(Home).Property(jf.square),1) + !StringCompare(Window(Home).Property(jf.wide),1)]</visible>
         <orientation>vertical</orientation>
         <scrolltime>240</scrolltime>
         <onleft>101</onleft>
@@ -1294,7 +1330,7 @@
         <posy>184</posy>
         <width>1112</width>
         <height>516</height>
-        <visible>!StringCompare(Window(Home).Property(jf.square),1) + StringCompare(Window(Home).Property(jf.wide),1)</visible>
+        <visible>!StringCompare(Window(Home).Property(jf.tvbrowse),1) + [!StringCompare(Window(Home).Property(jf.square),1) + StringCompare(Window(Home).Property(jf.wide),1)]</visible>
         <orientation>vertical</orientation>
         <scrolltime>240</scrolltime>
         <onleft>101</onleft>
@@ -1374,7 +1410,7 @@
         <posy>184</posy>
         <width>1112</width>
         <height>516</height>
-        <visible>StringCompare(Window(Home).Property(jf.square),1) + !StringCompare(Window(Home).Property(jf.musictracks),1)</visible>
+        <visible>!StringCompare(Window(Home).Property(jf.tvbrowse),1) + [StringCompare(Window(Home).Property(jf.square),1) + !StringCompare(Window(Home).Property(jf.musictracks),1)]</visible>
         <orientation>vertical</orientation>
         <scrolltime>240</scrolltime>
         <onleft>101</onleft>
@@ -1442,7 +1478,7 @@
         <posy>202</posy>
         <width>1112</width>
         <height>490</height>
-        <visible>StringCompare(Window(Home).Property(jf.musictracks),1)</visible>
+        <visible>!StringCompare(Window(Home).Property(jf.tvbrowse),1) + [StringCompare(Window(Home).Property(jf.musictracks),1)]</visible>
         <orientation>vertical</orientation>
         <onleft>101</onleft>
         <onright>613</onright>
@@ -1612,6 +1648,222 @@
         <height>48</height>
         <visible>Control.HasFocus(616) + [StringCompare(Window(Home).Property(jf.musiclibrary),1) + StringCompare(Window(Home).Property(jf.music),1)]</visible>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
+      </control>
+      <control type="button" id="620">
+        <posx>138</posx>
+        <posy>158</posy>
+        <width>156</width>
+        <height>40</height>
+        <label>Channels</label>
+        <font>font12</font>
+        <textcolor>fff4f4f7</textcolor>
+        <focusedcolor>fff4f4f7</focusedcolor>
+        <textoffsetx>14</textoffsetx>
+        <onleft>101</onleft>
+        <onright>621</onright>
+        <onup>101</onup>
+        <ondown>617</ondown>
+        <visible>StringCompare(Window(Home).Property(jf.tvbrowse),1)</visible>
+        <texturefocus border="8" colordiffuse="ff343440">jf-button-focus.png</texturefocus>
+        <texturenofocus border="8">jf-button.png</texturenofocus>
+      </control>
+      <control type="button" id="621">
+        <posx>310</posx>
+        <posy>158</posy>
+        <width>156</width>
+        <height>40</height>
+        <label>Guide</label>
+        <font>font12</font>
+        <textcolor>fff4f4f7</textcolor>
+        <focusedcolor>fff4f4f7</focusedcolor>
+        <textoffsetx>14</textoffsetx>
+        <onleft>620</onleft>
+        <onright>622</onright>
+        <onup>101</onup>
+        <ondown>617</ondown>
+        <visible>StringCompare(Window(Home).Property(jf.tvbrowse),1)</visible>
+        <texturefocus border="8" colordiffuse="ff343440">jf-button-focus.png</texturefocus>
+        <texturenofocus border="8">jf-button.png</texturenofocus>
+      </control>
+      <control type="button" id="622">
+        <posx>482</posx>
+        <posy>158</posy>
+        <width>282</width>
+        <height>40</height>
+        <label>$INFO[Window(Home).Property(jf.tvfavorites)]</label>
+        <font>font12</font>
+        <textcolor>fff4f4f7</textcolor>
+        <focusedcolor>fff4f4f7</focusedcolor>
+        <textoffsetx>14</textoffsetx>
+        <onleft>621</onleft>
+        <onright>623</onright>
+        <onup>101</onup>
+        <ondown>617</ondown>
+        <visible>StringCompare(Window(Home).Property(jf.tvbrowse),1)</visible>
+        <texturefocus border="8" colordiffuse="ff343440">jf-button-focus.png</texturefocus>
+        <texturenofocus border="8">jf-button.png</texturenofocus>
+      </control>
+      <control type="button" id="623">
+        <posx>780</posx>
+        <posy>158</posy>
+        <width>438</width>
+        <height>40</height>
+        <label>$INFO[Window(Home).Property(jf.tvsearchlabel)]</label>
+        <font>font12</font>
+        <textcolor>fff4f4f7</textcolor>
+        <focusedcolor>fff4f4f7</focusedcolor>
+        <textoffsetx>14</textoffsetx>
+        <onleft>622</onleft>
+        <onright>620</onright>
+        <onup>101</onup>
+        <ondown>617</ondown>
+        <visible>StringCompare(Window(Home).Property(jf.tvbrowse),1)</visible>
+        <texturefocus border="8" colordiffuse="ff343440">jf-button-focus.png</texturefocus>
+        <texturenofocus border="8">jf-button.png</texturenofocus>
+      </control>
+      <control type="list" id="617">
+        <posx>138</posx>
+        <posy>212</posy>
+        <width>1080</width>
+        <height>480</height>
+        <onup>620</onup>
+        <ondown>617</ondown>
+        <onleft>101</onleft>
+        <onright>618</onright>
+        <pagecontrol>618</pagecontrol>
+        <scrolltime>100</scrolltime>
+        <visible>StringCompare(Window(Home).Property(jf.tvbrowse),1)</visible>
+        <itemlayout height="80" width="1080">
+          <control type="image">
+            <posx>0</posx>
+            <posy>0</posy>
+            <width>1080</width>
+            <height>76</height>
+            <texture colordiffuse="d51b1b25">jf-white.png</texture>
+          </control>
+          <control type="image">
+            <posx>12</posx>
+            <posy>10</posy>
+            <width>88</width>
+            <height>54</height>
+            <aspectratio>keep</aspectratio>
+            <texture background="true">$INFO[ListItem.Thumb]</texture>
+          </control>
+          <control type="label">
+            <posx>116</posx>
+            <posy>4</posy>
+            <width>946</width>
+            <height>30</height>
+            <label>$INFO[ListItem.Label]</label>
+            <font>font12</font>
+            <textcolor>fff4f4f7</textcolor>
+            <selectedcolor>fff4f4f7</selectedcolor>
+            <aligny>center</aligny>
+            <scroll>false</scroll>
+          </control>
+          <control type="label">
+            <posx>116</posx>
+            <posy>33</posy>
+            <width>946</width>
+            <height>22</height>
+            <label>$INFO[ListItem.Label2]</label>
+            <font>fontSmall</font>
+            <textcolor>ffceced7</textcolor>
+            <selectedcolor>ffceced7</selectedcolor>
+            <visible>StringCompare(Window(Home).Property(jf.tvguide),1)</visible>
+            <scroll>false</scroll>
+          </control>
+          <control type="label">
+            <posx>116</posx>
+            <posy>54</posy>
+            <width>946</width>
+            <height>22</height>
+            <label>$INFO[ListItem.Property(jf.tvnext)]</label>
+            <font>fontSmall</font>
+            <textcolor>ffceced7</textcolor>
+            <selectedcolor>ffceced7</selectedcolor>
+            <visible>StringCompare(Window(Home).Property(jf.tvguide),1)</visible>
+            <scroll>false</scroll>
+          </control>
+        </itemlayout>
+        <focusedlayout height="80" width="1080">
+          <control type="image">
+            <posx>0</posx>
+            <posy>0</posy>
+            <width>1080</width>
+            <height>76</height>
+            <texture colordiffuse="ff343440">jf-white.png</texture>
+          </control>
+          <control type="image">
+            <posx>12</posx>
+            <posy>10</posy>
+            <width>88</width>
+            <height>54</height>
+            <aspectratio>keep</aspectratio>
+            <texture background="true">$INFO[ListItem.Thumb]</texture>
+          </control>
+          <control type="label">
+            <posx>116</posx>
+            <posy>4</posy>
+            <width>946</width>
+            <height>30</height>
+            <label>$INFO[ListItem.Label]</label>
+            <font>font12</font>
+            <textcolor>fff4f4f7</textcolor>
+            <selectedcolor>fff4f4f7</selectedcolor>
+            <aligny>center</aligny>
+            <scroll>true</scroll>
+          </control>
+          <control type="label">
+            <posx>116</posx>
+            <posy>33</posy>
+            <width>946</width>
+            <height>22</height>
+            <label>$INFO[ListItem.Label2]</label>
+            <font>fontSmall</font>
+            <textcolor>ffceced7</textcolor>
+            <selectedcolor>ffceced7</selectedcolor>
+            <visible>StringCompare(Window(Home).Property(jf.tvguide),1)</visible>
+            <scroll>true</scroll>
+          </control>
+          <control type="label">
+            <posx>116</posx>
+            <posy>54</posy>
+            <width>946</width>
+            <height>22</height>
+            <label>$INFO[ListItem.Property(jf.tvnext)]</label>
+            <font>fontSmall</font>
+            <textcolor>ffceced7</textcolor>
+            <selectedcolor>ffceced7</selectedcolor>
+            <visible>StringCompare(Window(Home).Property(jf.tvguide),1)</visible>
+            <scroll>true</scroll>
+          </control>
+          <control type="image">
+            <posx>0</posx>
+            <posy>0</posy>
+            <width>3</width>
+            <height>76</height>
+            <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texture>
+          </control>
+        </focusedlayout>
+      </control>
+      <control type="scrollbar" id="618">
+        <posx>1228</posx>
+        <posy>212</posy>
+        <width>12</width>
+        <height>480</height>
+        <onleft>617</onleft>
+        <onright>617</onright>
+        <onup>618</onup>
+        <ondown>618</ondown>
+        <orientation>vertical</orientation>
+        <showonepage>false</showonepage>
+        <visible>StringCompare(Window(Home).Property(jf.tvbrowse),1)</visible>
+        <texturesliderbackground colordiffuse="ff66667a">jf-white.png</texturesliderbackground>
+        <texturesliderbar colordiffuse="ff00b4e8">jf-white.png</texturesliderbar>
+        <texturesliderbarfocus colordiffuse="ff00b4e8">jf-white.png</texturesliderbarfocus>
+        <textureslidernib colordiffuse="ff00b4e8">jf-white.png</textureslidernib>
+        <textureslidernibfocus colordiffuse="ff00b4e8">jf-white.png</textureslidernibfocus>
       </control>
     </control>
     <control type="group" id="1300">

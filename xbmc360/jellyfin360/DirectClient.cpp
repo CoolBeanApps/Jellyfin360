@@ -354,7 +354,8 @@ Json DirectClient::Item(const std::string &id, bool fresh) {
   std::map<std::string, Json>::iterator i = itemCache.find(id);
   if (!fresh && i != itemCache.end())
     return i->second;
-  Json j = Call("/Users/" + Id(config.userId) + "/Items/" + id);
+  Params q;q["Fields"]="Chapters,MediaSources,MediaStreams,Overview";
+  Json j = Call("/Users/" + Id(config.userId) + "/Items/" + id,q);
   if (itemCache.size() >= 32)
     itemCache.erase(itemCache.begin());
   itemCache[id] = j;
@@ -387,8 +388,12 @@ Json DirectClient::Listing(const std::string &path, int limit) {
     route = "/LiveTv/Channels";
     title = "Live TV";
     content = "livetv";
-    layout = "landscape";
+    layout = "channels";
     q["SortBy"] = "ChannelNumber,SortName";
+    if (DirectQuery(path,"favorites")=="true") q["IsFavorite"]="true";
+    std::string term=DirectQuery(path,"term");
+    if(!term.empty()) { route="/Items";q["IncludeItemTypes"]="LiveTvChannel";q["SearchTerm"]=term.substr(0,100);title="Search TV channels"; }
+
     q["AddCurrentProgram"] = "true";
     q["Fields"] = "Overview,ChannelInfo";
     q["Type"] = "TV";
@@ -538,6 +543,21 @@ Json DirectClient::Listing(const std::string &path, int limit) {
     std::vector<Json> page(values.begin() + from, values.begin() + to);
     values = page;
   }
+  if(kind=="livetv"&&DirectQuery(path,"view")=="guide"&&!values.empty()) {
+    Params guide;guide["UserId"]=config.userId;guide["SortBy"]="StartDate";guide["SortOrder"]="Ascending";
+    guide["EnableImages"]="false";guide["EnableUserData"]="false";guide["EnableTotalRecordCount"]="false";guide["Limit"]="1000";
+    std::string ids;for(size_t n=0;n<values.size();++n){if(n)ids+=",";ids+=Id(values[n]["Id"].Text());}
+    guide["ChannelIds"]=ids;
+    time_t now=time(NULL),until=now+3*60*60;char date[32];struct tm* utc=gmtime(&now);if(utc){strftime(date,sizeof(date),"%Y-%m-%dT%H:%M:%SZ",utc);guide["MinEndDate"]=date;}utc=gmtime(&until);if(utc){strftime(date,sizeof(date),"%Y-%m-%dT%H:%M:%SZ",utc);guide["MaxStartDate"]=date;}
+    std::map<std::string,std::vector<Json> > programs;
+    try{Json epg=Call("/LiveTv/Programs",guide);const std::vector<Json>& rows=Items(epg);for(size_t n=0;n<rows.size();++n)if(programs[rows[n]["ChannelId"].Text()].size()<3)programs[rows[n]["ChannelId"].Text()].push_back(rows[n]);}catch(const std::exception&){}
+    for(size_t n=0;n<values.size();++n){Json& channel=values[n];const std::vector<Json>& rows=programs[channel["Id"].Text()];channel["JF360Guide"]=Json::Bool(true);
+      channel["JF360Now"]=Json(channel["CurrentProgram"]["Name"].Text("No guide information supplied by the server"));
+      std::string upcoming;for(size_t k=0;k<rows.size();++k){const Json& program=rows[k];std::string begin=program["StartDate"].Text();std::string label=(begin.size()>=16?begin.substr(11,5)+" UTC  ":"")+program["Name"].Text();if(k==0)channel["JF360Now"]=Json(label);else {if(!upcoming.empty())upcoming+="  |  ";upcoming+=label;}}
+      channel["JF360Next"]=Json(upcoming.empty()?"No further programme information":upcoming);
+    }
+    title="TV guide (next 3 hours, UTC)";
+  }
   Json out(Json::Object);
   out["Items"] = Json(Json::Array);
   out["Items"].array = values;
@@ -597,7 +617,7 @@ std::string DirectClient::Entry(const Json &i, bool wide) {
   if (type == "TvChannel") {
     std::string number = i["ChannelNumber"].Text(), program = i["CurrentProgram"]["Name"].Text();
     label = (number.empty() ? "" : number + "  ") + label;
-    if (!program.empty()) label += "  -  " + program;
+    if (!program.empty()&&!i["JF360Guide"].True()) label += "  -  " + program;
   }
   out += Tag("id", id) + Tag("type", type) + Tag("label", label) + Tag("title", label) +
          Tag("path", path.empty() ? "jellyfin://" +
@@ -606,13 +626,13 @@ std::string DirectClient::Entry(const Json &i, bool wide) {
                                                           : "folder") +
                          "/" + id + "/" : path);
   out += Tag("thumb", Artwork(i, wide ? "wide" : "poster")) +
-         Tag("backdrop", Artwork(i, "backdrop")) + Tag("plot", Plain(i["Overview"].Text())) +
+         Tag("backdrop", type=="TvChannel"?"":Artwork(i, "backdrop")) + Tag("plot", i["JF360Guide"].True()?i["JF360Now"].Text():Plain(i["Overview"].Text())) +
          Tag("year", i["ProductionYear"].Text()) +
          Tag("runtime", Number(i["RunTimeTicks"].Numeric() / 600000000.0));
   out += Tag("resume", i["UserData"]["PlaybackPositionTicks"].Text("0")) +
          Tag("playcount", i["UserData"]["Played"].True() ? "1" : "0") +
          Tag("rating", i["OfficialRating"].Text()) + Tag("genres", Join(i["Genres"], " / ")) +
-         Tag("credits", Credits(i));
+         Tag("credits", i["JF360Guide"].True()?i["JF360Next"].Text():Credits(i));
   out += Tag("series", i["SeriesName"].Text()) + Tag("seriesid", i["SeriesId"].Text()) +
          Tag("seasonid", i["SeasonId"].Text()) + Tag("season", i["ParentIndexNumber"].Text()) +
          Tag("episode", i["IndexNumber"].Text()) + Tag("episodetitle", i["Name"].Text()) +
@@ -638,7 +658,7 @@ std::string DirectClient::Directory(const std::string &path, int limit) {
   if (consumed > 0 && start + consumed < data["TotalRecordCount"].Numeric())
     out += "<item folder=\"true\">" + Tag("label", "More titles") +
            Tag("path", "jellyfin://" + kind + "/" + DirectEncode(parent) +
-                           "/?start=" + Number(start + consumed)) +
+                           "/?start=" + Number(start + consumed)+(kind=="livetv"?"&favorites="+DirectQuery(path,"favorites")+"&view="+DirectQuery(path,"view")+"&term="+DirectEncode(DirectQuery(path,"term")):"")) +
            "</item>";
   return out + "</directory>";
 }
@@ -762,9 +782,11 @@ std::string DirectClient::Details(const std::string &id, bool channel) {
   }
   out += "<chapters>";
   std::vector<Json> chapters = i["Chapters"].array;
+  if(chapters.empty()&&!i["MediaSources"].array.empty())chapters=i["MediaSources"].array[0]["Chapters"].array;
+
   for (size_t n = 0; n < chapters.size() && n < 64; ++n) {
     double at = chapters[n]["StartPositionTicks"].Numeric(-1) / 10000000.0;
-    if (at >= 0 && at < i["RunTimeTicks"].Numeric() / 10000000.0)
+    if (at >= 0 && (i["RunTimeTicks"].Numeric()<=0 || at < i["RunTimeTicks"].Numeric() / 10000000.0))
       out += "<chapter start=\"" + Decimal(at) + "\" name=\"" +
              Xml(chapters[n]["Name"].Text("Chapter")) + "\"/>";
   }
@@ -1031,7 +1053,9 @@ std::string DirectClient::Prepare(const std::string &route) {
 std::string DirectClient::LiveChannels(const std::string& route) {
   int start = atoi(DirectQuery(route, "start").c_str());
   if (start < 0 || start > 1000000) throw std::runtime_error("Invalid channel page.");
-  Json data = Listing("jellyfin://livetv/?start=" + Number(start), 500);
+  Params q;q["UserId"]=config.userId;q["StartIndex"]=Number(start);q["Limit"]="500";q["SortBy"]="ChannelNumber,SortName";q["SortOrder"]="Ascending";q["Type"]="TV";q["AddCurrentProgram"]="false";q["EnableImages"]="false";q["EnableUserData"]="false";
+  if(DirectQuery(route,"favorites")=="true")q["IsFavorite"]="true";
+  Json data=Call("/LiveTv/Channels",q);data["Consumed"]=Json::Num(Number(Items(data).size()));
   const std::vector<Json>& channels = Items(data);
   int consumed = (int)data["Consumed"].Numeric();
   std::string out = "<channels next=\"" + (consumed > 0 && start + consumed < data["TotalRecordCount"].Numeric() ? Number(start + consumed) : "") + "\">";

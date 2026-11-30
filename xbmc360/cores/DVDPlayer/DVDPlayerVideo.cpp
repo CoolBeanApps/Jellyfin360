@@ -62,7 +62,7 @@ CDVDPlayerVideo::CDVDPlayerVideo(CDVDClock* pClock/*
 	g_dvdPerformanceCounter.EnableVideoQueue(&m_messageQueue);
 
 	m_iCurrentPts = DVD_NOPTS_VALUE;
-	m_iDroppedFrames = 0;
+	m_iDroppedFrames = 0;m_decodeRate=0;m_decodeAt=GetTickCount();m_decodeFrames=0;
 	m_fFrameRate = 25;
 	m_droptime = 0.0;
 	m_dropbase = 0.0;
@@ -195,7 +195,7 @@ void CDVDPlayerVideo::CloseStream(bool bWaitForBuffers)
 void CDVDPlayerVideo::OnStartup()
 {
 	CThread::SetName("CDVDPlayerVideo");
-	m_iDroppedFrames = 0;
+	m_iDroppedFrames = 0;m_decodeRate=0;m_decodeAt=GetTickCount();m_decodeFrames=0;
   
 	m_iCurrentPts = DVD_NOPTS_VALUE;
 	m_FlipTimeStamp = m_pClock->GetAbsoluteClock();
@@ -472,7 +472,10 @@ void CDVDPlayerVideo::Process()
 					memset(&picture, 0, sizeof(DVDVideoPicture));
 
 					if(m_pVideoCodec->GetPicture(&picture))
-					{
+                    {
+                        ++m_decodeFrames;DWORD now=GetTickCount(),span=now-m_decodeAt;
+                        if(span>=1500){InterlockedExchange(&m_decodeRate,(LONG)(m_decodeFrames*1000000ULL/span));m_decodeAt=now;m_decodeFrames=0;}
+
 						sPostProcessType.clear();
 
 						if(picture.iDuration < 1.0 / DVD_TIME_BASE)
@@ -889,7 +892,7 @@ int CDVDPlayerVideo::OutputPicture(DVDVideoPicture* pPicture, double pts)
 
  // With GUI-thread presentation, publish the frame when it is due, not before
  // the old decoder-thread FlipPage wait. This keeps audio/video pacing intact.
- if(JF360::MainThreadVideo())while(!CThread::m_bStop&&CDVDClock::GetAbsoluteClock()<iCurrentClock+iSleepTime)Sleep(1);
+ // Upload into the back textures now. FlipPage publishes them at the deadline.
 	// Copy picture to overlay
 	YV12Image image;
 
@@ -936,6 +939,7 @@ std::string CDVDPlayerVideo::GetPlayerInfo()
 	strTmp << ", dc:"   << m_codecname;
 	strTmp << ", Mb/s:" << fixed << setprecision(2) << (double)GetVideoBitrate() / (1024.0*1024.0);
 	strTmp << ", drop:" << m_iDroppedFrames;
+ strTmp << ", output:" << fixed << setprecision(3) << (double)InterlockedCompareExchange(&m_decodeRate,0,0)/1000.0;
 
 	return strTmp.str();
 }

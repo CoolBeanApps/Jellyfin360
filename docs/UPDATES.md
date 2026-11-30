@@ -1,3 +1,17 @@
+# Single-launcher update layout (0.18+)
+
+The ZIP ships `default.xex` and a verified installer payload at
+`system/jf360-installer.bin`. The client copies the current payload to a temporary
+root helper only after the user confirms an update and downloads/stages it.
+The running helper can replace all managed app files, including the payload.
+The restarted client verifies the committed files and removes the temporary helper.
+Interrupted swaps retain that helper for recovery. Legacy manifests with a permanent
+root helper remain supported by the new client. Versions with the broken TLS build
+need a manual complete-folder copy to reach 0.18.
+
+Official and Developer selection remain separate. No background check downloads
+an update without confirmation, and the Xbox never signs into GitHub.
+
 # Bridge-free application updates
 
 The Xbox contacts api.github.com for release metadata and github.com for matching public release assets. Downloads follow a bounded set of HTTPS redirects to GitHub's release asset hosts. These requests use independent curl handles with no Jellyfin Authorization, cookies or account information.

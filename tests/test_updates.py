@@ -38,6 +38,46 @@ class UpdateTests(unittest.TestCase):
   e=os.environ.copy();e['ASAN_OPTIONS']='detect_leaks=0';e.update(env or {})
   r=subprocess.run([str(self.exe),command]+list(map(str,args)),input=json.dumps(data) if data is not None else '',text=True,capture_output=True,env=e)
   self.assertEqual(r.returncode,code,r.stdout+r.stderr);self.assertNotIn('runtime error:',r.stderr);return r
+ def payload_fixture(self,d):
+  root,files,old,keep,m=fixture(d)
+  payload=files.pop('Jellyfin360-Updater.xex');files['system/jf360-installer.bin']=payload
+  files['build.json']=json.dumps(dict(helper_sha256=sha(payload))).encode()
+  previous=old.pop('Jellyfin360-Updater.xex');(root/'Jellyfin360-Updater.xex').unlink()
+  old['system/jf360-installer.bin']=previous;old['build.json']=json.dumps(dict(helper_sha256=sha(previous))).encode()
+  for name,data in old.items():p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+  def rebuild():
+   with zipfile.ZipFile(root/'jf360-update/package.zip','w',zipfile.ZIP_DEFLATED) as z:
+    for name,data in files.items():z.writestr('Jellyfin360-Direct/'+name,data)
+   m.update(package_sha256=sha((root/'jf360-update/package.zip').read_bytes()),package_size=(root/'jf360-update/package.zip').stat().st_size,unpacked_size=sum(map(len,files.values())),files=[dict(path=p,size=len(b),sha256=sha(b)) for p,b in files.items()])
+   (root/'jf360-update/manifest.json').write_text(json.dumps(m))
+  rebuild();return root,files,old,keep,rebuild
+ def test_single_launcher_payload_installs_and_temporary_helper_is_removed(self):
+  with tempfile.TemporaryDirectory() as d:
+   root,files,old,keep,_=self.payload_fixture(d)
+   self.probe('prepare-installer',d);self.assertEqual((root/'Jellyfin360-Updater.xex').read_bytes(),old['system/jf360-installer.bin'])
+   for command in ['stage','ready','install','finalize']:self.probe(command,d)
+   for name,data in files.items():self.assertEqual((root/name).read_bytes(),data)
+   for name,data in keep.items():self.assertEqual((root/name).read_bytes(),data)
+   self.assertEqual([p.name for p in root.glob('*.xex')],['default.xex'])
+ def test_single_launcher_recovery_preserves_previous_payload(self):
+  for cut in range(1,40):
+   with tempfile.TemporaryDirectory() as d:
+    root,files,old,keep,_=self.payload_fixture(d)
+    for command in ['prepare-installer','stage','ready']:self.probe(command,d)
+    result=subprocess.run([str(self.exe),'install',d],env=dict(os.environ,ASAN_OPTIONS='detect_leaks=0',JF360_CUT_AT=str(cut)),capture_output=True,text=True)
+    self.assertIn(result.returncode,[0,99],result.stderr);self.probe('recover',d)
+    if (root/'default.xex').read_bytes()==files['default.xex']:self.probe('finalize',d)
+    else:
+     for name,data in old.items():self.assertEqual((root/name).read_bytes(),data)
+    for name,data in keep.items():self.assertEqual((root/name).read_bytes(),data)
+ def test_single_launcher_payload_tampering_and_invalid_image_are_rejected(self):
+  with tempfile.TemporaryDirectory() as d:
+   root,files,old,keep,rebuild=self.payload_fixture(d)
+   (root/'system/jf360-installer.bin').write_bytes(b'damaged')
+   self.probe('prepare-installer',d,code=1);self.assertFalse((root/'Jellyfin360-Updater.xex').exists())
+   files['system/jf360-installer.bin']=b'non executable payload';rebuild()
+   self.probe('stage',d,code=1)
+
  def test_versions_compare_semantically(self):
   for a,b,want in [('0.9.0','0.10.0',-1),('1.0.0-dev.2','1.0.0-dev.10',-1),('1.0.0-rc.1','1.0.0',-1),('v1.0.0+abc','1.0.0+xyz',0),('1.1.0','1.0.9',1),('1.0.0-alpha','1.0.0-1',1)]:self.assertEqual(int(self.probe('compare',a,b).stdout),want)
  def test_invalid_versions_fail(self):

@@ -12,7 +12,7 @@ CRenderManager g_renderManager;
 CRenderManager::CRenderManager()
 {
 	m_pRenderer = NULL;
- m_frameSerial=0;m_drawnFrame=0;m_presentedFrame=0;m_imageGraphicsDepth=0;
+ m_displaySerial=0;m_frameSerial=0;m_drawnFrame=0;m_presentedFrame=0;m_imageGraphicsDepth=0;
 	m_bPauseDrawing = false;
 	m_bIsStarted = false;
 	m_dwPresentTime = 0;
@@ -82,7 +82,7 @@ bool CRenderManager::Configure(int width, int height, int d_width, int d_height,
 		return false;
 	}
 
-	InterlockedExchange(&m_frameSerial,0);InterlockedExchange(&m_drawnFrame,0);InterlockedExchange(&m_presentedFrame,0);m_frameRate.Reset();
+	InterlockedExchange(&m_displaySerial,0);InterlockedExchange(&m_frameSerial,0);InterlockedExchange(&m_drawnFrame,0);InterlockedExchange(&m_presentedFrame,0);m_frameRate.Reset();
  bool result = m_pRenderer->Configure(width, height, d_width, d_height);
 	if(result)
 	{
@@ -119,7 +119,7 @@ void CRenderManager::ReleaseImage(){
  DWORD depth=m_imageGraphicsDepth;m_imageGraphicsDepth=0;LeaveCriticalSection(m_frameSection);RestoreCriticalSection(g_graphicsContext,depth);
 }
 void CRenderManager::ResetVideoFrame(){
- CSingleExit releaseGraphics(g_graphicsContext);CSingleLock frame(m_frameSection);InterlockedExchange(&m_frameSerial,0);InterlockedExchange(&m_drawnFrame,0);InterlockedExchange(&m_presentedFrame,0);m_frameRate.Reset();
+ CSingleExit releaseGraphics(g_graphicsContext);CSingleLock frame(m_frameSection);InterlockedExchange(&m_displaySerial,0);InterlockedExchange(&m_frameSerial,0);InterlockedExchange(&m_drawnFrame,0);InterlockedExchange(&m_presentedFrame,0);m_frameRate.Reset();
 }
 
 void CRenderManager::PrepareDisplay()
@@ -154,12 +154,12 @@ void CRenderManager::FlipPage(DWORD delay /* = 0LL*/, int source /*= -1*/, EFIEL
 		Sleep(1);
 
 	CSingleExit releaseGraphics(g_graphicsContext);CSingleLock frame(m_frameSection);
- if(m_pRenderer)m_pRenderer->FlipPage();
+ if(m_pRenderer){m_pRenderer->FlipPage();InterlockedExchange(&m_displaySerial,m_frameSerial);}
 }
 
 void CRenderManager::UnInit()
 {
- CSingleExit releaseGraphics(g_graphicsContext);CSingleLock frame(m_frameSection);InterlockedExchange(&m_frameSerial,0);InterlockedExchange(&m_drawnFrame,0);InterlockedExchange(&m_presentedFrame,0);m_frameRate.Reset();
+ CSingleExit releaseGraphics(g_graphicsContext);CSingleLock frame(m_frameSection);InterlockedExchange(&m_displaySerial,0);InterlockedExchange(&m_frameSerial,0);InterlockedExchange(&m_drawnFrame,0);InterlockedExchange(&m_presentedFrame,0);m_frameRate.Reset();
 	m_bIsStarted = false;
 
 	if (m_pRenderer)

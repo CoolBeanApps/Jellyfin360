@@ -26,7 +26,7 @@ class DiagnosticTests(unittest.TestCase):
                str(R / 'tests/diagnostics_probe.cpp')]
         cmd += [str(R / 'xbmc360/jellyfin360' / (name + '.cpp'))
                 for name in ['Diagnostics', 'UpdateFiles', 'UpdateCore']]
-        cmd += [str(out / 'sha256.o'), str(out / 'platform_util.o'), '-o', str(cls.exe)]
+        cmd += [str(out / 'sha256.o'), str(out / 'platform_util.o'), '-Wl,--wrap=fclose', '-o', str(cls.exe)]
         result = subprocess.run(cmd, capture_output=True, text=True)
         if result.returncode:
             raise RuntimeError(result.stderr)
@@ -91,11 +91,26 @@ class DiagnosticTests(unittest.TestCase):
             self.run_probe('export', source, target, FOLDER, code=1)
             self.assertEqual(old, (target / FOLDER / 'report.txt').read_bytes())
 
+    def test_repeated_exports_beside_running_app_preserve_logs_and_earlier_reports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);log=root / 'jellyfin360.log';log.write_text('live log token=secret\n')
+            for n in range(12):
+                folder=FOLDER+'-'+str(n)
+                self.run_probe('export',root,root,folder)
+                self.assertIn('live log', (root/folder/'jellyfin360.log').read_text())
+                self.assertNotIn('secret',(root/folder/'jellyfin360.log').read_text())
+            self.assertEqual(log.read_text(),'live log token=secret\n')
+            self.assertEqual(len(list(root.glob('Jellyfin360-Reports-*'))),12)
+
     def test_unsafe_report_folder_is_rejected_before_writing(self):
         with tempfile.TemporaryDirectory() as tmp:
             for folder in ['../escape', FOLDER + '/../escape', FOLDER + '/child', 'Jellyfin360-Reports-' + 'x' * 60]:
                 self.run_probe('export', tmp, tmp, folder, code=1)
             self.assertEqual(list(Path(tmp).iterdir()), [])
+
+    def test_failed_close_cannot_double_close_and_crash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.run_probe('close-failure',tmp)
 
     def test_device_write_failure_is_not_reported_as_success(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -66,8 +66,10 @@ void Http::Transfer(const std::string& first,unsigned limit,std::string* text,FI
   curl_easy_setopt(easy.h,CURLOPT_CONNECTTIMEOUT,8L);curl_easy_setopt(easy.h,CURLOPT_TIMEOUT,file?600L:20L);curl_easy_setopt(easy.h,CURLOPT_LOW_SPEED_LIMIT,1024L);curl_easy_setopt(easy.h,CURLOPT_LOW_SPEED_TIME,30L);
   curl_easy_setopt(easy.h,CURLOPT_WRITEFUNCTION,Receive);curl_easy_setopt(easy.h,CURLOPT_WRITEDATA,&state);curl_easy_setopt(easy.h,CURLOPT_HEADERFUNCTION,Header);curl_easy_setopt(easy.h,CURLOPT_HEADERDATA,&state);
   curl_easy_setopt(easy.h,CURLOPT_NOPROGRESS,0L);curl_easy_setopt(easy.h,CURLOPT_PROGRESSFUNCTION,Tick);curl_easy_setopt(easy.h,CURLOPT_PROGRESSDATA,&state);
+  char detail[CURL_ERROR_SIZE];std::memset(detail,0,sizeof(detail));curl_easy_setopt(easy.h,CURLOPT_ERRORBUFFER,detail);
+  curl_easy_setopt(easy.h,CURLOPT_SSLVERSION,(long)CURL_SSLVERSION_TLSv1_2);
   CURLcode result=curl_easy_perform(easy.h);long code=0;curl_easy_getinfo(easy.h,CURLINFO_RESPONSE_CODE,&code);
-  if(result!=CURLE_OK){if(!state.error.empty())throw std::runtime_error(state.error);if(result==CURLE_ABORTED_BY_CALLBACK)throw std::runtime_error("Update cancelled.");throw std::runtime_error(std::string("GitHub connection failed: ")+curl_easy_strerror(result));}
+  if(result!=CURLE_OK){if(!state.error.empty())throw std::runtime_error(state.error);if(result==CURLE_ABORTED_BY_CALLBACK)throw std::runtime_error("Update cancelled.");throw std::runtime_error(std::string("GitHub connection failed: ")+curl_easy_strerror(result)+(detail[0]?std::string(". ")+detail:std::string("")));}
   if(code==301||code==302||code==303||code==307||code==308){Need(!state.location.empty()&&redirects<5,"Too many GitHub download redirects.");if(state.location[0]=='/'){size_t slash=url.find('/',8);state.location=url.substr(0,slash)+state.location;}url=state.location;continue;}
   Need(code!=403&&code!=429,"GitHub temporarily limited update checks. Try again later.");Need(code==200,"GitHub did not return a downloadable update.");return;
  }

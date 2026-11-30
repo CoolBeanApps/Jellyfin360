@@ -79,6 +79,7 @@ CRGBRenderer::CRGBRenderer(LPDIRECT3DDEVICE9 pDevice)
 	m_pFrameU = NULL;
 	m_pFrameV = NULL;
 	m_pFrameY = NULL;
+ for(int n=0;n<3;n++)m_upload[n]=NULL;m_frontReady=m_uploadReady=false;
 
 	m_pVB = NULL;
 	m_pVertexShader = NULL;
@@ -121,7 +122,7 @@ void CRGBRenderer::RenderUpdate(bool clear, DWORD flags, DWORD alpha)
 {
  // A missing/unready frame must never leave a menu image under the OSD.
  if(clear){g_graphicsContext.TLock();m_pd3dDevice->Clear(0,NULL,D3DCLEAR_TARGET,0xff000000,1.0f,0);g_graphicsContext.TUnlock();}
- if(!m_bConfigured||!m_pFrameY||!m_pFrameU||!m_pFrameV)return;
+ if(!m_bConfigured||!m_frontReady||!m_pFrameY||!m_pFrameU||!m_pFrameV)return;
  ManageDisplay();Render();
 }
 
@@ -247,29 +248,24 @@ void CRGBRenderer::CalculateFrameAspectRatio(int desired_width, int desired_heig
 bool CRGBRenderer::Configure(int iWidth,int iHeight,int d_width,int d_height)
 {
  if(!m_bInitialized||iWidth<=0||iHeight<=0||d_width<=0||d_height<=0)return false;
- m_bConfigured=false;
- g_graphicsContext.TLock();
- if(m_iSourceWidth!=iWidth||m_iSourceHeight!=iHeight||!m_pFrameY||!m_pFrameU||!m_pFrameV){
-  m_pd3dDevice->SetTexture(0,NULL);m_pd3dDevice->SetTexture(1,NULL);m_pd3dDevice->SetTexture(2,NULL);
+ m_bConfigured=false;m_frontReady=m_uploadReady=false;g_graphicsContext.TLock();
+ if(m_iSourceWidth!=iWidth||m_iSourceHeight!=iHeight||!m_pFrameY||!m_upload[0]){
+  for(int n=0;n<3;n++)m_pd3dDevice->SetTexture(n,NULL);
   if(m_pFrameY)m_pFrameY->Release();if(m_pFrameU)m_pFrameU->Release();if(m_pFrameV)m_pFrameV->Release();m_pFrameY=m_pFrameU=m_pFrameV=NULL;
+  for(int n=0;n<3;n++){if(m_upload[n])m_upload[n]->Release();m_upload[n]=NULL;}
   m_textureWidth=iWidth;m_textureHeight=iHeight;
   for(int attempt=0;attempt<2;attempt++){
-   HRESULT hr=m_pd3dDevice->CreateTexture(m_textureWidth,m_textureHeight,1,0,D3DFMT_LIN_L8,D3DPOOL_MANAGED,&m_pFrameY,NULL);
-   if(SUCCEEDED(hr))hr=m_pd3dDevice->CreateTexture((m_textureWidth+1)/2,(m_textureHeight+1)/2,1,0,D3DFMT_LIN_L8,D3DPOOL_MANAGED,&m_pFrameU,NULL);
-   if(SUCCEEDED(hr))hr=m_pd3dDevice->CreateTexture((m_textureWidth+1)/2,(m_textureHeight+1)/2,1,0,D3DFMT_LIN_L8,D3DPOOL_MANAGED,&m_pFrameV,NULL);
-   if(SUCCEEDED(hr)&&m_pFrameY&&m_pFrameU&&m_pFrameV)break;
-   CLog::Log(LOGERROR,"Video textures %dx%d allocation failed: 0x%08x",m_textureWidth,m_textureHeight,hr);
-   if(m_pFrameY)m_pFrameY->Release();if(m_pFrameU)m_pFrameU->Release();if(m_pFrameV)m_pFrameV->Release();m_pFrameY=m_pFrameU=m_pFrameV=NULL;
-   // Some console drivers impose stricter linear texture dimensions.
-   m_textureWidth=1;while(m_textureWidth<iWidth)m_textureWidth<<=1;
-   m_textureHeight=1;while(m_textureHeight<iHeight)m_textureHeight<<=1;
+   IDirect3DTexture9* frames[6]={NULL,NULL,NULL,NULL,NULL,NULL};HRESULT hr=S_OK;
+   for(int n=0;n<6&&SUCCEEDED(hr);n++)hr=m_pd3dDevice->CreateTexture(n%3==0?m_textureWidth:(m_textureWidth+1)/2,n%3==0?m_textureHeight:(m_textureHeight+1)/2,1,0,D3DFMT_LIN_L8,D3DPOOL_MANAGED,&frames[n],NULL);
+   if(SUCCEEDED(hr)){m_pFrameY=frames[0];m_pFrameU=frames[1];m_pFrameV=frames[2];for(int n=0;n<3;n++)m_upload[n]=frames[n+3];break;}
+   for(int n=0;n<6;n++)if(frames[n])frames[n]->Release();CLog::Log(LOGERROR,"Video texture allocation failed: 0x%08x",hr);
+   m_textureWidth=1;while(m_textureWidth<iWidth)m_textureWidth<<=1;m_textureHeight=1;while(m_textureHeight<iHeight)m_textureHeight<<=1;
   }
  }
- g_graphicsContext.TUnlock();
- if(!m_pFrameY||!m_pFrameU||!m_pFrameV)return false;
+ g_graphicsContext.TUnlock();if(!m_pFrameY||!m_upload[0])return false;
  m_iSourceWidth=iWidth;m_iSourceHeight=iHeight;m_iActiveWidth=-1;m_loggedDraw=false;
  CalculateFrameAspectRatio(d_width,d_height);SetViewMode(g_settings.m_currentVideoSettings.m_ViewMode);ManageDisplay();m_bConfigured=true;
- CLog::Log(LOGNOTICE,"Video textures ready: source %dx%d storage %dx%d",iWidth,iHeight,m_textureWidth,m_textureHeight);return true;
+ CLog::Log(LOGNOTICE,"Video double buffer ready: source %dx%d storage %dx%d",iWidth,iHeight,m_textureWidth,m_textureHeight);return true;
 }
 
 bool CRGBRenderer::GetImage(YV12Image* image)
@@ -277,7 +273,7 @@ bool CRGBRenderer::GetImage(YV12Image* image)
  if(!image)return false;memset(image,0,sizeof(*image));
  if(!m_bConfigured||!m_pFrameY||!m_pFrameU||!m_pFrameV)return false;
  D3DLOCKED_RECT planes[3];memset(planes,0,sizeof(planes));
- IDirect3DTexture9* textures[]={m_pFrameY,m_pFrameU,m_pFrameV};
+ IDirect3DTexture9** textures=m_upload;
  g_graphicsContext.TLock();int locked=0;HRESULT hr=S_OK;
  for(int i=0;i<3;i++){
   hr=textures[i]->LockRect(0,&planes[i],NULL,0);
@@ -294,7 +290,7 @@ bool CRGBRenderer::GetImage(YV12Image* image)
 void CRGBRenderer::ReleaseImage()
 {
  g_graphicsContext.TLock();
- if(m_pFrameY)m_pFrameY->UnlockRect(0);if(m_pFrameU)m_pFrameU->UnlockRect(0);if(m_pFrameV)m_pFrameV->UnlockRect(0);
+ for(int n=0;n<3;n++)if(m_upload[n])m_upload[n]->UnlockRect(0);m_uploadReady=true;
  g_graphicsContext.TUnlock();
 }
 
@@ -392,6 +388,9 @@ void CRGBRenderer::PrepareDisplay()
 
 void CRGBRenderer::FlipPage()
 {
+ if(m_uploadReady){IDirect3DTexture9* old[]={m_pFrameY,m_pFrameU,m_pFrameV};
+ m_pFrameY=m_upload[0];m_pFrameU=m_upload[1];m_pFrameV=m_upload[2];for(int n=0;n<3;n++)m_upload[n]=old[n];m_frontReady=true;m_uploadReady=false;}
+
  if(JF360::MainThreadVideo()){m_bPrepared=false;return;}
 	if(!m_bPrepared)
 	{
@@ -418,6 +417,8 @@ void CRGBRenderer::FlipPage()
 
 void CRGBRenderer::UnInit()
 {
+ g_graphicsContext.TLock();for(int n=0;n<3;n++){if(m_upload[n])m_upload[n]->Release();m_upload[n]=NULL;}m_frontReady=false;g_graphicsContext.TUnlock();
+
 	if(!m_bInitialized)
 		return;
 

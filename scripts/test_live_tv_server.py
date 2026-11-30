@@ -5,6 +5,7 @@ Requires a self-contained Jellyfin Linux binary and host FFmpeg. Never connects
 to a saved/user server. This verifies server negotiation and host decoding, not Xbox output.
 """
 import argparse
+from datetime import datetime,timedelta,timezone
 import hashlib
 import json
 from pathlib import Path
@@ -16,6 +17,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import quote
 import xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -59,6 +61,15 @@ def main():
                 self.end_headers()
                 self.wfile.write(data)
                 return
+            if self.path == '/guide.xml':
+                now=datetime.now(timezone.utc);parts=['<?xml version="1.0"?><tv>']
+                for key,name in [('test-one','News Test'),('test-two','Movie Test')]:
+                    parts.append('<channel id="'+key+'"><display-name>'+name+'</display-name></channel>')
+                    for n in range(3):
+                        start=(now+timedelta(minutes=-20+n*40)).strftime('%Y%m%d%H%M%S +0000')
+                        end=(now+timedelta(minutes=20+n*40)).strftime('%Y%m%d%H%M%S +0000')
+                        parts.append('<programme channel="'+key+'" start="'+start+'" stop="'+end+'"><title>Integration Guide '+str(n)+'</title></programme>')
+                data=(''.join(parts)+'</tv>').encode();self.send_response(200);self.send_header('Content-Type','application/xml');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data);return
             if self.path not in ['/one.ts', '/two.ts']:
                 self.send_error(404)
                 return
@@ -177,6 +188,25 @@ def main():
         command(op='login', server=base, user='live-test', password=password)
         report = {'jellyfin_version': info['Version'], 'channel_count': len(channels),
                   'physical_xbox_tested': False, 'streams': []}
+        api('/LiveTv/ListingProviders',{'Type':'xmltv','Path':'http://127.0.0.1:'+str(tv.server_port)+'/guide.xml','EnableAllTuners':True},'POST')
+        for task in api('/ScheduledTasks'):
+            if task.get('Key')=='RefreshGuide':api('/ScheduledTasks/Running/'+task['Id'],{},'POST')
+        until=time.monotonic()+60
+        while True:
+            epg=api('/LiveTv/Programs?ChannelIds='+','.join(c['Id'] for c in channels))
+            if len(epg.get('Items',[]))>=4:break
+            if time.monotonic()>until:raise RuntimeError('Synthetic XMLTV schedule was not imported.')
+            time.sleep(.25)
+        api('/Users/'+login['User']['Id']+'/FavoriteItems/'+channels[1]['Id'],{},'POST')
+        favorites=view('/v1/list.xml?path='+quote('jellyfin://livetv/?favorites=true'))
+        assert [i.findtext('id') for i in favorites.findall('item')]==[channels[1]['Id']]
+        search=view('/v1/list.xml?path='+quote('jellyfin://livetv/?term=Movie&favorites=false'))
+        assert [i.findtext('id') for i in search.findall('item')]==[channels[1]['Id']]
+        guide=view('/v1/list.xml?path='+quote('jellyfin://livetv/?view=guide&favorites=true'))
+        assert guide.get('layout')=='channels' and len(guide.findall('item'))==1
+        assert 'Integration Guide' in guide.findtext('item/plot') and 'Integration Guide' in guide.findtext('item/credits')
+        report.update(favorites_filter_verified=True,tv_only_search_verified=True,xmltv_guide_verified=True)
+        print('Real-server favorites, TV search and guide fallback verified',flush=True)
         for channel in [channels[0], channels[1], channels[0]]:
             details = view('/v1/channel.xml?id=' + channel['Id'])
             assert details.findtext('channelnumber') == channel['ChannelNumber']

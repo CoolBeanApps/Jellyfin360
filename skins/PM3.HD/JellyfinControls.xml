@@ -860,6 +860,23 @@
         <scroll>true</scroll>
       </control>
     </control>
+    <control type="button" id="7">
+      <posx>710</posx>
+      <posy>601</posy>
+      <width>178</width>
+      <height>48</height>
+      <label>Chapters</label>
+      <font>font12</font>
+      <textcolor>fff4f4f7</textcolor>
+      <focusedcolor>fff4f4f7</focusedcolor>
+      <onleft>3</onleft>
+      <onright>5</onright>
+      <onup>20</onup>
+      <ondown>7</ondown>
+      <visible>StringCompare(Window(Home).Property(jf.haschapters),1)</visible>
+      <texturefocus border="8" colordiffuse="ff343440">jf-button-focus.png</texturefocus>
+      <texturenofocus border="8">jf-button.png</texturenofocus>
+    </control>
   </controls>
   <animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>
   <animation effect="fade" start="100" end="0" time="180">WindowClose</animation>

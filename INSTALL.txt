@@ -1,59 +1,46 @@
-Jellyfin360 Direct 0.17.0-dev.1
+Jellyfin360 Direct 0.18.0-dev.1 (Developer)
 
-INITIAL INSTALL / UPGRADE FROM 0.14.0
-Exit the app. Extract the ZIP and copy ALL contents of Jellyfin360-Direct
-into your Xbox app folder. Allow replacement of app files, then launch
-default.xex. The Xbox executable is a .xex, not a Windows .exe.
+INSTALL THIS UPDATE MANUALLY
+Exit Jellyfin360. Extract the ZIP and copy ALL contents of Jellyfin360-Direct
+into your existing Xbox app folder, replacing application files. Launch default.xex.
+The Xbox executable is a .xex. A Windows .exe cannot be launched on the Xbox.
+This manual copy is needed to repair the older client's broken HTTPS updater.
 
-Keep Jellyfin360-Updater.xex and all runtime folders beside default.xex.
-This package does not include saved login/settings or custom theme files.
-An existing Direct installation can keep its Jellyfin credentials and
-preferences. Version 0.14.0 requires this one manual update.
+The package contains one .xex launcher: default.xex. Keep all runtime folders,
+cacert.pem, build.json and system/jf360-installer.bin with it. No server bridge
+is required. The installer payload is app data. During a confirmed future update,
+the app creates a temporary installer XEX and removes it on successful restart.
+Validated, obsolete Jellyfin360-Direct.xex and Playback-Test.xex aliases are removed
+from the app root at startup. User login/settings and custom themes are preserved.
 
-Enter your Jellyfin server URL, username and password if requested.
-No bridge runs on ZimaOS. Jellyfin itself handles media and transcoding.
+WHAT TO CHECK ON YOUR CONSOLE
+1. Export diagnostics twice to the same USB folder, including the app's own folder.
+   Each export creates a new report subfolder and preserves previous reports.
+2. Open Settings > Playback quality and check focused text. During playback,
+   select Chapters for the chapter list; chapter dots and the current label remain.
+3. Open Live TV. Use Channels, Guide, Favorites only, and Search TV. Favorites use
+   your Jellyfin user's saved favorites. The guide uses the server's XMLTV/EPG data;
+   schedule times are labeled UTC. Channels remain playable without guide data.
+4. Enable debug and compare source/stream metadata, measured decoder output,
+   measured presented FPS, and dropped frames. Test 720p and 1080p with debug off
+   too. Native compilation and host tests do not establish smooth console 1080p.
+5. Use Settings > Application updates > Check for updates. TLS now loads the CA
+   bundle, validates hostname and certificate dates, and reports/logs TLS details.
+   The console date/time must be correct. No GitHub login is required on Xbox.
+6. Settings > Local 720p playback test plays the included synthetic clip.
 
 FUTURE UPDATES
-Settings > Application updates > Release channel:
-  Official: published stable/full releases only.
-  Developer: published prereleases only.
-
-Automatic checks default to On. Every download asks for confirmation.
-Developer builds initially select Developer; Official builds select Official.
-A new release shows a brief corner notice once. Use Check for updates,
-then Download and install. The app waits for playback to stop before
-restarting into the local updater. No GitHub login is needed on Xbox.
-
-GitHub releases need BOTH the compiled Xbox ZIP and its matching
-Jellyfin360-Direct-Update.json asset. Source-only releases cannot install.
-A Developer build requires a prerelease version such as 0.16.0-dev.2.
+Official selects stable releases only. Developer selects prereleases only.
+This Developer build initially selects Developer. Automatic checks only notify;
+every package download requires your confirmation. Playback must stop before install.
 
 RECOVERY
-If a swap is interrupted, the client starts the local recovery helper
-before loading its UI. Previous managed files are retained in
-jf360-update/backup. Keep jf360-update and jellyfin360-update.log if an
-error occurs. Do not delete these during installation or recovery.
-
-OPTIONAL LOCAL VIDEO CHECK
-Launch Jellyfin360-Direct-Playback-Test.xex for the local 720p test clip.
-Launch default.xex again for normal use. This does not test streaming.
+Keep jf360-update and jellyfin360-update.log if an install is interrupted.
+The local installer restores the previous managed files before loading the UI.
+Do not remove recovery files while an installation or recovery is in progress.
 
 TEST STATUS
-Native compilation and host tests completed. Physical Xbox boot,
-GitHub HTTPS, video/audio, FATX power interruption and installer-to-app
-relaunch remain unverified. Your console must already run homebrew.
-
-USB DIAGNOSTICS
-Settings > Export diagnostics to USB...
-Choose a storage device and folder. A new Jellyfin360-Reports folder
-contains recent logs, build/session information and playback metrics.
-Saved login/settings and memory dumps are excluded. Read and review
-the exported text before sharing it. A frozen app must be restarted first.
-
-VIDEO QUALITY AND DEBUG FPS
-Quality choices, highest first: experimental 4K, 1080p, 720p, 480p, 360p.
-All use Jellyfin server conversion; Original video is no longer offered.
-Source FPS is no longer capped at 30 by the compatibility profile.
-Debug shows source/target, decoded-stream and measured presented FPS.
-4K and other high-resolution performance remain unverified on hardware.
-Text subtitles load in the background; bitmap subtitles require burn-in.
+Native PowerPC/XEX build and host tests pass. Real Jellyfin 12.4 integration verifies
+favorites, channel search, XMLTV guide, and H264/AAC channel changes on one tuner.
+No physical Xbox is attached. Console FPS/audio, USB/FATX durability, Xbox GitHub
+handshakes and installer-to-client relaunch still need console verification.

@@ -29,11 +29,11 @@ def verify(package, manifest, probe=None, previous=None):
     for item in metadata['files']:
         data = entries[item['path']]
         assert len(data) == item['size'] and sha(data) == item['sha256'], item['path']
-    assert entries['default.xex'] == entries['Jellyfin360-Direct.xex'] == entries['Jellyfin360-Direct-Playback-Test.xex']
+    assert [p for p in entries if p.lower().endswith('.xex')] == ['default.xex']
     build = json.loads(entries['build.json'])
     assert build['version'] == metadata['version'] and build['channel'] == metadata['channel']
     assert sha(entries['default.xex']) == build['xex_sha256']
-    assert sha(entries['Jellyfin360-Updater.xex']) == build['helper_sha256']
+    assert sha(entries['system/jf360-installer.bin']) == build['helper_sha256']
     for name in entries:
         assert not name.startswith('theme/')
         assert name not in {'jellyfin360-direct.xml', 'jellyfin360-settings.xml',

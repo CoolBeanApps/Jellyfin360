@@ -35,6 +35,7 @@ private:
 	};
 
 	bool m_bPrepared;
+ IDirect3DTexture9* m_upload[3];bool m_frontReady,m_uploadReady;
  int m_textureWidth,m_textureHeight;bool m_loggedDraw;
 
 	IDirect3DVertexBuffer9*			m_pVB;           // Buffer to hold vertices

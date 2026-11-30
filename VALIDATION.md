@@ -1,3 +1,37 @@
+# Validation for 0.18.0-dev.1
+
+The native PowerPC application and local installer compile with the external XDK.
+The complete host suite passes 122 tests. The 13 player/render/music/series scripts
+and UI layout checks pass. No physical Xbox is attached.
+
+New checks execute the production folder browser with a stale selection after a
+folder-list shrink, and the production font batch after incompatible GPU states.
+Address/undefined sanitizers cover repeated report exports into the app's own
+folder and a failed fclose that must not close the handle twice.
+
+The Xbox mbedTLS configuration is compiled on the host for TLS 1.2 handshakes.
+Trusted CA-file/hostname verification passes; missing CA files, untrusted roots,
+wrong hostnames and expired certificates fail. This checks the actual crypto
+configuration with host sockets/RNG adapters, not Xbox networking or GitHub itself.
+
+The single-launcher package validates the installer payload as a PowerPC XEX.
+Host tests create the temporary helper, install/finalize it, reject payload tampering,
+and exercise 39 simulated interruption points with settings preserved.
+Legacy helper recovery coverage is retained.
+
+`docs/LIVE-TV-VALIDATION-0.18.0-dev.1.json` records real Jellyfin 12.4 tests using
+synthetic M3U channels and XMLTV schedule: favorites, TV-only search, current/upcoming
+guide data, three channel tunes on one tuner, and decoded H264/AAC output at 24 FPS.
+
+Renderer adapters exercise upload/display separation, no early buffer publication,
+repeated flips, failed locks, exact/padded textures through 1080p, main-thread
+presentation, pause/seek and music focus behavior. These are not Xbox rasterization
+or performance benchmarks. Source cadence is preserved in transcode requests.
+
+Remaining physical-console checks: boot, output FPS/audio sync, focus/text appearance,
+USB hot-plug and same-device writes, Xbox GitHub HTTPS, FATX power-loss durability,
+and installer-to-client relaunch. 4K remains an experimental requested conversion.
+
 # Direct 0.17.0-dev.1 validation
 
 The release uses the real Xbox 360 PowerPC XDK compiler, the pinned patched Wibo loader, and the same native runtime as the existing Direct client. It builds 1,847 client units across 22 projects and 21 native libraries, plus 13 units for the standalone updater. No Windows executable or older Xbox binary is substituted.

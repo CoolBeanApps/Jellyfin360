@@ -46,7 +46,7 @@ rm=locks+r'''
 struct Graphics:CCriticalSection{int cleared=0;void Clear(DWORD color){assert(color==0xff000000);cleared++;}}g_graphicsContext;
 struct YV12Image{unsigned char* plane[3];};
 struct Renderer{bool fail=false;int rendered=0,released=0;unsigned char pixel=0;bool GetImage(YV12Image* i){CSingleLock g(g_graphicsContext);if(fail)return false;i->plane[0]=&pixel;return true;}void ReleaseImage(){released++;}void RenderUpdate(bool,DWORD,DWORD){CSingleLock g(g_graphicsContext);assert(pixel==42);rendered++;}};
-struct CRenderManager{Renderer* m_pRenderer=NULL;CCriticalSection m_frameSection;volatile LONG m_frameSerial=0,m_drawnFrame=0,m_presentedFrame=0;DWORD m_imageGraphicsDepth=0;JF360::PresentedFrameRate m_frameRate;
+struct CRenderManager{Renderer* m_pRenderer=NULL;CCriticalSection m_frameSection;volatile LONG m_displaySerial=0,m_frameSerial=0,m_drawnFrame=0,m_presentedFrame=0;DWORD m_imageGraphicsDepth=0;JF360::PresentedFrameRate m_frameRate;
  int GetImage(YV12Image*);void ReleaseImage();void ResetVideoFrame();void RenderUpdate(bool,DWORD=0,DWORD=255);bool HasVideoFrame(){return m_frameSerial!=0;}};
 '''
 for name in ['int CRenderManager::GetImage(','void CRenderManager::ReleaseImage()','void CRenderManager::ResetVideoFrame()','void CRenderManager::RenderUpdate(']:rm+=body('cores/VideoRenderers/RenderManager.cpp',name)
@@ -109,21 +109,22 @@ struct Settings{struct Video{int m_ViewMode=0;}m_currentVideoSettings;}g_setting
 namespace JF360{bool mainVideo=true;bool MainThreadVideo(){return mainVideo;}}
 struct Player{bool IsPaused(){return false;}}player;struct App{Player* m_pPlayer=&player;bool NeedRenderFullScreen(){return false;}bool IsPaused(){return false;}void RenderFullScreen(){}void RenderMemoryStatus(){}}g_application;
 void Sleep(int){}
-struct CRGBRenderer{Device* m_pd3dDevice=&device;Texture *m_pFrameY=NULL,*m_pFrameU=NULL,*m_pFrameV=NULL;bool m_bConfigured=false,m_bInitialized=true,m_bPrepared=false,m_loggedDraw=false;int m_iSourceWidth=0,m_iSourceHeight=0,m_textureWidth=0,m_textureHeight=0,m_iActiveWidth=0;int draws=0;
+struct CRGBRenderer{Device* m_pd3dDevice=&device;Texture *m_pFrameY=NULL,*m_pFrameU=NULL,*m_pFrameV=NULL,*m_upload[3]={NULL,NULL,NULL};bool m_frontReady=false,m_uploadReady=false;bool m_bConfigured=false,m_bInitialized=true,m_bPrepared=false,m_loggedDraw=false;int m_iSourceWidth=0,m_iSourceHeight=0,m_textureWidth=0,m_textureHeight=0,m_iActiveWidth=0;int draws=0;
  bool Configure(int,int,int,int);bool GetImage(YV12Image*);void ReleaseImage();void RenderUpdate(bool,DWORD=0,DWORD=255);void PrepareDisplay();void FlipPage();
  void ManageDisplay(){}void CalculateFrameAspectRatio(int,int){}void SetViewMode(int){}void Render(){draws++;}
- void clear(){if(m_pFrameY)m_pFrameY->Release();if(m_pFrameU)m_pFrameU->Release();if(m_pFrameV)m_pFrameV->Release();m_pFrameY=m_pFrameU=m_pFrameV=NULL;}
+ void clear(){if(m_pFrameY)m_pFrameY->Release();if(m_pFrameU)m_pFrameU->Release();if(m_pFrameV)m_pFrameV->Release();m_pFrameY=m_pFrameU=m_pFrameV=NULL;for(int n=0;n<3;n++){if(m_upload[n])m_upload[n]->Release();m_upload[n]=NULL;}m_frontReady=m_uploadReady=false;}
 };
 '''
 for name in ['bool CRGBRenderer::Configure(','bool CRGBRenderer::GetImage(','void CRGBRenderer::ReleaseImage()','void CRGBRenderer::RenderUpdate(','void CRGBRenderer::PrepareDisplay()','void CRGBRenderer::FlipPage()']:rgb+=body('cores/VideoRenderers/RGBRenderer.cpp',name)
 rgb+=r'''
 int main(){
  CRGBRenderer r;YV12Image image;memset(&image,0xff,sizeof image);assert(!r.GetImage(&image)&&image.plane[0]==NULL);r.RenderUpdate(true);assert(device.clears==1&&r.draws==0);
- device.failExact=true;assert(r.Configure(640,360,640,360)&&r.m_textureWidth==1024&&r.m_textureHeight==512&&device.allocations==4);
- assert(r.GetImage(&image)&&image.width==640&&image.height==360&&image.stride[0]==1024&&image.stride[1]==512);r.ReleaseImage();assert(r.m_pFrameY->unlocks==1&&r.m_pFrameV->unlocks==1);
- r.m_pFrameU->fail=true;assert(!r.GetImage(&image)&&image.plane[0]==NULL&&r.m_pFrameY->unlocks==2&&r.m_pFrameV->unlocks==1);r.m_pFrameU->fail=false;
- r.m_pFrameV->bad=true;assert(!r.GetImage(&image)&&r.m_pFrameY->locks==r.m_pFrameY->unlocks&&r.m_pFrameU->locks==r.m_pFrameU->unlocks&&r.m_pFrameV->locks==r.m_pFrameV->unlocks);r.m_pFrameV->bad=false;
- assert(r.GetImage(&image));r.ReleaseImage();r.RenderUpdate(true);assert(r.draws==1&&device.clears==2);
+ device.failExact=true;assert(r.Configure(640,360,640,360)&&r.m_textureWidth==1024&&r.m_textureHeight==512&&device.allocations==7);
+ assert(r.GetImage(&image)&&image.width==640&&image.height==360&&image.stride[0]==1024&&image.stride[1]==512);r.ReleaseImage();assert(r.m_upload[0]->unlocks==1&&r.m_upload[2]->unlocks==1);
+ r.m_upload[1]->fail=true;assert(!r.GetImage(&image)&&image.plane[0]==NULL&&r.m_upload[0]->unlocks==2&&r.m_upload[2]->unlocks==1);r.m_upload[1]->fail=false;
+ r.m_upload[2]->bad=true;assert(!r.GetImage(&image)&&r.m_upload[0]->locks==r.m_upload[0]->unlocks&&r.m_upload[1]->locks==r.m_upload[1]->unlocks&&r.m_upload[2]->locks==r.m_upload[2]->unlocks);r.m_upload[2]->bad=false;
+ assert(r.GetImage(&image));r.ReleaseImage();r.RenderUpdate(true);assert(r.draws==0&&device.clears==2);r.FlipPage();r.RenderUpdate(false);assert(r.draws==1);
+ Texture* front=r.m_pFrameY;assert(r.GetImage(&image));*image.plane[0]=99;r.ReleaseImage();assert(r.m_pFrameY==front);r.RenderUpdate(false);assert(r.m_pFrameY==front);r.FlipPage();assert(r.m_pFrameY!=front&&r.m_pFrameY->pixel[0]==99);Texture* published=r.m_pFrameY;r.FlipPage();assert(r.m_pFrameY==published);
  int draws=r.draws,clears=device.clears;r.PrepareDisplay();r.FlipPage();assert(r.draws==draws&&device.clears==clears&&device.presents==0);
  JF360::mainVideo=false;r.FlipPage();assert(r.draws==draws+1&&device.presents==1);r.clear();device.failAll=true;assert(!r.Configure(1280,720,1280,720)&&!r.m_bConfigured&&!r.GetImage(&image));r.RenderUpdate(true);assert(r.draws==draws+1);
  assert(!r.Configure(0,720,1280,720));
@@ -135,7 +136,7 @@ int main(){
   assert(image.width==w&&image.height==h&&image.stride[0]>=w&&image.stride[1]>=w/2&&image.stride[2]>=w/2);
   assert(r.m_textureWidth>=w&&r.m_textureHeight>=h);
   if(mode)assert(!(r.m_textureWidth&(r.m_textureWidth-1))&&!(r.m_textureHeight&(r.m_textureHeight-1)));
-  r.ReleaseImage();int before=r.draws;r.RenderUpdate(true);assert(r.draws==before+1);
+  r.ReleaseImage();r.FlipPage();int before=r.draws;r.RenderUpdate(true);assert(r.draws==before+1);
  }r.clear();
  std::cout<<"Production RGB renderer passed: allocation fallback, failed plane-lock unwind, valid pitches, clear without a frame, and no decoder-thread draw/Present for bridge video.\n";
  std::cout<<"Production RGB configuration/upload passed 14 exact/padded texture cases from 360p through 1080p, including the logged 854x462 and 1920x1040 dimensions. Host device adapters, not Xbox rasterization.\n";

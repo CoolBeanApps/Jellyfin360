@@ -30,10 +30,21 @@ void Rollback(Store& s,const Plan& p,Progress& progress){
  s.Remove(READY);s.Remove(std::string(READY)+".bak");s.Remove(std::string(READY)+".tmp");DeleteJournal(s);
 }
 }
+// The payload is verified against the build report before creating a temporary launcher.
+void PrepareInstaller(Store& storage){
+ if(!storage.Exists("system/jf360-installer.bin")){if(!storage.Exists("Jellyfin360-Updater.xex"))throw std::runtime_error("Recovery installer is missing.");return;}
+ Json build=Json::Parse(storage.Read("build.json",65536));std::string hash=build["helper_sha256"].Text();
+ if(!ValidHash(hash)||storage.Checksum("system/jf360-installer.bin")!=hash)throw std::runtime_error("Installer payload failed checksum verification.");
+ ValidateExecutable(storage,"system/jf360-installer.bin");
+ storage.Copy("system/jf360-installer.bin","Jellyfin360-Updater.xex.tmp",8*1024*1024);
+ if(storage.Checksum("Jellyfin360-Updater.xex.tmp")!=hash)throw std::runtime_error("Could not save the temporary installer.");
+ storage.Remove("Jellyfin360-Updater.xex");storage.Rename("Jellyfin360-Updater.xex.tmp","Jellyfin360-Updater.xex");
+}
 bool HasTransaction(Store& s){return s.Exists(JOURNAL)||s.Exists(std::string(JOURNAL)+".bak");}
 bool NeedsRecovery(Store& s){if(!HasTransaction(s))return false;Plan p=LoadPlan(s);return !Committed(s,p);}
 void Recover(Store& s,Progress& progress){if(!HasTransaction(s))return;Plan p=LoadPlan(s);if(Committed(s,p)){VerifyInstalled(s,p,true);return;}Rollback(s,p,progress);}
-void FinalizeHelper(Store& s){if(!HasTransaction(s))return;Plan p=LoadPlan(s);Need(Committed(s,p),"An interrupted update must be recovered first.");const File* helper=NULL;const Original* old=NULL;for(size_t n=0;n<p.manifest.files.size();++n)if(DeferredHelper(p.manifest.files[n].path)){helper=&p.manifest.files[n];old=&p.originals[n];break;}Need(helper&&old,"Installer helper metadata is missing.");
+void FinalizeHelper(Store& s){if(!HasTransaction(s))return;Plan p=LoadPlan(s);Need(Committed(s,p),"An interrupted update must be recovered first.");const File* helper=NULL;const Original* old=NULL;for(size_t n=0;n<p.manifest.files.size();++n)if(DeferredHelper(p.manifest.files[n].path)){helper=&p.manifest.files[n];old=&p.originals[n];break;}if(!helper){VerifyInstalled(s,p,false);Json done(Json::Object);done["nonce"]=Json(p.nonce);s.Atomic(FINALIZED,done.Dump());s.Remove(HELPER);return;}
+ Need(old!=NULL,"Installer helper metadata is missing.");
  try{if(s.Exists(FINALIZED)){Json done=Json::Parse(s.Read(FINALIZED,4096));if(done["nonce"].Text()==p.nonce&&s.Matches(HELPER,*helper))return;}}catch(const std::exception&){}
  if(!s.Matches(HELPER,*helper)){
   Need(s.Matches(Staged(*helper),*helper),"The new installer helper is missing. Keep the update folder.");

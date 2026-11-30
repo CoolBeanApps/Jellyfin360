@@ -112,6 +112,7 @@ protected:
 
 	int m_iLateFrames;
 	int m_iDroppedFrames;
+ volatile LONG m_decodeRate;DWORD m_decodeAt;unsigned m_decodeFrames;
 	int m_iDroppedRequest;
 
 	float m_fFrameRate;

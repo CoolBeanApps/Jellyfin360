@@ -16,7 +16,8 @@ std::string Tail(Update::Store& store,const std::string& name){
   long begin=size>(long)LOG_LIMIT?size-LOG_LIMIT:0;
   if(std::fseek(f,begin,SEEK_SET)){std::fclose(f);throw std::runtime_error("Could not read recent diagnostics.");}
   std::string data;char block[8192];size_t bytes;
-  while((bytes=std::fread(block,1,sizeof(block),f))!=0){if(data.size()+bytes>LOG_LIMIT){std::fclose(f);throw std::runtime_error("Diagnostic log changed during export. Try again.");}data.append(block,bytes);}
+  unsigned remaining=(unsigned)(size-begin);
+  while(remaining){size_t request=remaining<sizeof(block)?remaining:sizeof(block);bytes=std::fread(block,1,request,f);if(!bytes)break;data.append(block,bytes);remaining-=(unsigned)bytes;}
   bool failed=std::ferror(f)!=0;std::fclose(f);if(failed)throw std::runtime_error("A diagnostic file could not be read.");
   if(begin){size_t line=data.find('\n');data=line==std::string::npos?"":data.substr(line+1);data="[Recent log excerpt; older entries omitted.]\n"+data;}
   return SanitizeDiagnostics(data);

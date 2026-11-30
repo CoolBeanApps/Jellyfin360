@@ -1,16 +1,41 @@
-# Jellyfin360 Direct 0.17.0-dev.1
+# Jellyfin360 Direct 0.18.0-dev.1
 
 Unofficial native Xbox 360 Jellyfin client. It connects directly to Jellyfin and checks GitHub directly for app updates. No bridge or companion service is required on ZimaOS.
 
 This is a Developer build. Both the client and standalone Xbox updater have been compiled with the Xbox 360 XDK. Physical console playback, GitHub TLS and installer/restart testing remain unverified. See VALIDATION.md.
 
+## 0.18 developer update
+
+The Xbox package now contains one launcher, `default.xex`, and no server bridge.
+Copy the complete runtime folder manually for this update because 0.17's TLS build
+could not load its CA bundle. The local installer is stored as
+`system/jf360-installer.bin` and becomes a temporary XEX only during an update.
+Obsolete product launcher aliases are validated and removed on startup.
+
+USB exports guard against stale folder selections and failed file closes. Repeated
+exports beside the app preserve existing logs and reports. Quality chooser text uses
+one white focus color on a dark row; font batches restore their own blend/sampler state.
+Live TV has compact channels, a page-scoped three-hour guide, saved favorites filtering,
+and TV-only channel search. Guide times are labeled UTC. No guide data is invented.
+Chapters have an explicit selection button, and item requests explicitly include chapter fields.
+
+The video decoder now uses at most five workers on hardware threads 1 through 5.
+Separate upload/display textures allow frame copies before their display deadline.
+Routine player-property refreshes are capped at 20 Hz and debug text at 4 Hz.
+The debug overlay distinguishes stream metadata from measured decoder output,
+presented frames, and dropped frames. Smooth physical-console 1080p is unverified.
+
+The TLS build loads CA roots and checks certificate dates and hostnames. Entropy uses
+`XNetRandom`; HTTPS connections no longer share an unsynchronized entropy context.
+TLS errors are retained in the updater log. Verification is never disabled.
+
 ## Install this version once
 
-Exit the app and copy the complete extracted Jellyfin360-Direct folder contents into your Xbox app folder. Launch default.xex. Keep Jellyfin360-Updater.xex, skins, language, media and cacert.pem beside it. An Xbox 360 uses XEX executables.
+Exit the app and copy the complete extracted Jellyfin360-Direct folder contents into your Xbox app folder. Launch default.xex. Keep all runtime files, skins, language, media and cacert.pem beside it. An Xbox 360 uses XEX executables.
 
 Version 0.14.0 has no updater, so this first upgrade requires a manual copy. The package contains no saved login, preferences or custom theme files. Your existing jellyfin360-direct.xml, jellyfin360-settings.xml, theme folder and system/mediasources.xml are preserved when copying over an existing Direct installation. Jellyfin itself must remain running for media playback.
 
-## Live TV in 0.17
+## Live TV
 
 Open Live TV in Your libraries. Channels come from your existing Jellyfin Live TV setup, ordered by channel number. Select a channel to tune it. Jellyfin must have a working tuner or M3U source, and your user must have Live TV and transcoding access. No additional bridge is needed.
 
@@ -25,7 +50,7 @@ The client negotiates a live source, carries LiveStreamId into its progressive H
 Open Settings > Application updates.
 
 - Official selects published full releases with a stable version number. This means stable releases of this unofficial Cool Bean Apps project.
-- Developer selects published prereleases with a prerelease version, such as 0.17.0-dev.2. Developer releases are never offered in Official.
+- Developer selects published prereleases with a prerelease version, such as 0.18.0-dev.2. Developer releases are never offered in Official.
 - Automatic checks are on by default. They run in the background after startup.
 - Update now downloads and verifies the selected package, then restarts the app when playback has stopped.
 - Every update download requires confirmation. Background checks never download or install a package. There is no automatic-install toggle, and old automatic-install preferences are ignored.
@@ -61,7 +86,7 @@ Use a new semantic version for each update. Mark Developer releases as GitHub pr
 The publishing helper creates a draft by default:
 
 ```bash
-python3 scripts/publish_update.py build/Jellyfin360-Direct-0.17.0-dev.1-Xbox360.zip
+python3 scripts/publish_update.py build/Jellyfin360-Direct-0.18.0-dev.1-Xbox360.zip
 ```
 
 It uses an already authenticated GitHub CLI on the developer's computer. Add --publish only when ready to publish. The Xbox does not need this tool. See docs/UPDATES.md for build and publication details.

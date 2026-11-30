@@ -13,6 +13,7 @@ void CancelCaptionLoad(){}void CancelLiveMetadata(){}
 #include <cstdio>
 #include <string>
 #include <vector>
+#include <set>
 #include <map>
 #include <iostream>
 #include "tinyxml.h"
@@ -31,7 +32,7 @@ struct Lock{}logLock;struct CSingleLock{CSingleLock(Lock&){} };
 struct CGUIWindowHome{std::string returned;void PlaybackReturn(const std::string& id){returned=id;}}home;CGUIWindowHome* HomeWindow(){return &home;}
 struct Player{bool paused;Player():paused(false){}void Pause(){paused=!paused;}};
 struct Application{Player player;Player* m_pPlayer;double at;int stops;bool live;Application():m_pPlayer(&player),at(0),stops(0),live(true){}bool IsPlaying(){return live;}double GetTime(){return at;}bool IsPaused(){return player.paused;}void StopPlaying(){stops++;}}g_application;
-struct Preferences{std::string quality;bool autoplayEpisodes;Preferences():quality("480p"),autoplayEpisodes(true){}}prefs;
+struct Preferences{bool liveFavorites;std::string quality;bool autoplayEpisodes;Preferences():liveFavorites(false),quality("480p"),autoplayEpisodes(true){}}prefs;
 bool videoStartPending=false,active=false,changing=false,busy=false,musicOpen=false,pauseControlsShown=false,focusTimeline=false,playbackRecoveryUsed=false;
 double playBase=0,recoveryPosition=0,failedReplayAt=0;DWORD ratingUntil=0,lastErrorTime=0,playOpenedAt=0;
 std::string playSession,lastPlayerError,playQuality="480p",failedReplayPath,pendingEpisodeItem;int playSubtitle=-1,opened=0,controls=0;double sought=-1;

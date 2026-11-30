@@ -1,1 +1,13 @@
+0.18.0-dev.1
+- Guard folder-browser stale selections and failed diagnostic file closes.
+- Read bounded log snapshots; preserve reports on repeated same-device export.
+- Restore font batch blending/samplers; white focus text on dark quality rows.
+- Compact Live TV channels, saved favorites filter, channel search, and XMLTV guide.
+- Explicit Chapters picker and requested chapter metadata.
+- Bound decoder workers to five valid hardware threads; double-buffer video uploads.
+- Measured decoder output and dropped frames; throttle routine UI/debug refreshes.
+- Verified TLS CA/date loading, connection-local entropy, XNetRandom and error logging.
+- Ship default.xex only; create/clean the recovery installer temporarily on updates.
+- Host and real Jellyfin validation; physical Xbox performance still unverified.
+
 Jellyfin360 Direct 0.14.0 development source. Connects directly to Jellyfin. Native compilation and console validation are required; no rebuilt XEX is included. See README.md.

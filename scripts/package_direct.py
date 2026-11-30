@@ -34,10 +34,8 @@ def package(source, build, output):
     prefix = "Jellyfin360-Direct/"
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(prefix + "default.xex", data)
-        archive.writestr(prefix + "Jellyfin360-Direct.xex", data)
-        archive.writestr(prefix + "Jellyfin360-Direct-Playback-Test.xex", data)
         archive.write(report_path, prefix + "build.json")
-        archive.write(helper, prefix + "Jellyfin360-Updater.xex")
+        archive.write(helper, prefix + "system/jf360-installer.bin")
         info = {"product": "jellyfin360-direct-xbox360", "version": version,
                 "channel": channel, "updater_format": 1}
         archive.writestr(prefix + "release-info.json", json.dumps(info, indent=2) + "\n")
@@ -45,7 +43,7 @@ def package(source, build, output):
             root = source / folder
             if root.exists():
                 for path in sorted(root.rglob("*")):
-                    if path.is_file() and path.suffix.lower() not in {".xex", ".log"} and path.relative_to(source).as_posix() != "system/mediasources.xml":
+                    if path.is_file() and path.suffix.lower() not in {".xex", ".log"} and path.relative_to(source).as_posix() not in {"system/mediasources.xml", "system/jf360-installer.bin"}:
                         archive.write(path, prefix + path.relative_to(source).as_posix())
         for name in ["cacert.pem", "CERTIFICATES-LICENSE.txt", "COPYING", "README.md", "VALIDATION.md", "INSTALL.txt", "VERIFICATION.json"]:
             path = source / name

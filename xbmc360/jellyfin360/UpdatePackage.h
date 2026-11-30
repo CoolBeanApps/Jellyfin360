@@ -2,6 +2,7 @@
 #pragma once
 #include "UpdateFiles.h"
 namespace JF360 { namespace Update {
+void ValidateExecutable(Store& store,const std::string& path);
 void StagePackage(Store& store,const Manifest& manifest,Progress& progress);
 void ValidateStaged(Store& store,const Manifest& manifest,Progress& progress);
 void ClearStaged(Store& store,const Manifest& manifest);

@@ -22,7 +22,8 @@ int main(int argc,char** argv){try{
  else if(cmd=="manifest"){Manifest m=Manifest::Parse(Input());std::cout<<m.version;}
  else if(cmd=="settings"){Settings s=Settings::Parse(Input());std::cout<<s.Dump();}
  else {if(argc!=3)return 2;TestStore store(argv[2]);TestProgress p;
-  if(cmd=="stage"){Manifest m=Manifest::Parse(store.Read("jf360-update/manifest.json"));StagePackage(store,m,p);}
+  if(cmd=="prepare-installer")PrepareInstaller(store);
+  else if(cmd=="stage"){Manifest m=Manifest::Parse(store.Read("jf360-update/manifest.json"));StagePackage(store,m,p);}
   else if(cmd=="ready"){std::string text=store.Read("jf360-update/manifest.json");MakeReady(store,Manifest::Parse(text),text,std::string(64,'a'));}
   else if(cmd=="install")InstallReady(store,p);
   else if(cmd=="recover")Recover(store,p);

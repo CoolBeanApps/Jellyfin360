@@ -86,12 +86,21 @@ class Fixture(BaseHTTPRequestHandler):
         if local.startswith("/LiveTv/") and self.live_forbidden:
             return self.respond(403, {})
         if local == "/LiveTv/Channels":
-            assert self.query.get("AddCurrentProgram") == "true"
+            assert self.query.get("AddCurrentProgram") in {"true", "false"}
             assert self.query.get("SortBy") == "ChannelNumber,SortName"
             values = [] if self.live_empty else self.channels
+            if self.query.get("IsFavorite") == "true": values = [c for c in values if c.get("UserData",{}).get("IsFavorite")]
             offset = int(self.query.get("StartIndex", "0"))
             limit = int(self.query.get("Limit", "80"))
             return self.respond(200, dict(Items=values[offset:offset+limit], TotalRecordCount=len(values)))
+        if local == "/Items" and self.query.get("IncludeItemTypes") == "LiveTvChannel":
+            values = [c for c in self.channels if self.query.get("SearchTerm", "").lower() in c["Name"].lower()]
+            if self.query.get("IsFavorite") == "true": values = [c for c in values if c.get("UserData",{}).get("IsFavorite")]
+            start, limit = int(self.query.get("StartIndex","0")), int(self.query.get("Limit","80"))
+            return self.respond(200, dict(Items=values[start:start+limit],TotalRecordCount=len(values)))
+        if local == "/LiveTv/Programs":
+            ids=self.query.get("ChannelIds", "").split(",")
+            return self.respond(200, dict(Items=[dict(ChannelId=x,Name="Guide & show " + str(n),StartDate="2026-11-30T03:00:00Z") for x in ids for n in range(3)]))
         if local.startswith("/LiveTv/Channels/"):
             value = next((x for x in self.channels if x["Id"] == local.split("/")[-1]), None)
             return self.respond(200, value) if value else self.respond(404, {})
@@ -589,6 +598,28 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
         result = self.command(op="request", route="/v1/list.xml?path=jellyfin%3A%2F%2Flivetv%2F")
         self.assertFalse(result["ok"])
         self.assertIn("Live TV access", result["error"])
+
+    def test_live_favorites_search_and_guide_are_scoped_and_paginated(self):
+        saved=Fixture.channels
+        try:
+            Fixture.channels=[dict(c,UserData=dict(IsFavorite=(n==1))) for n,c in enumerate(saved)]
+            d=self.request("/v1/list.xml?path="+quote("jellyfin://livetv/?favorites=true&view=guide"))
+            self.assertEqual(d.attrib["layout"],"channels")
+            self.assertEqual(len(d.findall("item")),1)
+            self.assertIn("Movies",d.findtext("item/label"))
+            self.assertIn("UTC",d.findtext("item/plot"))
+            self.assertIn("Guide & show 1",d.findtext("item/credits"))
+            d=self.request("/v1/list.xml?path="+quote("jellyfin://livetv/?term=Weather&favorites=false"))
+            self.assertEqual(len(d.findall("item")),1)
+            self.assertIn("News",d.findtext("item/label"))
+            ids=self.request("/v1/live-channels.xml?favorites=true").findall("id")
+            self.assertEqual([i.text for i in ids],["channel2"])
+            Fixture.channels=[dict(saved[n%2],Id="tv"+str(n)) for n in range(10000)]
+            d=self.request("/v1/list.xml?path="+quote("jellyfin://livetv/?favorites=false&view=guide&term="))
+            self.assertEqual(len(d.findall("item")),81)
+            more=d.findall("item")[-1].findtext("path")
+            self.assertIn("view=guide",more);self.assertIn("favorites=false",more);self.assertIn("start=80",more)
+        finally: Fixture.channels=saved
 
     def test_live_camel_case_api_and_channel_queue(self):
         Fixture.camel = True

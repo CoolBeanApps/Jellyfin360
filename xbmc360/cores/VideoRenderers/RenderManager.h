@@ -36,7 +36,7 @@ public:
  bool HasPresentedFrame()const{return m_presentedFrame!=0;}
  void VideoFramePresented(){if(HasRenderedFrame()){m_frameRate.Presented((unsigned)m_drawnFrame,GetTickCount());InterlockedExchange(&m_presentedFrame,1);}}
  double PresentedFPS();
- void VideoFrameDrawn(){InterlockedExchange(&m_drawnFrame,m_frameSerial);}
+ void VideoFrameDrawn(){InterlockedExchange(&m_drawnFrame,m_displaySerial);}
  CCriticalSection& FrameSection(){return m_frameSection;}
 	void ReleaseImage();
 	void PrepareDisplay();
@@ -56,6 +56,7 @@ protected:
 	bool m_bIsStarted;
 	CSharedSection m_sharedSection;
  CCriticalSection m_frameSection;
+ volatile LONG m_displaySerial;
  volatile LONG m_frameSerial,m_drawnFrame,m_presentedFrame;DWORD m_imageGraphicsDepth;
  JF360::PresentedFrameRate m_frameRate;
 };
