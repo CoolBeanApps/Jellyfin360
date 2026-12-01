@@ -328,10 +328,15 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
         result = self.listing("jellyfin://folder/series/")
         self.assertEqual([i.findtext("label") for i in result.findall("item")], ["Season 1", "Season 2"])
         self.assertEqual(result.findtext("item/id"), "s1")
+        self.assertEqual(result.get("content"), "seasons")
+        self.assertEqual(result.get("seriesid"), "series")
 
     def test_episode_titles_and_next_episode(self):
         result = self.listing("jellyfin://folder/s1/")
         self.assertEqual(result.get("layout"), "landscape")
+        self.assertEqual(result.get("content"), "episodes")
+        self.assertEqual(result.get("seriesid"), "series")
+        self.assertEqual(result.get("seasonid"), "s1")
         self.assertEqual(result.findtext("item/label"), "Pilot")
         detail = self.request("/v1/details.xml?id=e1")
         self.assertEqual(detail.findtext("next"), "e2")

@@ -78,6 +78,36 @@ class UpdateTests(unittest.TestCase):
    files['system/jf360-installer.bin']=b'non executable payload';rebuild()
    self.probe('stage',d,code=1)
 
+ def test_queued_archive_is_unpacked_only_by_installer_and_preserves_private_files(self):
+  with tempfile.TemporaryDirectory() as d:
+   root,files,old,keep,_=self.payload_fixture(d)
+   self.probe('queue',d);self.assertFalse((root/'jf360-update/stage').exists());self.assertEqual(json.loads((root/'jf360-update/ready.json').read_text())['format'],2)
+   self.probe('prepare-installer',d);self.probe('install',d);self.probe('finalize',d)
+   for name,data in dict(files,**keep).items():self.assertEqual((root/name).read_bytes(),data)
+   self.assertFalse((root/'Jellyfin360-Updater.xex').exists())
+   self.assertIn('events=0',self.probe('finalize',d).stderr) # healthy second boot skips complete-file rescanning
+ def test_queued_tampered_archive_fails_before_modifying_live_files(self):
+  with tempfile.TemporaryDirectory() as d:
+   root,files,old,keep,m=fixture(d);self.probe('queue',d)
+   archive=root/'jf360-update/package.zip';data=bytearray(archive.read_bytes());data[40]^=0x80;archive.write_bytes(data)
+   self.probe('install',d,code=1);self.assert_old(root,old,keep);self.assertFalse((root/'jf360-update/transaction.json').exists())
+ def test_queued_install_interruption_recovers_or_retries_without_losing_user_files(self):
+  for cut in range(1,50):
+   with tempfile.TemporaryDirectory() as d:
+    root,files,old,keep,m=fixture(d);self.probe('queue',d)
+    result=subprocess.run([str(self.exe),'install',d],capture_output=True,text=True,env=dict(os.environ,ASAN_OPTIONS='detect_leaks=0',JF360_CUT_AT=str(cut)))
+    self.assertIn(result.returncode,[0,99],result.stderr);self.probe('recover',d)
+    if not (root/'jf360-update/transaction.json').exists():
+     self.assert_old(root,old,keep);self.probe('queue',d);self.probe('install',d)
+    if (root/'default.xex').read_bytes()==files['default.xex']:self.probe('finalize',d)
+    else:self.assert_old(root,old,keep)
+    for name,data in keep.items():self.assertEqual((root/name).read_bytes(),data)
+ def test_large_file_checksum_reports_inside_file_and_cancels_promptly(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);(root/'jf360-update').mkdir();data=os.urandom(2*1024*1024);(root/'jf360-update/hash-test.bin').write_bytes(data)
+   checked=self.probe('checksum',d,env={'JF360_TRACE_PROGRESS':'1'});self.assertEqual(checked.stdout.strip(),sha(data));self.assertIn('Checking Textures.xpr  64 / 2048 KB',checked.stderr);self.assertIn('2097152 / 2097152',checked.stderr)
+   stopped=self.probe('checksum',d,env={'JF360_TRACE_PROGRESS':'1','JF360_CANCEL_AT':'3'},code=1);self.assertIn('Update cancelled.',stopped.stderr);self.assertNotIn('2048 / 2048 KB',stopped.stderr)
+
  def test_versions_compare_semantically(self):
   for a,b,want in [('0.9.0','0.10.0',-1),('1.0.0-dev.2','1.0.0-dev.10',-1),('1.0.0-rc.1','1.0.0',-1),('v1.0.0+abc','1.0.0+xyz',0),('1.1.0','1.0.9',1),('1.0.0-alpha','1.0.0-1',1)]:self.assertEqual(int(self.probe('compare',a,b).stdout),want)
  def test_invalid_versions_fail(self):

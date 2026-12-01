@@ -39,7 +39,8 @@ def package(source, build, output):
         info = {"product": "jellyfin360-direct-xbox360", "version": version,
                 "channel": channel, "updater_format": 1}
         archive.writestr(prefix + "release-info.json", json.dumps(info, indent=2) + "\n")
-        for folder in ["skins", "language", "system", "media", "diagnostics"]:
+        # Application::LoadSkin forces PM3.HD. Other upstream skins are never reachable.
+        for folder in ["skins/PM3.HD", "language", "system", "media", "diagnostics"]:
             root = source / folder
             if root.exists():
                 for path in sorted(root.rglob("*")):

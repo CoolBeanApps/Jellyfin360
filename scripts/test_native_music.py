@@ -37,7 +37,7 @@ std::string playSession,playQuality="audio",lastPlayerError,failedReplayPath;
 int playSubtitle=-1,opened=0,sequence=0,notices=0;
 volatile LONG pendingNext=0,pendingFailure=0,failedReplay=0;
 struct Preferences{bool musicShuffle,autoplayEpisodes;int musicRepeat,saves;Preferences():musicShuffle(false),autoplayEpisodes(true),musicRepeat(0),saves(0){}void Save(){saves++;}}prefs;
-void StopPlayback(){}void RememberEpisode(){}void ReturnToEpisode(){}void Next(){}
+void StopPlayback(){}void RememberEpisode(bool=false){}void ReturnToEpisode(){}void Next(){}
 JF360::EpisodeAutoplay episodeAutoplay;volatile LONG pendingEpisodeNext=0,pendingEpisodeReturn=0;std::string pendingEpisodeItem;
 void UpdatePosition(){}
 double Position(){return position;}

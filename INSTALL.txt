@@ -1,4 +1,4 @@
-Jellyfin360 Direct 0.19.0-dev.1 (Developer)
+Jellyfin360 Direct 0.20.0-dev.1 (Developer)
 
 INSTALL
 Download the update from Settings > Connection & updates > Application updates,
@@ -7,6 +7,19 @@ into your existing Xbox app folder. Replace application files and launch default
 The .xex needs its runtime folders, fonts, media and cacert.pem beside it. Keep your
 existing login/settings files and theme folder. No bridge or Windows .exe is needed.
 Clients with a broken HTTPS updater require a complete manual-folder copy.
+
+THIS UPDATE
+- Movie/episode detail screens refresh to the latest watched position after Back.
+- Browse seasons: text seasons on the left, episode thumbnails/titles/descriptions
+  in a vertical list on the right. Right enters episodes; Left returns to seasons;
+  A opens details; B goes back. Season changes load in the background.
+- Downloads include only the active PM3.HD skin. Textures.xpr contains interface
+  graphics and is still required. Keep the complete runtime folder together.
+- Download progress includes MB and MB/s. After a confirmed download, the app restarts
+  into its local installer to unpack/verify/install. Large-file checks show KB progress.
+  Keep the console powered on. Hashes, TLS, user confirmation and recovery are retained.
+- An older running updater cannot use this new code yet. If it remains stuck, exit
+  Jellyfin360 and copy this complete extracted folder manually as described above.
 
 NEW CONTROLS
 - Live TV: press Down for your Jellyfin favorite channels. Select a station to tune;

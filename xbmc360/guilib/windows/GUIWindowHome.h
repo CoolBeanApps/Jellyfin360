@@ -3,7 +3,7 @@
 #include "..\GUIWindow.h"
 #include <vector>
 #include <map>
-class CFileItemList;
+class CFileItemList;class TiXmlElement;
 class CGUIWindowHome : public CGUIWindow {
 public:
  CGUIWindowHome(); virtual ~CGUIWindowHome();
@@ -17,12 +17,15 @@ private:
  void Mode(const char* mode,int focus); void Bind(int id,CFileItemList* list);
  void Search(const std::string& page="");void SearchKey(char key);void PollSearch();
  void StartRelated(const std::string& id);void PollRelated();
+ void Seasons(const std::string& series,const std::string& season,const TiXmlElement* rows,const std::string& page="",const std::string& episodePage="");
+ void SelectSeason(bool enter=false);void QueueEpisodes(const std::string& path);void PollEpisodes();
  void PollBranding();void StartHome();
- void Details(const std::string& id); void Choose(int id); void Back();
+ void RefreshPlaybackReturn();void Details(const std::string& id); void Choose(int id); void Back();
  void MusicMenu();void PlayMusicList(bool shuffle);
  bool m_started; std::string m_mode,m_path,m_focusPath,m_pendingBackdrop;
  std::string m_playbackReturn;
  std::vector<std::string> m_history; CFileItemList* m_rows[5];
+ CFileItemList* m_seasons;std::string m_seriesId,m_seasonId,m_seasonPage,m_episodePath,m_episodeSent;unsigned long m_episodeDue;
  CFileItemList* m_people;CFileItemList* m_similar;CFileItemList* m_browser; int m_browserId,m_pendingFocus,m_homeFocus; std::map<std::string,int> m_selection; unsigned long m_backdropDue;unsigned m_creditLine;
 };
 #endif

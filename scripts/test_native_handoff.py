@@ -65,7 +65,7 @@ namespace JF360{
 std::vector<JF360::CaptionCue> captions;
 std::string Clock(double seconds){char b[40];snprintf(b,sizeof b,"%.0f",seconds);return b;}
 void Prop(const char*,const std::string&){}
-void RememberEpisode(){}void ReturnToEpisode(){}
+void RememberEpisode(bool=false){}void ReturnToEpisode(){}
 JF360::EpisodeAutoplay episodeAutoplay;volatile LONG pendingEpisodeNext=0,pendingEpisodeReturn=0;std::string pendingEpisodeItem;
 struct Preferences{bool autoplayEpisodes;Preferences():autoplayEpisodes(true){}}prefs;
 void StopPlayback(){active=false;videoStartPending=false;g_application.StopPlaying();mainVideoOwner=0;}

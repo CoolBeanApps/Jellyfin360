@@ -11,7 +11,7 @@ struct TestStore:Store {
  virtual void Event(const char*,const std::string&){++count;if(count==cut)throw Cut();if(count==fail){fail=0;throw std::runtime_error("Injected filesystem failure.");}}
  virtual unsigned long long FreeSpace() const {return std::getenv("JF360_NO_SPACE")?0:Store::FreeSpace();}
 };
-struct TestProgress:Progress {int count,stop;TestProgress():count(0),stop(0){const char* c=std::getenv("JF360_CANCEL_AT");if(c)stop=std::atoi(c);}bool Report(const std::string&,unsigned,unsigned){return ++count!=stop;}};
+struct TestProgress:Progress {int count,stop;TestProgress():count(0),stop(0){const char* c=std::getenv("JF360_CANCEL_AT");if(c)stop=std::atoi(c);}bool Report(const std::string& status,unsigned done,unsigned total){if(std::getenv("JF360_TRACE_PROGRESS"))std::cerr<<status<<" | "<<done<<" / "<<total<<"\n";return ++count!=stop;}};
 std::string Input(){std::string s,line;while(std::getline(std::cin,line))s+=line+'\n';return s;}
 int main(int argc,char** argv){try{
  if(argc<2)throw std::runtime_error("Missing probe command.");std::string cmd=argv[1];
@@ -25,6 +25,8 @@ int main(int argc,char** argv){try{
   if(cmd=="prepare-installer")PrepareInstaller(store);
   else if(cmd=="stage"){Manifest m=Manifest::Parse(store.Read("jf360-update/manifest.json"));StagePackage(store,m,p);}
   else if(cmd=="ready"){std::string text=store.Read("jf360-update/manifest.json");MakeReady(store,Manifest::Parse(text),text,std::string(64,'a'));}
+  else if(cmd=="queue"){std::string text=store.Read("jf360-update/manifest.json");QueuePackage(store,Manifest::Parse(text),text,std::string(64,'b'));}
+  else if(cmd=="checksum")std::cout<<store.Checksum("jf360-update/hash-test.bin",&p,"Checking Textures.xpr");
   else if(cmd=="install")InstallReady(store,p);
   else if(cmd=="recover")Recover(store,p);
   else if(cmd=="finalize")FinalizeHelper(store);

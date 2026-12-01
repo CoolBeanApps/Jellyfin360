@@ -58,7 +58,7 @@ void Extract(Store& s,FILE* archive,const Entry& e,const File& expected,Progress
   }while(z.stream.avail_in||z.stream.avail_out==0);
   if(e.method==0&&remaining==0)break;
  }
- Need(produced==e.size&&crc==e.crc&&hash.Finish()==expected.sha256,"An update file failed checksum verification.");Need(std::fflush(out.f)==0&&std::fclose(out.f)==0,"Could not finish a staged update file.");out.f=NULL;s.Event("stage",temp);s.Remove(final);s.Rename(temp,final);
+ Need(produced==e.size&&crc==e.crc&&hash.Finish()==expected.sha256,"An update file failed checksum verification.");Need(std::fflush(out.f)==0,"Could not finish a staged update file.");int closed=std::fclose(out.f);out.f=NULL;Need(closed==0,"Could not close a staged update file.");s.Event("stage",temp);s.Remove(final);s.Rename(temp,final);
 }
 void ValidateXex(Store& s,const std::string& path) {
  Handle f(std::fopen(s.Full(path).c_str(),"rb"));Need(f.f!=NULL,"Staged executable is missing.");unsigned char h[24];Read(f.f,h,24);Need(std::memcmp(h,"XEX2",4)==0,"Update is not an Xbox executable.");unsigned payload=B32(h+8),count=B32(h+20);Need(count<=256&&payload>24+count*8&&s.Size(path)>1024&&payload<=s.Size(path)-1024,"Invalid Xbox executable header.");unsigned format=0,flags=0,execution=0;
@@ -68,12 +68,12 @@ void ValidateXex(Store& s,const std::string& path) {
 }
 void ValidateExecutable(Store& s,const std::string& path){ValidateXex(s,path);}
 void StagePackage(Store& s,const Manifest& m,Progress& p) {
- Need(s.Size("jf360-update/package.zip")==m.packageSize&&s.Checksum("jf360-update/package.zip")==m.packageSha256,"Downloaded update failed SHA-256 verification.");Need(s.FreeSpace()>=(unsigned long long)m.unpackedSize+16U*1024*1024,"Not enough free storage to unpack the update.");Handle archive(std::fopen(s.Full("jf360-update/package.zip").c_str(),"rb"));Need(archive.f!=NULL,"Downloaded update is missing.");std::map<std::string,Entry> entries=Catalog(archive.f,m);unsigned done=0;
+ Need(s.Size("jf360-update/package.zip")==m.packageSize&&s.Checksum("jf360-update/package.zip",&p,"Checking downloaded archive")==m.packageSha256,"Downloaded update failed SHA-256 verification.");Need(s.FreeSpace()>=(unsigned long long)m.unpackedSize+16U*1024*1024,"Not enough free storage to unpack the update.");Handle archive(std::fopen(s.Full("jf360-update/package.zip").c_str(),"rb"));Need(archive.f!=NULL,"Downloaded update is missing.");std::map<std::string,Entry> entries=Catalog(archive.f,m);unsigned done=0;
  for(size_t n=0;n<m.files.size();++n){Extract(s,archive.f,entries.find(m.files[n].path)->second,m.files[n],p,done,m.unpackedSize);done+=m.files[n].size;}
  ValidateStaged(s,m,p);
 }
 void ValidateStaged(Store& s,const Manifest& m,Progress& p) {
- for(size_t n=0;n<m.files.size();++n){const File& f=m.files[n];std::string path="jf360-update/stage/"+f.path;Need(p.Report("Checking "+f.path,(unsigned)n,(unsigned)m.files.size()),"Update cancelled.");Need(s.Matches(path,f),"Staged update file failed verification.");if((f.path.size()>4&&f.path.substr(f.path.size()-4)==".xex")||f.path=="system/jf360-installer.bin")ValidateXex(s,path);}
+ unsigned done=0;for(size_t n=0;n<m.files.size();++n){const File& f=m.files[n];std::string path="jf360-update/stage/"+f.path;Need(s.Matches(path,f,&p,"Checking "+f.path,done,m.unpackedSize),"Staged update file failed verification.");done+=f.size;if((f.path.size()>4&&f.path.substr(f.path.size()-4)==".xex")||f.path=="system/jf360-installer.bin")ValidateXex(s,path);}
  Json info=Json::Parse(s.Read("jf360-update/stage/release-info.json",4096));Need(info["product"].Text()==PRODUCT&&info["version"].Text()==m.version&&info["channel"].Text()==ChannelId(m.channel)&&info["updater_format"].Text()=="1","Compiled package does not match the selected release.");
 }
 void ClearStaged(Store& s,const Manifest& m){for(size_t n=0;n<m.files.size();++n){const std::string p="jf360-update/stage/"+m.files[n].path;s.Remove(p+".part");s.Remove(p);}}

@@ -4615,6 +4615,282 @@
         <aligny>center</aligny>
       </control>
     </control>
+    <control type="group" id="1900">
+      <visible>StringCompare(Window(Home).Property(jf.mode),seasons)</visible>
+      <control type="image">
+        <posx>112</posx>
+        <posy>88</posy>
+        <width>1136</width>
+        <height>610</height>
+        <texture border="12" colordiffuse="dc101017">jf-panel.png</texture>
+      </control>
+      <control type="label">
+        <posx>136</posx>
+        <posy>100</posy>
+        <width>1088</width>
+        <height>52</height>
+        <font>fontHeader</font>
+        <textcolor>fff4f4f7</textcolor>
+        <label>$INFO[Window(Home).Property(jf.heading)]</label>
+        <aligny>center</aligny>
+        <scroll>true</scroll>
+        <scrollspeed>25</scrollspeed>
+      </control>
+      <control type="label">
+        <posx>136</posx>
+        <posy>152</posy>
+        <width>204</width>
+        <height>30</height>
+        <font>fontDetail</font>
+        <textcolor>ffb7b7c3</textcolor>
+        <label>Seasons</label>
+      </control>
+      <control type="label">
+        <posx>368</posx>
+        <posy>152</posy>
+        <width>820</width>
+        <height>30</height>
+        <font>fontDetail</font>
+        <textcolor>ffb7b7c3</textcolor>
+        <label>Episodes</label>
+      </control>
+      <control type="list" id="1910">
+        <posx>128</posx>
+        <posy>190</posy>
+        <width>208</width>
+        <height>480</height>
+        <onleft>101</onleft>
+        <onright>1911</onright>
+        <onup>1910</onup>
+        <ondown>1910</ondown>
+        <pagecontrol>1912</pagecontrol>
+        <scrolltime>180</scrolltime>
+        <itemlayout width="208" height="56">
+          <control type="image">
+            <posx>4</posx>
+            <posy>4</posy>
+            <width>200</width>
+            <height>48</height>
+            <texture border="8" colordiffuse="c51b1b25">jf-button.png</texture>
+          </control>
+          <control type="label">
+            <posx>18</posx>
+            <posy>6</posy>
+            <width>170</width>
+            <height>44</height>
+            <label>$INFO[ListItem.Label]</label>
+            <font>fontAction</font>
+            <aligny>center</aligny>
+            <textcolor>fff4f4f7</textcolor>
+            <selectedcolor>fff4f4f7</selectedcolor>
+            <scroll>false</scroll>
+            <scrollspeed>25</scrollspeed>
+          </control>
+        </itemlayout>
+        <focusedlayout width="208" height="56">
+          <control type="image">
+            <posx>4</posx>
+            <posy>4</posy>
+            <width>200</width>
+            <height>48</height>
+            <texture border="8" colordiffuse="ff343440">jf-button.png</texture>
+          </control>
+          <control type="image">
+            <posx>4</posx>
+            <posy>8</posy>
+            <width>3</width>
+            <height>40</height>
+            <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texture>
+            <visible>Control.HasFocus(1910)</visible>
+          </control>
+          <control type="label">
+            <posx>18</posx>
+            <posy>6</posy>
+            <width>170</width>
+            <height>44</height>
+            <label>$INFO[ListItem.Label]</label>
+            <font>fontAction</font>
+            <aligny>center</aligny>
+            <textcolor>fff4f4f7</textcolor>
+            <selectedcolor>fff4f4f7</selectedcolor>
+            <scroll>true</scroll>
+            <scrollspeed>25</scrollspeed>
+          </control>
+        </focusedlayout>
+      </control>
+      <control type="list" id="1911">
+        <posx>360</posx>
+        <posy>190</posy>
+        <width>860</width>
+        <height>480</height>
+        <onleft>1910</onleft>
+        <onright>1911</onright>
+        <onup>1911</onup>
+        <ondown>1911</ondown>
+        <pagecontrol>1913</pagecontrol>
+        <scrolltime>180</scrolltime>
+        <itemlayout width="860" height="160">
+          <control type="image">
+            <posx>4</posx>
+            <posy>4</posy>
+            <width>848</width>
+            <height>150</height>
+            <texture border="8" colordiffuse="c51b1b25">jf-button.png</texture>
+          </control>
+          <control type="image">
+            <posx>16</posx>
+            <posy>17</posy>
+            <width>208</width>
+            <height>117</height>
+            <texture fallback="$INFO[Window(Home).Property(jf.fallbackwide)]" background="true">$INFO[ListItem.Thumb]</texture>
+            <aspectratio>keep</aspectratio>
+          </control>
+          <control type="label">
+            <posx>240</posx>
+            <posy>10</posy>
+            <width>592</width>
+            <height>36</height>
+            <label>$INFO[ListItem.Label]</label>
+            <font>font12b</font>
+            <textcolor>fff4f4f7</textcolor>
+            <selectedcolor>fff4f4f7</selectedcolor>
+            <scroll>false</scroll>
+            <scrollspeed>25</scrollspeed>
+          </control>
+          <control type="label">
+            <posx>240</posx>
+            <posy>46</posy>
+            <width>592</width>
+            <height>24</height>
+            <label>$INFO[ListItem.Property(jf.meta)]</label>
+            <font>fontSmall</font>
+            <textcolor>ffb7b7c3</textcolor>
+            <selectedcolor>ffb7b7c3</selectedcolor>
+          </control>
+          <control type="textbox">
+            <posx>240</posx>
+            <posy>76</posy>
+            <width>592</width>
+            <height>68</height>
+            <label>$INFO[ListItem.Property(jf.plot)]</label>
+            <font>fontSmall</font>
+            <textcolor>ffceced7</textcolor>
+            <autoscroll delay="2500" time="2500" repeat="4000">false</autoscroll>
+          </control>
+        </itemlayout>
+        <focusedlayout width="860" height="160">
+          <control type="image">
+            <posx>4</posx>
+            <posy>4</posy>
+            <width>848</width>
+            <height>150</height>
+            <texture border="8" colordiffuse="ff343440">jf-button.png</texture>
+          </control>
+          <control type="image">
+            <posx>4</posx>
+            <posy>8</posy>
+            <width>3</width>
+            <height>142</height>
+            <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texture>
+            <visible>Control.HasFocus(1911)</visible>
+          </control>
+          <control type="image">
+            <posx>16</posx>
+            <posy>17</posy>
+            <width>208</width>
+            <height>117</height>
+            <texture fallback="$INFO[Window(Home).Property(jf.fallbackwide)]" background="true">$INFO[ListItem.Thumb]</texture>
+            <aspectratio>keep</aspectratio>
+          </control>
+          <control type="label">
+            <posx>240</posx>
+            <posy>10</posy>
+            <width>592</width>
+            <height>36</height>
+            <label>$INFO[ListItem.Label]</label>
+            <font>font12b</font>
+            <textcolor>fff4f4f7</textcolor>
+            <selectedcolor>fff4f4f7</selectedcolor>
+            <scroll>true</scroll>
+            <scrollspeed>25</scrollspeed>
+          </control>
+          <control type="label">
+            <posx>240</posx>
+            <posy>46</posy>
+            <width>592</width>
+            <height>24</height>
+            <label>$INFO[ListItem.Property(jf.meta)]</label>
+            <font>fontSmall</font>
+            <textcolor>ffb7b7c3</textcolor>
+            <selectedcolor>ffb7b7c3</selectedcolor>
+          </control>
+          <control type="textbox">
+            <posx>240</posx>
+            <posy>76</posy>
+            <width>592</width>
+            <height>68</height>
+            <label>$INFO[ListItem.Property(jf.plot)]</label>
+            <font>fontSmall</font>
+            <textcolor>ffceced7</textcolor>
+            <autoscroll delay="2500" time="2500" repeat="4000">true</autoscroll>
+          </control>
+        </focusedlayout>
+      </control>
+      <control type="label">
+        <posx>380</posx>
+        <posy>220</posy>
+        <width>796</width>
+        <height>90</height>
+        <font>fontDetail</font>
+        <textcolor>ffceced7</textcolor>
+        <label>$INFO[Window(Home).Property(jf.episodestatus)]</label>
+        <wrapmultiline>true</wrapmultiline>
+        <visible>StringCompare(Window(Home).Property(jf.episodeempty),1)</visible>
+      </control>
+      <control type="label">
+        <posx>136</posx>
+        <posy>674</posy>
+        <width>1050</width>
+        <height>24</height>
+        <font>fontSmall</font>
+        <textcolor>ffb7b7c3</textcolor>
+        <label>Right: episodes    Left: seasons    A: episode details    B: back</label>
+      </control>
+      <control type="scrollbar" id="1912">
+        <posx>340</posx>
+        <posy>190</posy>
+        <width>8</width>
+        <height>480</height>
+        <onleft>1910</onleft>
+        <onright>1910</onright>
+        <onup>1910</onup>
+        <ondown>1910</ondown>
+        <orientation>vertical</orientation>
+        <showonepage>false</showonepage>
+        <texturesliderbackground colordiffuse="ff4a4a58">jf-white.png</texturesliderbackground>
+        <texturesliderbar colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texturesliderbar>
+        <texturesliderbarfocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texturesliderbarfocus>
+        <textureslidernib colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</textureslidernib>
+        <textureslidernibfocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</textureslidernibfocus>
+      </control>
+      <control type="scrollbar" id="1913">
+        <posx>1224</posx>
+        <posy>190</posy>
+        <width>8</width>
+        <height>480</height>
+        <onleft>1911</onleft>
+        <onright>1911</onright>
+        <onup>1911</onup>
+        <ondown>1911</ondown>
+        <orientation>vertical</orientation>
+        <showonepage>false</showonepage>
+        <texturesliderbackground colordiffuse="ff4a4a58">jf-white.png</texturesliderbackground>
+        <texturesliderbar colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texturesliderbar>
+        <texturesliderbarfocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texturesliderbarfocus>
+        <textureslidernib colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</textureslidernib>
+        <textureslidernibfocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</textureslidernibfocus>
+      </control>
+    </control>
   </controls>
   <animation effect="fade" start="0" end="100" time="650">WindowOpen</animation>
 </window>

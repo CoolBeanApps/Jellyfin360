@@ -1,17 +1,16 @@
 {
-  "version": "0.19.0-dev.1",
+  "version": "0.20.0-dev.1",
   "channel": "developer",
   "native_compile": true,
   "native_units": 1847,
   "helper_native_units": 13,
-  "host_tests_passed": 133,
+  "host_tests_passed": 142,
   "player_regression_scripts_passed": 13,
   "ui_layout_checks": true,
-  "source_sha256": "0bbd4c6e2de415e7bd8b3df1e8973baf5381facb955fb75ccd44fac29fd35083",
-  "xex_sha256": "a670f99b5b1aac5c76400d503e42baa6923c38647d3b58fd1e4b24165295314f",
-  "helper_sha256": "31ca16cd24637b4e13c43224241c20199c458a0dd9092f78d2ed01e09308e527",
+  "source_sha256": "f84d61b8d5826189d8f3f4ec105943a2142605c9d42cb77421843574fcd46987",
+  "xex_sha256": "0022f25f51ed3f19f805eab5cc103956bd9d299cf5cc03ecdbb45f4827807c9e",
+  "helper_sha256": "fa46df2ae0218a58655bb0646d2070d88ecab97c60e0fcccb46b6ab83429a33e",
   "physical_xbox_tested": false,
-  "real_jellyfin_validation": "docs/LIVE-TV-VALIDATION-0.19.0-dev.1.json",
   "tests_include": [
     "same-device repeated diagnostics",
     "failed fclose single close",
@@ -31,6 +30,21 @@
     "direct image retry after transient failure",
     "cast portraits roles person filmography and optional similar items",
     "intro chapter fallback alongside unrelated markers",
-    "real-server station PNG transparency"
-  ]
+    "real-server station PNG transparency",
+    "three-hour movie resume from 1:00 to 2:30 with stale server metadata",
+    "movie completion and closed-clock return",
+    "account-scoped temporary resume snapshots",
+    "two-pane seasons async debounce and late-response rejection",
+    "season episode page restoration and controller navigation",
+    "queued package staging after restart",
+    "49 queued-install interruption points",
+    "byte-level large-file progress and cancellation",
+    "redirect bodies excluded from streaming checksum",
+    "same-size download corruption rejected",
+    "active PM3.HD only packaging",
+    "healthy boot avoids repeated full-file verification",
+    "actual 0.19 installer source upgrading complete release package"
+  ],
+  "previous_real_jellyfin_validation": "docs/LIVE-TV-VALIDATION-0.19.0-dev.1.json",
+  "package_validation": "docs/PACKAGE-VALIDATION-0.20.0-dev.1.json"
 }

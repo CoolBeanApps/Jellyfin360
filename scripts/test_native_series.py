@@ -21,6 +21,7 @@ void CancelRelatedDiscovery(){}void CancelCaptionLoad(){}void CancelLiveMetadata
 #include "jellyfin360/LiveTV.h"
 #include "jellyfin360/Protocol.h"
 #include "jellyfin360/PlaybackFeedback.h"
+#include "jellyfin360/PlaybackTimeline.h"
 #define _snprintf snprintf
 typedef unsigned int DWORD;typedef long LONG;
 volatile LONG mainVideoOwner=0,pendingLiveReturn=0;std::vector<std::string> liveChannels;std::string liveScope;unsigned int liveChannelsAt=0;
@@ -44,7 +45,7 @@ void Prop(const char* k,const std::string& v){props[k]=v;}
 std::string T(const TiXmlElement* e,const char* n){const TiXmlElement* v=e?e->FirstChildElement(n):NULL;return v&&v->GetText()?v->GetText():"";}
 namespace JF360{
  void ReleaseLiveSession(const std::string&){}
- bool IsBusy(){return busy;}bool Connection(Config& c){c.server="http://server";c.userId="fixture-user";c.token="fixture-token";return true;}void CaptureLog(int,const char*){}void NoticeUI(const std::string&,const std::string& =""){assert(false);}
+ std::string account="fixture-user";bool IsBusy(){return busy;}bool Connection(Config& c){c.server="http://server";c.userId=account;c.token="fixture-token";return true;}void CaptureLog(int,const char*){}void NoticeUI(const std::string&,const std::string& =""){assert(false);}
  std::string Encode(const std::string& s){return s;}std::string Query(const std::string& s,const char*){size_t at=s.find("session=");return at==std::string::npos?"":s.substr(at+8);}
  bool Request(const std::string& route,TiXmlDocument& d,std::string&){if(route.find("/v1/live-channels.xml")==0){assert(xml.count("channels"));d.Parse(xml["channels"].c_str());return !d.Error();}std::string id=route.substr(route.find("id=")+3);assert(xml.count(id));d.Parse(xml[id].c_str());return !d.Error();}
 }
@@ -55,7 +56,7 @@ bool AdvanceMusic(bool){assert(false);return false;}
 '''
 detail=section('struct Detail {','Detail detail,playing,hero,pendingHero;')
 state=r'''
-Detail playing;std::map<std::string,Detail> watchedEpisodes;std::map<std::string,DWORD> watchedAt;
+Detail playing;std::map<std::string,Detail> watchedEpisodes;std::map<std::string,DWORD> watchedAt;std::map<std::string,Detail> watchedItems;std::map<std::string,DWORD> watchedItemAt;std::string watchConnection;
 '''
 remember=section('double Position(){','int Select(')
 update=r'''
@@ -70,6 +71,11 @@ tests=r'''
 std::string episode(const char* id,const char* next){return std::string("<details><id>")+id+"</id><type>Episode</type><title>Episode title</title><seriesid>show</seriesid><seasonid>season</seasonid><next>"+next+"</next><duration>1260</duration><resume>900000000</resume><segments><segment type='intro' start='20' end='80'/><segment type='outro' start='1200' end='1260'/></segments></details>";}
 std::string path(){return "http://server/Videos/episode/stream.ts?jf360_kind=video&jf360_session="+playSession;}
 int main(){
+ xml["movie"]="<details><id>movie</id><type>Movie</type><title>Long movie</title><duration>10800</duration><resume>36000000000</resume></details>";
+ Detail movie;assert(ReadDetail("movie",movie)&&movie.resume==3600);Play(movie,3600,prefs.quality,-1);g_application.at=5400;StopPlayback();assert(home.returned=="movie");assert(ReadDetail("movie",movie)&&movie.resume==9000);
+ Play(movie,movie.resume,prefs.quality,-1);assert(playBase==9000);g_application.at=300;recoveryPosition=9300;g_application.live=false;g_application.at=0;StopPlayback();g_application.live=true;assert(ReadDetail("movie",movie)&&movie.resume==9300);
+ Play(movie,10798,prefs.quality,-1);recoveryPosition=10800;g_application.live=false;std::string finished=path();assert(JF360::HandleMusicPlaybackEvent(finished,true));JF360::CheckPlaybackError();g_application.live=true;assert(ReadDetail("movie",movie)&&movie.resume==0);
+ JF360::account="another-user";assert(ReadDetail("movie",movie)&&movie.resume==3600);JF360::account="fixture-user";assert(ReadDetail("movie",movie)&&movie.resume==3600);g_application.stops=0;
  xml["one"]=episode("one","two");xml["two"]=episode("two","three");xml["three"]=episode("three","");
  xml["show"]="<details><id>show</id><type>Series</type><continueid>one</continueid><continueresume>900000000</continueresume></details>";
  Detail first;assert(ReadDetail("one",first)&&first.segments.size()==2&&first.seriesId=="show"&&first.seasonId=="season");Play(first,90,prefs.quality,-1);g_application.at=45;UpdatePosition();

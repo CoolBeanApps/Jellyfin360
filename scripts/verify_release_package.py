@@ -15,7 +15,7 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def verify(package, manifest, probe=None, previous=None):
+def verify(package, manifest, probe=None, previous=None, queued=False):
     metadata = json.loads(manifest.read_text())
     assert package.name == metadata['package_name']
     assert package.stat().st_size == metadata['package_size']
@@ -70,10 +70,13 @@ def verify(package, manifest, probe=None, previous=None):
                 for name in ['system/jf360-installer.bin', 'build.json']:
                     path = root / name; path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes(entries[name])
-            for command in ['stage', 'ready', 'prepare-installer', 'install', 'finalize']:
+            commands = ['queue', 'prepare-installer', 'install', 'finalize'] if queued else ['stage', 'ready', 'prepare-installer', 'install', 'finalize']
+            for command in commands:
                 ran = subprocess.run([str(probe.resolve()), command, str(root)],
                                      env=dict(os.environ, ASAN_OPTIONS='detect_leaks=0'),
                                      capture_output=True, text=True)
+                if command == 'queue' and not ran.returncode:
+                    assert not (state / 'stage').exists(), 'Queued download staged files before restart'
                 if ran.returncode:
                     raise ValueError('Installer ' + command + ' failed: ' + ran.stderr.strip())
             assert not (root / 'Jellyfin360-Updater.xex').exists()
@@ -82,10 +85,11 @@ def verify(package, manifest, probe=None, previous=None):
                 assert (root / name).read_bytes() == data, name
             for name, data in private.items():
                 assert (root / name).read_bytes() == data, name
-            if old_main:
+            if old_main and old_main != entries['default.xex']:
                 assert (state / 'backup/default.xex').read_bytes() == old_main
             result.update(actual_package_host_install=True, private_files_preserved=True,
-                          deferred_helper_finalized=True, previous_main_backed_up=bool(old_main))
+                          deferred_helper_finalized=True, previous_main_backed_up=bool(old_main and old_main != entries['default.xex']),
+                          queued_installer=queued)
     return result
 
 
@@ -96,8 +100,9 @@ if __name__ == '__main__':
     parser.add_argument('--probe', type=Path)
     parser.add_argument('--previous', type=Path)
     parser.add_argument('--report', type=Path)
+    parser.add_argument('--queued', action='store_true', help='Download now, stage only inside InstallReady after restart')
     args = parser.parse_args()
-    record = verify(args.package, args.manifest, args.probe, args.previous)
+    record = verify(args.package, args.manifest, args.probe, args.previous, args.queued)
     text = json.dumps(record, indent=2) + '\n'
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)

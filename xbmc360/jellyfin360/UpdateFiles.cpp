@@ -76,8 +76,15 @@ void Store::Copy(const std::string& from,const std::string& to,unsigned limit){R
 std::string Store::Read(const std::string& path,unsigned limit) const {Require(Size(path)<=limit,"Update metadata exceeds the size limit.");Handle h(std::fopen(Full(path).c_str(),"rb"));Require(h.f!=NULL,"Could not open update metadata.");std::string s;char b[8192];for(;;){size_t n=std::fread(b,1,sizeof(b),h.f);if(!n)break;Require(n<=limit&&s.size()<=limit-n,"Update metadata exceeds the size limit.");s.append(b,n);}Require(!std::ferror(h.f),"Could not read update metadata.");return s;}
 void Store::Write(const std::string& path,const std::string& data){Parents(path);Handle h(std::fopen(Full(path).c_str(),"wb"));Require(h.f!=NULL,"Could not write update metadata.");Require(std::fwrite(data.data(),1,data.size(),h.f)==data.size()&&std::fflush(h.f)==0,"Could not finish writing update metadata.");int closed=std::fclose(h.f);h.f=NULL;Require(closed==0,"Could not close update metadata.");Event("write",path);}
 void Store::Atomic(const std::string& path,const std::string& data){Write(path+".tmp",data);Remove(path+".bak");if(Exists(path))Rename(path,path+".bak");try{Rename(path+".tmp",path);}catch(const std::exception&){if(!Exists(path)&&Exists(path+".bak"))Rename(path+".bak",path);throw;}}
-std::string Store::Checksum(const std::string& path) const {Handle h(std::fopen(Full(path).c_str(),"rb"));Require(h.f!=NULL,"Could not open a file for verification.");Hash hash;unsigned char b[32768];for(;;){size_t n=std::fread(b,1,sizeof(b),h.f);if(!n)break;hash.Add(b,n);}Require(!std::ferror(h.f),"Could not read a file for verification.");return hash.Finish();}
-bool Store::Matches(const std::string& p,const File& f) const {return Exists(p)&&Size(p)==f.size&&Checksum(p)==f.sha256;}
+std::string Store::Checksum(const std::string& path,Progress* progress,const std::string& status,unsigned base,unsigned total) const {
+ Handle h(std::fopen(Full(path).c_str(),"rb"));Require(h.f!=NULL,"Could not open a file for verification.");Hash hash;std::vector<unsigned char> buffer(65536);unsigned read=0,size=Size(path);if(!total)total=size;
+ do{size_t n=std::fread(&buffer[0],1,buffer.size(),h.f);if(n){hash.Add(&buffer[0],n);read+=(unsigned)n;}
+  if(progress){std::ostringstream label;label<<status<<"  "<<read/1024<<" / "<<size/1024<<" KB";Require(progress->Report(label.str(),base+read,total),"Update cancelled.");}
+  if(!n)break;
+ }while(true);
+ Require(!std::ferror(h.f)&&read==size,"Could not read a file for verification.");return hash.Finish();
+}
+bool Store::Matches(const std::string& p,const File& f,Progress* progress,const std::string& status,unsigned base,unsigned total) const {return Exists(p)&&Size(p)==f.size&&Checksum(p,progress,status,base,total)==f.sha256;}
 Settings LoadSettings(Store& s){const char* names[]={"jellyfin360-updates.json","jellyfin360-updates.json.bak"};for(int n=0;n<2;++n){try{if(s.Exists(names[n]))return Settings::Parse(s.Read(names[n],4096));}catch(const std::exception&){}}return Settings();}
 void SaveSettings(Store& s,const Settings& settings){
  const std::string name="jellyfin360-updates.json";bool valid=false;

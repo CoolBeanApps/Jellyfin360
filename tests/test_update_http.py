@@ -10,10 +10,13 @@ class Server(http.server.BaseHTTPRequestHandler):
    if mode=='rate':self.send_response(429);self.end_headers();return
    body=type(self).catalog;self.send_response(200);self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body);return
   if '/releases/download/' in self.path:
-   self.send_response(302);self.send_header('Location','https://evil.invalid/update.zip' if mode=='evil' else 'https://release-assets.githubusercontent.com/github-production-release-asset/123/'+self.path.rsplit('/',1)[-1]);self.end_headers();return
+   self.send_response(302);self.send_header('Location','https://evil.invalid/update.zip' if mode=='evil' else 'https://release-assets.githubusercontent.com/github-production-release-asset/123/'+self.path.rsplit('/',1)[-1]);self.end_headers();
+   if mode=='redirect-body':self.wfile.write(b'not part of the package')
+   return
   body=type(self).payloads.get(self.path.rsplit('/',1)[-1],type(self).body)
   if mode=='oversize':body+=b'excess'
   if mode=='short':body=body[:-2]
+  if mode=='corrupt':body=bytes([body[0]^128])+body[1:]
   self.send_response(200);self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
 class UpdateHttpTests(unittest.TestCase):
  @classmethod
@@ -36,6 +39,13 @@ class UpdateHttpTests(unittest.TestCase):
   self.assertEqual(len(Server.seen),2)
  def test_package_is_streamed_and_verified(self):
   with tempfile.TemporaryDirectory() as root:self.run_probe('download',root);self.assertEqual(pathlib.Path(root,'jf360-update/package.zip').read_bytes(),Server.body);self.assertFalse(pathlib.Path(root,'jf360-update/package.part').exists())
+ def test_redirect_bodies_are_excluded_from_the_streaming_checksum(self):
+  Server.mode='redirect-body'
+  with tempfile.TemporaryDirectory() as root:self.run_probe('download',root);self.assertEqual(pathlib.Path(root,'jf360-update/package.zip').read_bytes(),Server.body)
+ def test_same_size_corrupted_download_is_rejected_and_removed(self):
+  Server.mode='corrupt'
+  with tempfile.TemporaryDirectory() as root:
+   result=self.run_probe('download',root,code=1);self.assertIn('checksum',result.stderr);self.assertFalse(pathlib.Path(root,'jf360-update/package.zip').exists());self.assertFalse(pathlib.Path(root,'jf360-update/package.part').exists())
  def test_unexpected_redirect_is_rejected(self):
   Server.mode='evil'
   with tempfile.TemporaryDirectory() as root:self.run_probe('download',root,code=1);self.assertFalse(pathlib.Path(root,'jf360-update/package.zip').exists())

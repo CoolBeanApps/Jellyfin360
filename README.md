@@ -1,8 +1,37 @@
-# Jellyfin360 Direct 0.19.0-dev.1
+# Jellyfin360 Direct 0.20.0-dev.1
 
 Unofficial native Xbox 360 Jellyfin client. It connects directly to Jellyfin and checks GitHub directly for app updates. No bridge or companion service is required on ZimaOS.
 
 This is a Developer build. Both the client and standalone Xbox updater have been compiled with the Xbox 360 XDK. Physical console playback, GitHub TLS and installer/restart testing remain unverified. See VALIDATION.md.
+
+## 0.20 developer update
+
+Movie details refresh after leaving playback. The most recent absolute position is
+captured before the player closes and briefly overrides stale Jellyfin watch data.
+The same handling covers episodes, explicit restarts, stream time bases and normal
+completion. Local snapshots are bounded and scoped to the signed-in account.
+
+Browse seasons now opens a two-pane screen: text seasons on the left, vertical episode
+rows on the right. Each row has the episode thumbnail, title, runtime and synopsis.
+Highlighting a season loads its episodes in the background; late replies cannot replace
+a newer selection. Right enters episodes, Left returns to seasons, A opens episode
+details, and B goes back. Season selection and episode pages survive a detail/back trip.
+
+The updater hashes downloaded bytes while saving them, then restarts into the small
+installer to unpack and verify the archive without the full media UI competing for
+CPU and storage. Large-file checks show byte progress, and the download shows MB and
+average MB/s. Archive/file checksums, TLS verification, recovery copies and explicit
+user confirmation remain required. Redundant file reads are removed, and completed
+updates no longer trigger a complete texture/font scan on every later boot.
+
+Only the active PM3.HD skin is included. `Textures.xpr` is the skin's packed interface
+graphics, not a movie or video codec; the required PM3.HD copy remains. The three unused
+legacy skins are omitted from downloads. Existing unrelated files are left untouched.
+
+**Upgrading from an older client:** it still uses its old updater until this version
+is installed. If it stays stuck, exit the app and copy the entire extracted runtime
+folder manually. Keep your login/settings and custom theme. Subsequent updates use
+the new restart-and-install path. Keep the console on during installation/recovery.
 
 ## 0.19 developer update
 

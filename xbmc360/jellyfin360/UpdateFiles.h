@@ -12,6 +12,10 @@ public:
   void Add(const void* bytes,size_t size);
   std::string Finish();
 };
+struct Progress {
+  virtual ~Progress(){}
+  virtual bool Report(const std::string& status,unsigned done,unsigned total)=0;
+};
 class Store {
   std::string root;
   Store(const Store&);Store& operator=(const Store&);
@@ -30,12 +34,8 @@ public:
   std::string Read(const std::string& path,unsigned limit=MAX_MANIFEST) const;
   void Write(const std::string& path,const std::string& data);
   void Atomic(const std::string& path,const std::string& data);
-  std::string Checksum(const std::string& path) const;
-  bool Matches(const std::string& path,const File& file) const;
-};
-struct Progress {
-  virtual ~Progress(){}
-  virtual bool Report(const std::string& status,unsigned done,unsigned total)=0;
+  std::string Checksum(const std::string& path,Progress* progress=NULL,const std::string& status="Checking",unsigned base=0,unsigned total=0) const;
+  bool Matches(const std::string& path,const File& file,Progress* progress=NULL,const std::string& status="Checking",unsigned base=0,unsigned total=0) const;
 };
 struct NoProgress: Progress {bool Report(const std::string&,unsigned,unsigned){return true;}};
 Settings LoadSettings(Store& store);

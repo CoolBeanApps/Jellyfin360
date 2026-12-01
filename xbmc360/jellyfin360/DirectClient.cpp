@@ -378,7 +378,7 @@ Json DirectClient::Listing(const std::string &path, int limit) {
   q["SortBy"] = "SortName";
   q["Recursive"] = "true";
   std::string route = "/Users/" + Id(config.userId) + "/Items", title = "Library",
-              content = "videos", layout = "portrait";
+              content = "videos", layout = "portrait", seriesId, seasonId;
   Json result;
   if (kind == "views") {
     route = "/Users/" + Id(config.userId) + "/Views";
@@ -434,10 +434,12 @@ Json DirectClient::Listing(const std::string &path, int limit) {
     q["Recursive"] = "false";
     if (type == "Series") {
       route = "/Shows/" + Id(parent) + "/Seasons";
+      content = "seasons";seriesId = parent;q["Limit"] = "256";q["SortBy"] = "IndexNumber,SortName";
       q["IsMissing"] = "false";
       q["Fields"] += ",ChildCount";
     } else if (type == "Season") {
       std::string series = p["SeriesId"].Text(p["ParentId"].Text());
+      content = "episodes";seriesId = series;seasonId = parent;
       route = "/Shows/" + Id(series) + "/Episodes";
       q["SeasonId"] = Id(parent);
       q["SortBy"] = "IndexNumber";
@@ -567,6 +569,7 @@ Json DirectClient::Listing(const std::string &path, int limit) {
   out["Title"] = Json(title);
   out["Content"] = Json(content);
   out["Layout"] = Json(layout);
+  out["SeriesId"] = Json(seriesId);out["SeasonId"] = Json(seasonId);
   out["Consumed"] = Json::Num(Number(raw.size()));
   out["TotalRecordCount"] = result["TotalRecordCount"].kind == Json::Number
                                 ? result["TotalRecordCount"]
@@ -654,7 +657,7 @@ std::string DirectClient::Directory(const std::string &path, int limit) {
       tracks = true;
   std::string out = "<directory version=\"1\" title=\"" + Xml(data["Title"].Text()) +
                     "\" layout=\"" + data["Layout"].Text() + "\" content=\"" +
-                    data["Content"].Text() + "\" tracks=\"" + (tracks ? "true" : "false") + "\">";
+                    data["Content"].Text() + "\" tracks=\"" + (tracks ? "true" : "false") + "\" seriesid=\"" + Xml(data["SeriesId"].Text()) + "\" seasonid=\"" + Xml(data["SeasonId"].Text()) + "\">";
   for (size_t i = 0; i < values.size(); ++i)
     out += Entry(values[i], data["Layout"].Text() == "landscape");
   std::string kind, parent;
@@ -662,7 +665,7 @@ std::string DirectClient::Directory(const std::string &path, int limit) {
   SplitPath(path, kind, parent, start);
   int consumed = (int)data["Consumed"].Numeric();
   if (consumed > 0 && start + consumed < data["TotalRecordCount"].Numeric())
-    out += "<item folder=\"true\">" + Tag("label", "More titles") +
+    out += "<item folder=\"true\">" + Tag("label", data["Content"].Text()=="episodes"?"More episodes":data["Content"].Text()=="seasons"?"More seasons":"More titles") +
            Tag("path", "jellyfin://" + kind + "/" + DirectEncode(parent) +
                            "/?start=" + Number(start + consumed)+(kind=="livetv"?"&favorites="+DirectQuery(path,"favorites")+"&view="+DirectQuery(path,"view")+"&term="+DirectEncode(DirectQuery(path,"term")):"")) +
            "</item>";

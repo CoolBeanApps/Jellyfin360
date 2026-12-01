@@ -1,3 +1,44 @@
+# Validation for 0.20.0-dev.1
+
+Both the native PowerPC client (1,847 source units) and standalone installer (13 units)
+compile with the external XDK. There is no attached physical Xbox.
+
+Production movie/episode handlers reproduce resuming a three-hour movie at one hour,
+watching to 2:30, stopping and re-reading a stale server response. Resume remains 2:30.
+Checks also cover absolute stream time bases, a closed player clock, completion,
+account changes, expiry of the short local snapshot and existing episode/autoplay flows.
+The actual detail-return refresh method is executed with a host UI adapter.
+
+The production two-pane season coordinator is executed with deterministic platform
+adapters: background-load debounce, rapid season changes, late/stale replies, account
+changes, leaving the screen, controller left/right actions, retry, and restoring a
+season/episode page. XML checks verify text season rows and vertical episode rows
+with thumbnail, title, runtime and synopsis. Direct API tests check series/season
+context attributes and continue to cover season deduplication and episode-only titles.
+These are host control/layout checks, not screenshots rendered by an Xbox GPU.
+
+Update tests exercise the format-2 queued archive through download and installation,
+legacy format-1 ready data, within-file checksum progress and cancellation, damaged
+archives, same-size network corruption and redirect-body exclusion. Forty-nine new
+simulated interruption boundaries cover staging/install/recovery; the existing legacy
+swap/helper/recovery tests remain. Committed updates finalize once and healthy later
+boots skip full-file rescans. Packaging tests retain PM3.HD and omit unused skins.
+The release verification report checks the actual ZIP, all file hashes and CRCs,
+and a complete upgrade using the previous 0.19 installer source with private files
+preserved. Host fault injection does not prove FATX power-loss/cache durability.
+
+All existing direct playback, music, diagnostics, subtitle, Live TV, rendering and TLS
+host regressions are retained. The previous real Jellyfin 12.4 Live TV report remains
+at docs/LIVE-TV-VALIDATION-0.19.0-dev.1.json; that integration was not repeated for this
+UI/updater change. Archive/source fingerprints are recorded in VERIFICATION.json and
+build.json. docs/PACKAGE-VALIDATION-0.20.0-dev.1.json records the final package checks.
+
+Physical-console checks still required: visual list/focus/text rendering, controller
+scrolling, exact USB throughput, FATX durability, GitHub HTTPS on the Xbox, and installer
+relaunch. An older running updater must install this version before it can use the
+new preparation path. If stuck, use a complete manual-folder copy. No measured Xbox
+speedup or hardware playback guarantee is claimed.
+
 # Validation for 0.19.0-dev.1
 
 The native PowerPC client and installer compile with the external XDK. All 133

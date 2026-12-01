@@ -17,6 +17,14 @@ class PackagingTests(unittest.TestCase):
     names=z.namelist();self.assertIn('Jellyfin360-Direct/system/jf360-installer.bin',names);self.assertNotIn('Jellyfin360-Direct/theme/private.png',names);self.assertNotIn('Jellyfin360-Direct/system/mediasources.xml',names);self.assertFalse(any(n.endswith('jellyfin360-direct.xml') for n in names));self.assertEqual([n for n in names if n.lower().endswith('.xex')],['Jellyfin360-Direct/default.xex'])
    self.assertEqual(manifest['package_sha256'],core.sha(out.read_bytes()))
    self.assertEqual(manifest['unpacked_size'],sum(f['size'] for f in manifest['files']))
+ def test_only_the_selected_pm3_skin_is_downloaded(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);source,build,out=self.setup_package(root)
+   for name in ['PM3.HD','Confluence','Confluence Lite','Project Mayhem III']:
+    p=source/'skins'/name/'media/Textures.xpr';p.parent.mkdir(parents=True);p.write_bytes(b'packed interface graphics')
+   package(source,build,out)
+   with zipfile.ZipFile(out) as z:
+    textures=[n for n in z.namelist() if n.endswith('Textures.xpr')];self.assertEqual(textures,['Jellyfin360-Direct/skins/PM3.HD/media/Textures.xpr'])
  def test_modified_native_binary_cannot_be_packaged(self):
   with tempfile.TemporaryDirectory() as d:
    source,build,out=self.setup_package(pathlib.Path(d));(build/'Jellyfin360-Updater.xex').write_bytes(core.xex('different installer'))
