@@ -133,7 +133,7 @@ CPicture::~CPicture(void)
 LPDIRECT3DTEXTURE9 CPicture::Load(const CStdString& file, int width, int height)
 {
 	// JPEG fast-path via libjpeg-turbo
-	if (JF360::IsDirectArtwork(file.c_str()) || URIUtils::GetExtension(file).Equals(".jpg") || URIUtils::GetExtension(file).Equals(".tbn")
+	if ((JF360::IsDirectArtwork(file.c_str()) && !JF360::IsDirectPngArtwork(file.c_str())) || URIUtils::GetExtension(file).Equals(".jpg") || URIUtils::GetExtension(file).Equals(".tbn")
 	    || URIUtils::GetExtension(file).Equals(".jpeg"))
 	{
 		CJpegIO jpegImage;
@@ -243,6 +243,11 @@ LPDIRECT3DTEXTURE9 CPicture::Load(const CStdString& file, int width, int height)
 	LPDIRECT3DTEXTURE9 pTexture = NULL;
 	LPDIRECT3DDEVICE9 pDevice = g_graphicsContext.Get3DDevice();
 	D3DXIMAGE_INFO imgInfo;
+ if(FAILED(D3DXGetImageInfoFromFileInMemory(buffer,totalRead,&imgInfo)) || !imgInfo.Width || !imgInfo.Height){free(buffer);return NULL;}
+ unsigned textureWidth,textureHeight;
+ JF360::ArtworkSize(imgInfo.Width,imgInfo.Height,width,height,textureWidth,textureHeight);
+ // Metadata and texel bounds must describe the actual resized texture.
+ // Reporting source dimensions here samples empty pixels around a PNG logo.
 
 	if (pDevice)
 	{
@@ -251,7 +256,7 @@ LPDIRECT3DTEXTURE9 CPicture::Load(const CStdString& file, int width, int height)
 		g_graphicsContext.TLock();
 		HRESULT hr = D3DXCreateTextureFromFileInMemoryEx(
 			pDevice, buffer, totalRead,
-			width, height, 1, 0,
+			textureWidth, textureHeight, 1, 0,
 			D3DFMT_LIN_A8R8G8B8, D3DPOOL_MANAGED,
 			D3DX_FILTER_LINEAR, D3DX_FILTER_LINEAR,
 			0, &imgInfo, NULL, &pTexture);
@@ -259,8 +264,8 @@ LPDIRECT3DTEXTURE9 CPicture::Load(const CStdString& file, int width, int height)
 		if (SUCCEEDED(hr) && pTexture)
 		{
 			memset(&m_info, 0, sizeof(ImageInfo));
-			m_info.width = imgInfo.Width;
-			m_info.height = imgInfo.Height;
+			m_info.width = textureWidth;
+			m_info.height = textureHeight;
 			m_info.originalwidth = imgInfo.Width;
 			m_info.originalheight = imgInfo.Height;
 		}

@@ -1,3 +1,40 @@
+# Validation for 0.19.0-dev.1
+
+The native PowerPC client and installer compile with the external XDK. All 133
+host tests, 13 player/render/music/series scripts and skin/layout checks pass.
+No physical Xbox is attached.
+
+New tests execute the production text-color update without changing cue text,
+the PNG image loader with resized texture bounds, direct image retry logic,
+settings navigation for every row/category, and favorite-drawer close/selection
+handlers. Closing the drawer cancels its request without waiting or stopping TV.
+Custom startup logos are checked for bounded dimensions, complete PNG chunks and
+CRCs; tests cover enabled/default selection. RGB color controls are checked for
+all component values and boundary clamps. Host rendering/platform adapters are
+used; these are not screenshots or measurements from an Xbox GPU.
+
+Direct API tests cover cast portraits/roles and person filmographies, deduplicated
+similar titles, a missing recommendations endpoint without breaking playback,
+transparent channel-logo URLs and intro chapter fallback alongside recap markers.
+The existing playback, music, updater recovery, diagnostics and TLS tests pass.
+
+docs/LIVE-TV-VALIDATION-0.19.0-dev.1.json records an isolated real Jellyfin 12.4.0
+server with synthetic M3U channels and XMLTV data. Favorites, TV search, guide data,
+PNG station-logo alpha and three single-tuner switches passed. H264/AAC output
+was downloaded and decoded with host FFmpeg and preserved the 24 FPS cadence.
+No saved user server, credentials, library or diagnostic reports were accessed.
+
+The complete package is verified against its compiled source and update manifest,
+including a simulated update from the previous release preserving user files.
+Executable hashes and the source fingerprint are in VERIFICATION.json/build.json.
+
+Physical-console checks remain: visual station logos and focus corners, controller
+scrolling, subtitle appearance, custom boot logos, USB behavior, output FPS/audio
+sync, Xbox GitHub HTTPS and installer relaunch. Native compilation and host tests
+do not prove these behaviors. Automatic speech captions are not included. Skip
+intro requires actual Jellyfin segments or a named intro chapter. 4K remains an
+experimental requested conversion.
+
 # Validation for 0.18.0-dev.1
 
 The native PowerPC application and local installer compile with the external XDK.

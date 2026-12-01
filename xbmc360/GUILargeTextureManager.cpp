@@ -90,7 +90,7 @@ bool CGUILargeTextureManager::CLargeTexture::RetryDue() const
 {
   return !m_texture.size() && m_retryAt &&
     (LONG)(GetTickCount() - m_retryAt) >= 0 &&
-    (m_path.Find("/v1/image/") >= 0 || m_path.Find("/v1/branding.jpg") >= 0);
+    (JF360::IsDirectArtwork(m_path.c_str()) || m_path.Find("/v1/image/") >= 0 || m_path.Find("/v1/branding.jpg") >= 0);
 }
 
 CGUILargeTextureManager::CGUILargeTextureManager()

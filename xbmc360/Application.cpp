@@ -1,3 +1,4 @@
+#include "jellyfin360/BrandingMedia.h"
 #include "jellyfin360/UpdateNative.h"
 #include "jellyfin360/Version.h"
 #include "Application.h"
@@ -169,7 +170,7 @@ bool CApplication::Create()
 	// Set GUI res and force the clear of the screen
 	g_graphicsContext.SetVideoResolution(g_guiSettings.m_LookAndFeelResolution, TRUE, true);
 
-	m_splash = new CSplash("D:\\media\\splash.png");
+	m_splash = new CSplash(JF360::StartupLogo());
 	m_splash->Start();
 
 	int iResolution = g_graphicsContext.GetVideoResolution();

@@ -354,7 +354,7 @@ Json DirectClient::Item(const std::string &id, bool fresh) {
   std::map<std::string, Json>::iterator i = itemCache.find(id);
   if (!fresh && i != itemCache.end())
     return i->second;
-  Params q;q["Fields"]="Chapters,MediaSources,MediaStreams,Overview";
+  Params q;q["Fields"]="Chapters,MediaSources,MediaStreams,Overview,People";
   Json j = Call("/Users/" + Id(config.userId) + "/Items/" + id,q);
   if (itemCache.size() >= 32)
     itemCache.erase(itemCache.begin());
@@ -384,6 +384,9 @@ Json DirectClient::Listing(const std::string &path, int limit) {
     route = "/Users/" + Id(config.userId) + "/Views";
     title = "Your libraries";
     layout = "landscape";
+  } else if (kind == "person") {
+    q["PersonIds"] = Id(parent);q["IncludeItemTypes"] = "Movie,Series";
+    title = DirectQuery(path,"name");if(title.empty())title="Filmography";
   } else if (kind == "livetv") {
     route = "/LiveTv/Channels";
     title = "Live TV";
@@ -601,8 +604,11 @@ std::string DirectClient::Artwork(const Json &item, const std::string &shape) {
   q["MaxHeight"] = music ? "480" : shape == "backdrop" ? "540" : shape == "wide" ? "180" : "300";
   q["Quality"] = "80";
   q["jf360_user"] = config.userId;
-  q["jf360_image"] = "2";
-  q["Format"] = "Jpg";
+  q["jf360_image"] = kind=="TvChannel"?"3":"2";
+  // Keep channel transparency. Flattening a dark transparent logo to JPEG
+  // creates a black tile in the player; the skin supplies a neutral backing.
+  q["Format"] = kind=="TvChannel"?"Png":"Jpg";
+  if(!item["ImageTags"][type].Text().empty())q["Tag"]=item["ImageTags"][type].Text();
   return With(config.server + "/Items/" + Id(id) + "/Images/" + type, q);
 }
 std::string DirectClient::Entry(const Json &i, bool wide) {
@@ -736,6 +742,37 @@ Json DirectClient::Continue(const std::string &series) {
   return Items(j).empty() ? Json() : Items(j)[0];
 }
 
+// Optional discovery is fetched separately, never on the playback-start path.
+std::string DirectClient::Related(const std::string &id) {
+  Json item=Item(id);std::string cast="<directory version=\"1\">";
+  std::set<std::string> people;
+  const std::vector<Json>& persons=item["People"].array;
+  for(size_t n=0;n<persons.size()&&people.size()<60;++n){
+    const Json& person=persons[n];std::string pid=person["Id"].Text(),name=person["Name"].Text();
+    if(pid.empty()||name.empty()||!people.insert(pid).second)continue;
+    Json image(Json::Object);image["Id"]=Json(Id(pid));image["Type"]=Json("Person");
+    image["ImageTags"]=Json(Json::Object);image["ImageTags"]["Primary"]=person["PrimaryImageTag"];
+    std::string role=person["Role"].Text(person["Type"].Text());
+    cast+="<item folder=\"true\">"+Tag("id",pid)+Tag("type","Person")+Tag("label",name)+
+      Tag("path","jellyfin://person/"+Id(pid)+"/?name="+DirectEncode(name))+
+      Tag("thumb",person["PrimaryImageTag"].Text().empty()?"":Artwork(image,"poster"))+
+      Tag("plot",role)+Tag("credits",role)+"</item>";
+  }
+  std::string similar="<directory version=\"1\">";bool available=true;
+  try{Params q;q["UserId"]=config.userId;q["Limit"]="18";q["Fields"]="Overview,Genres,PrimaryImageAspectRatio";
+    std::string target=item["Type"].Text()=="Episode"&&!item["SeriesId"].Text().empty()?Id(item["SeriesId"].Text()):Id(id);
+    Json result=Call("/Items/"+target+"/Similar",q);std::set<std::string> seen;
+    const std::vector<Json>& entries=Items(result);
+    for(size_t n=0;n<entries.size()&&seen.size()<18;++n){const Json& value=entries[n];
+      std::string key=value["Id"].Text(),type=value["Type"].Text();
+      if(key.empty()||key==id||key==target||(type!="Movie"&&type!="Series")||!seen.insert(key).second)continue;
+      similar+=Entry(value);
+    }
+  }catch(const std::exception&){available=false;}
+  return "<related>"+Tag("id",id)+Tag("available",available?"true":"false")+
+    "<cast>"+cast+"</directory></cast><similar>"+similar+"</directory></similar></related>";
+}
+
 std::string DirectClient::Details(const std::string &id, bool channel) {
   Json i;
   if (channel) {
@@ -796,32 +833,27 @@ std::string DirectClient::Details(const std::string &id, bool channel) {
     markers = Call("/MediaSegments/" + Id(id));
   } catch (const std::exception &) {
   }
-  for (size_t n = 0; n < Items(markers).size() && n < 32; ++n) {
-    const Json &m = Items(markers)[n];
-    std::string t = Lower(m["Type"].Text());
-    if (t == "intro" || t == "outro")
-      out += "<segment type=\"" + t + "\" start=\"" +
-             Decimal(m["StartTicks"].Numeric() / 10000000.0) + "\" end=\"" +
-             Decimal(m["EndTicks"].Numeric() / 10000000.0) + "\"/>";
-  }
-  if (Items(markers).empty())
-    for (size_t n = 0; n < chapters.size() && n < 64; ++n) {
-      std::string name = Lower(chapters[n]["Name"].Text()),
-                  t = name.find("intro") != std::string::npos ? "intro"
-                      : name.find("credit") != std::string::npos ||
-                              name.find("outro") != std::string::npos
-                          ? "outro"
-                          : "";
-      if (t.empty())
-        continue;
-      double begin = chapters[n]["StartPositionTicks"].Numeric() / 10000000.0,
-             end = n + 1 < chapters.size()
-                       ? chapters[n + 1]["StartPositionTicks"].Numeric() / 10000000.0
-                       : i["RunTimeTicks"].Numeric() / 10000000.0;
-      if (end > begin)
-        out += "<segment type=\"" + t + "\" start=\"" + Decimal(begin) + "\" end=\"" +
-               Decimal(end) + "\"/>";
+  std::set<std::string> marked;
+  double runtime=i["RunTimeTicks"].Numeric()/10000000.0;
+  for(size_t n=0;n<Items(markers).size()&&n<32;++n){
+    const Json& m=Items(markers)[n];std::string type=Lower(m["Type"].Text());
+    double begin=m["StartTicks"].Numeric(-1)/10000000.0,end=m["EndTicks"].Numeric(-1)/10000000.0;
+    if(runtime>0&&end>runtime)end=runtime;
+    if((type=="intro"||type=="outro")&&begin>=0&&end>begin){
+      marked.insert(type);out+="<segment type=\""+type+"\" start=\""+Decimal(begin)+"\" end=\""+Decimal(end)+"\"/>";
     }
+  }
+  // Recap/preview markers must not suppress named intro/credits chapters.
+  for(size_t n=0;n<chapters.size()&&n<64;++n){
+    std::string name=Lower(chapters[n]["Name"].Text());
+    std::string type=name.find("intro")!=std::string::npos?"intro":
+      name.find("credit")!=std::string::npos||name.find("outro")!=std::string::npos?"outro":"";
+    if(type.empty()||marked.count(type))continue;
+    double begin=chapters[n]["StartPositionTicks"].Numeric(-1)/10000000.0;
+    double end=n+1<chapters.size()?chapters[n+1]["StartPositionTicks"].Numeric(-1)/10000000.0:runtime;
+    if(runtime>0&&end>runtime)end=runtime;
+    if(begin>=0&&end>begin){marked.insert(type);out+="<segment type=\""+type+"\" start=\""+Decimal(begin)+"\" end=\""+Decimal(end)+"\"/>";}
+  }
   out += "</segments><subtitles><track index=\"-1\">Off</track>";
   const std::vector<Json> &sources = i["MediaSources"].array;
   if (!sources.empty())
@@ -1275,6 +1307,8 @@ bool DirectClient::Request(const std::string &route, std::string &output, std::s
       output = Home();
     else if (route.compare(0, 12, "/v1/list.xml") == 0)
       output = Directory(DirectQuery(route, "path"));
+    else if (route.compare(0, 15, "/v1/related.xml") == 0)
+      output = Related(Id(DirectQuery(route, "id")));
     else if (route.compare(0, 15, "/v1/details.xml") == 0)
       output = Details(Id(DirectQuery(route, "id")));
     else if (route.compare(0, 15, "/v1/channel.xml") == 0)

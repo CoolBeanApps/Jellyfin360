@@ -180,6 +180,45 @@
       <aspect>1</aspect>
       <style>bold</style>
     </font>
+    <font>
+      <name>captionSmallBold</name>
+      <filename>LiberationSans-Regular.ttf</filename>
+      <size>24</size>
+      <aspect>1</aspect>
+      <style>bold</style>
+    </font>
+    <font>
+      <name>captionSmallMono</name>
+      <filename>LiberationMono-Regular.ttf</filename>
+      <size>24</size>
+      <aspect>1</aspect>
+    </font>
+    <font>
+      <name>captionMediumBold</name>
+      <filename>LiberationSans-Regular.ttf</filename>
+      <size>30</size>
+      <aspect>1</aspect>
+      <style>bold</style>
+    </font>
+    <font>
+      <name>captionMediumMono</name>
+      <filename>LiberationMono-Regular.ttf</filename>
+      <size>30</size>
+      <aspect>1</aspect>
+    </font>
+    <font>
+      <name>captionLargeBold</name>
+      <filename>LiberationSans-Regular.ttf</filename>
+      <size>36</size>
+      <aspect>1</aspect>
+      <style>bold</style>
+    </font>
+    <font>
+      <name>captionLargeMono</name>
+      <filename>LiberationMono-Regular.ttf</filename>
+      <size>36</size>
+      <aspect>1</aspect>
+    </font>
   </fontset>
   <fontset id="Arial" unicode="true">
     <font>

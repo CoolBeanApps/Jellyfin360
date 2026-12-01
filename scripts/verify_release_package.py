@@ -58,14 +58,26 @@ def verify(package, manifest, probe=None, previous=None):
             private = {'jellyfin360-direct.xml': b'fixture-private-login',
                        'jellyfin360-settings.xml': b'fixture-private-preferences',
                        'jellyfin360-updates.json': b'fixture-private-channel-preferences',
-                       'theme/background.png': b'fixture-private-theme'}
+                       'theme/background.png': b'fixture-private-theme',
+                       'theme/logo.png': b'fixture-private-logo',
+                       'theme/logo.enabled': b'1'}
             for name, data in private.items():
                 path = root / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(data)
             old_main = (root / 'default.xex').read_bytes() if (root / 'default.xex').exists() else None
-            for command in ['stage', 'ready', 'install', 'finalize']:
-                subprocess.run([str(probe.resolve()), command, str(root)], check=True,
-                               env=dict(os.environ, ASAN_OPTIONS='detect_leaks=0'),
-                               capture_output=True, text=True)
+            if not previous:
+                # A bootstrap install still needs a running, validated helper.
+                # Real upgrades use the already installed payload/build report.
+                for name in ['system/jf360-installer.bin', 'build.json']:
+                    path = root / name; path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(entries[name])
+            for command in ['stage', 'ready', 'prepare-installer', 'install', 'finalize']:
+                ran = subprocess.run([str(probe.resolve()), command, str(root)],
+                                     env=dict(os.environ, ASAN_OPTIONS='detect_leaks=0'),
+                                     capture_output=True, text=True)
+                if ran.returncode:
+                    raise ValueError('Installer ' + command + ' failed: ' + ran.stderr.strip())
+            assert not (root / 'Jellyfin360-Updater.xex').exists()
+
             for name, data in entries.items():
                 assert (root / name).read_bytes() == data, name
             for name, data in private.items():

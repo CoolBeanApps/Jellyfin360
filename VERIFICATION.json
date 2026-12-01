@@ -1,17 +1,17 @@
 {
-  "version": "0.18.0-dev.1",
+  "version": "0.19.0-dev.1",
   "channel": "developer",
   "native_compile": true,
   "native_units": 1847,
   "helper_native_units": 13,
-  "host_tests_passed": 122,
+  "host_tests_passed": 133,
   "player_regression_scripts_passed": 13,
   "ui_layout_checks": true,
-  "source_sha256": "884158be742fec16163d97198637cde31504dd22498a507fce37d699e68a78bb",
-  "xex_sha256": "4e1d3494e748507330c3cd2a46a41b9a46a0232a6488f95ef062535aa2752191",
-  "helper_sha256": "272a239a42f43004f1b116c5e7ec34fd449b53ffe6a8a940d3caffca9cec7b86",
+  "source_sha256": "0bbd4c6e2de415e7bd8b3df1e8973baf5381facb955fb75ccd44fac29fd35083",
+  "xex_sha256": "a670f99b5b1aac5c76400d503e42baa6923c38647d3b58fd1e4b24165295314f",
+  "helper_sha256": "31ca16cd24637b4e13c43224241c20199c458a0dd9092f78d2ed01e09308e527",
   "physical_xbox_tested": false,
-  "real_jellyfin_validation": "docs/LIVE-TV-VALIDATION-0.18.0-dev.1.json",
+  "real_jellyfin_validation": "docs/LIVE-TV-VALIDATION-0.19.0-dev.1.json",
   "tests_include": [
     "same-device repeated diagnostics",
     "failed fclose single close",
@@ -21,6 +21,16 @@
     "single-launcher installer recovery",
     "live favorites and TV-only search",
     "XMLTV guide",
-    "video front/back buffer separation"
+    "video front/back buffer separation",
+    "same-cue subtitle color refresh without relayout",
+    "all RGB components and cancel behavior",
+    "validated custom startup PNG selection",
+    "all categorized settings navigation branches",
+    "favorite drawer close without stopping or blocking",
+    "PNG loader actual resized texture bounds and one fetch",
+    "direct image retry after transient failure",
+    "cast portraits roles person filmography and optional similar items",
+    "intro chapter fallback alongside unrelated markers",
+    "real-server station PNG transparency"
   ]
 }

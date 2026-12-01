@@ -76,11 +76,11 @@
         <posy>608</posy>
         <width>912</width>
         <height>80</height>
-        <visible>StringCompare(Window(Home).Property(jf.captionSize),small)</visible>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),small) + StringCompare(Window(Home).Property(jf.captionFont),regular)</visible>
         <label>$INFO[Window(Home).Property(jf.caption)]</label>
         <font>captionSmall</font>
         <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
-        <shadowcolor>ff000000</shadowcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
         <align>center</align>
         <autoscroll>false</autoscroll>
       </control>
@@ -89,11 +89,11 @@
         <posy>608</posy>
         <width>912</width>
         <height>80</height>
-        <visible>StringCompare(Window(Home).Property(jf.captionSize),medium)</visible>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),medium) + StringCompare(Window(Home).Property(jf.captionFont),regular)</visible>
         <label>$INFO[Window(Home).Property(jf.caption)]</label>
         <font>captionMedium</font>
         <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
-        <shadowcolor>ff000000</shadowcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
         <align>center</align>
         <autoscroll>false</autoscroll>
       </control>
@@ -102,11 +102,89 @@
         <posy>608</posy>
         <width>912</width>
         <height>80</height>
-        <visible>StringCompare(Window(Home).Property(jf.captionSize),large)</visible>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),large) + StringCompare(Window(Home).Property(jf.captionFont),regular)</visible>
         <label>$INFO[Window(Home).Property(jf.caption)]</label>
         <font>captionLarge</font>
         <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
-        <shadowcolor>ff000000</shadowcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>608</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),small) + StringCompare(Window(Home).Property(jf.captionFont),bold)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionSmallBold</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>608</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),small) + StringCompare(Window(Home).Property(jf.captionFont),mono)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionSmallMono</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>608</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),medium) + StringCompare(Window(Home).Property(jf.captionFont),bold)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionMediumBold</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>608</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),medium) + StringCompare(Window(Home).Property(jf.captionFont),mono)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionMediumMono</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>608</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),large) + StringCompare(Window(Home).Property(jf.captionFont),bold)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionLargeBold</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>608</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),large) + StringCompare(Window(Home).Property(jf.captionFont),mono)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionLargeMono</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
         <align>center</align>
         <autoscroll>false</autoscroll>
       </control>
@@ -130,11 +208,11 @@
         <posy>392.0</posy>
         <width>912</width>
         <height>80</height>
-        <visible>StringCompare(Window(Home).Property(jf.captionSize),small)</visible>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),small) + StringCompare(Window(Home).Property(jf.captionFont),regular)</visible>
         <label>$INFO[Window(Home).Property(jf.caption)]</label>
         <font>captionSmall</font>
         <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
-        <shadowcolor>ff000000</shadowcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
         <align>center</align>
         <autoscroll>false</autoscroll>
       </control>
@@ -143,11 +221,11 @@
         <posy>392.0</posy>
         <width>912</width>
         <height>80</height>
-        <visible>StringCompare(Window(Home).Property(jf.captionSize),medium)</visible>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),medium) + StringCompare(Window(Home).Property(jf.captionFont),regular)</visible>
         <label>$INFO[Window(Home).Property(jf.caption)]</label>
         <font>captionMedium</font>
         <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
-        <shadowcolor>ff000000</shadowcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
         <align>center</align>
         <autoscroll>false</autoscroll>
       </control>
@@ -156,11 +234,89 @@
         <posy>392.0</posy>
         <width>912</width>
         <height>80</height>
-        <visible>StringCompare(Window(Home).Property(jf.captionSize),large)</visible>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),large) + StringCompare(Window(Home).Property(jf.captionFont),regular)</visible>
         <label>$INFO[Window(Home).Property(jf.caption)]</label>
         <font>captionLarge</font>
         <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
-        <shadowcolor>ff000000</shadowcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>392.0</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),small) + StringCompare(Window(Home).Property(jf.captionFont),bold)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionSmallBold</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>392.0</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),small) + StringCompare(Window(Home).Property(jf.captionFont),mono)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionSmallMono</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>392.0</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),medium) + StringCompare(Window(Home).Property(jf.captionFont),bold)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionMediumBold</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>392.0</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),medium) + StringCompare(Window(Home).Property(jf.captionFont),mono)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionMediumMono</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>392.0</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),large) + StringCompare(Window(Home).Property(jf.captionFont),bold)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionLargeBold</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>392.0</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),large) + StringCompare(Window(Home).Property(jf.captionFont),mono)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionLargeMono</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
         <align>center</align>
         <autoscroll>false</autoscroll>
       </control>
@@ -184,11 +340,11 @@
         <posy>136.0</posy>
         <width>912</width>
         <height>80</height>
-        <visible>StringCompare(Window(Home).Property(jf.captionSize),small)</visible>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),small) + StringCompare(Window(Home).Property(jf.captionFont),regular)</visible>
         <label>$INFO[Window(Home).Property(jf.caption)]</label>
         <font>captionSmall</font>
         <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
-        <shadowcolor>ff000000</shadowcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
         <align>center</align>
         <autoscroll>false</autoscroll>
       </control>
@@ -197,11 +353,11 @@
         <posy>136.0</posy>
         <width>912</width>
         <height>80</height>
-        <visible>StringCompare(Window(Home).Property(jf.captionSize),medium)</visible>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),medium) + StringCompare(Window(Home).Property(jf.captionFont),regular)</visible>
         <label>$INFO[Window(Home).Property(jf.caption)]</label>
         <font>captionMedium</font>
         <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
-        <shadowcolor>ff000000</shadowcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
         <align>center</align>
         <autoscroll>false</autoscroll>
       </control>
@@ -210,11 +366,89 @@
         <posy>136.0</posy>
         <width>912</width>
         <height>80</height>
-        <visible>StringCompare(Window(Home).Property(jf.captionSize),large)</visible>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),large) + StringCompare(Window(Home).Property(jf.captionFont),regular)</visible>
         <label>$INFO[Window(Home).Property(jf.caption)]</label>
         <font>captionLarge</font>
         <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
-        <shadowcolor>ff000000</shadowcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>136.0</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),small) + StringCompare(Window(Home).Property(jf.captionFont),bold)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionSmallBold</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>136.0</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),small) + StringCompare(Window(Home).Property(jf.captionFont),mono)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionSmallMono</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>136.0</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),medium) + StringCompare(Window(Home).Property(jf.captionFont),bold)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionMediumBold</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>136.0</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),medium) + StringCompare(Window(Home).Property(jf.captionFont),mono)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionMediumMono</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>136.0</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),large) + StringCompare(Window(Home).Property(jf.captionFont),bold)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionLargeBold</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
+        <align>center</align>
+        <autoscroll>false</autoscroll>
+      </control>
+      <control type="textbox">
+        <posx>184</posx>
+        <posy>136.0</posy>
+        <width>912</width>
+        <height>80</height>
+        <visible>StringCompare(Window(Home).Property(jf.captionSize),large) + StringCompare(Window(Home).Property(jf.captionFont),mono)</visible>
+        <label>$INFO[Window(Home).Property(jf.caption)]</label>
+        <font>captionLargeMono</font>
+        <textcolor>$INFO[Window(Home).Property(jf.captionColor)]</textcolor>
+        <shadowcolor>$INFO[Window(Home).Property(jf.captionShadow)]</shadowcolor>
         <align>center</align>
         <autoscroll>false</autoscroll>
       </control>
@@ -405,11 +639,18 @@
     <control type="group">
       <visible>StringCompare(Window(Home).Property(jf.liveheader),1) + !Window.IsVisible(13700)</visible>
       <control type="image">
+        <posx>68.0</posx>
+        <posy>36.0</posy>
+        <width>182.0</width>
+        <height>90.0</height>
+        <texture border="8" colordiffuse="ffe6e6ed">jf-button-focus.png</texture>
+      </control>
+      <control type="image" id="96">
         <posx>74</posx>
         <posy>42</posy>
         <width>170</width>
         <height>78</height>
-        <texture>$INFO[Window(Home).Property(jf.channellogo)]</texture>
+        <texture background="true" fallback="jf-mark.png">$INFO[Window(Home).Property(jf.channellogo)]</texture>
         <aspectratio>keep</aspectratio>
       </control>
       <control type="label">

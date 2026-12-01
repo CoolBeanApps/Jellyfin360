@@ -111,6 +111,10 @@ void CGUITextBox::DoRender(unsigned int currentTime)
 void CGUITextBox::UpdateColors()
 {
 	m_label.UpdateColors();
+	// Layout caches its default color even when the cue text has not changed.
+	// Preserve explicit inline colors and the current scroll position.
+	m_textColor = m_label.textColor;
+	if (!m_colors.empty()) m_colors[0] = m_textColor;
 	CGUIControl::UpdateColors();
 }
 

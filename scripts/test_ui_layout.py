@@ -15,8 +15,9 @@ fonts={f.findtext('name'):int(f.findtext('size')) for f in E.parse(K/'Fonts.xml'
 ttf=K/'fonts/LiberationSans-Regular.ttf';face=TTFont(ttf);head=face['head'];em=head.unitsPerEm
 def native_cell(size):return (head.yMax-head.yMin)*size//em
 hero=c(1191);title=label(hero,'herotitle');plot=label(hero,'heroplot');meta=label(hero,'herometa')
-assert bottom(title)<=box(plot)[1] and bottom(plot)+8<=box(meta)[1] and bottom(meta)+18<=box(c(1201))[1]
-assert bottom(c(1201))+40<=box(c(1100))[1]
+assert bottom(title)<=box(plot)[1] and bottom(plot)+8<=box(meta)[1]
+assert c(1201) is None and c(1202) is None
+assert bottom(meta)+40<=box(c(1100))[1]
 assert not any('heroProgress' in (x.text or '') for x in home.findall('.//label'))
 assert float(title.findtext('height'))>=native_cell(fonts[title.findtext('font')])+round(fonts[title.findtext('font')]*2355/em)
 assert fonts[plot.findtext('font')]==16
@@ -24,7 +25,7 @@ for id in [600,601,602,603,604,610,611,612,1510]:
     container=c(id);lay=container.find('focusedlayout')
     art=lay.find('control[texture="$INFO[ListItem.Thumb]"]');ring=lay.find('control[texture="jf-selector.png"]')
     ax,ay,aw,ah=box(art);rx,ry,rw,rh=box(ring)
-    assert (ax-rx,ay-ry,rw-aw,rh-ah)==(10,10,20,20)
+    assert (ax-rx,ay-ry,rw-aw,rh-ah)==(5,5,10,10)
     assert ring.findtext('visible')=='Control.HasFocus(%d)'%id
     assert ring.find('texture').get('colordiffuse')=='$INFO[Window(Home).Property(jf.selector)]'
     assert rw<float(lay.get('width')) and rh<float(lay.get('height'))
@@ -43,7 +44,7 @@ assert 'HasFocus' not in play.findtext('visible','')
 available=box(play)[2]-float(play.findtext('textoffsetx'))-16
 for text in ['Play','Resume','Browse seasons']:assert ImageFont.truetype(str(ttf),fonts[play.findtext('font')]).getlength(text)<=available
 assert not any('jf.playlabel' in (n.text or '') for n in detail.findall('control[@type="label"]/label'))
-assert c(1320).find('autoscroll').get('delay')=='5000' and c(1301).findtext('ondown')=='1322'
+assert c(1320).find('autoscroll').get('delay')=='5000' and c(1301).findtext('ondown')=='1334'
 keys=[c(1600+n) for n in range(40)]
 for n,key in enumerate(keys):
     assert box(key)==[136+(n%10)*42,190+(n//10)*52,38,44]

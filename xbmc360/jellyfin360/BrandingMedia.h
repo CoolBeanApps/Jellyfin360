@@ -3,7 +3,33 @@
 #pragma once
 #include <string>
 #include <cstring>
+#include <cstdio>
+#include <vector>
 namespace JF360 {
+inline unsigned Png32(const unsigned char* p){return (unsigned(p[0])<<24)|(unsigned(p[1])<<16)|(unsigned(p[2])<<8)|p[3];}
+inline bool LogoPng(const unsigned char* p,size_t n){
+ if(n<57||n>2*1024*1024||std::memcmp(p,"\211PNG\r\n\032\n",8))return false;
+ size_t at=8;bool header=false,data=false;
+ while(at+12<=n){unsigned count=Png32(p+at);if(count>n-at-12)return false;
+  const unsigned char* kind=p+at+4;unsigned crc=~0U;
+  for(size_t x=at+4;x<at+8+count;++x){crc^=p[x];for(int bit=0;bit<8;++bit)crc=(crc>>1)^(0xedb88320U&unsigned(-(int)(crc&1)));}
+  if((crc^~0U)!=Png32(p+at+8+count))return false;
+  if(!header){if(count!=13||std::memcmp(kind,"IHDR",4))return false;
+   unsigned w=Png32(p+at+8),h=Png32(p+at+12);if(!w||!h||w>1024||h>1024||p[at+16]!=8||(p[at+17]!=2&&p[at+17]!=6)||p[at+18]||p[at+19]||p[at+20])return false;header=true;
+  }else if(!std::memcmp(kind,"IHDR",4))return false;
+  if(!std::memcmp(kind,"IDAT",4))data=true;
+  if(!std::memcmp(kind,"IEND",4))return !count&&data&&at+12==n;
+  at+=12+count;
+ }return false;
+}
+inline const char* StartupLogo(){
+ FILE* flag=std::fopen("D:\\theme\\logo.enabled","rb");if(!flag)return "D:\\media\\splash.png";
+ int enabled=std::fgetc(flag);std::fclose(flag);if(enabled!='1')return "D:\\media\\splash.png";
+ FILE* f=std::fopen("D:\\theme\\logo.png","rb");if(!f)return "D:\\media\\splash.png";
+ std::fseek(f,0,SEEK_END);long size=std::ftell(f);std::rewind(f);bool ok=false;
+ if(size>0&&size<=2*1024*1024){std::vector<unsigned char> bytes(size);ok=std::fread(&bytes[0],1,size,f)==(size_t)size&&LogoPng(&bytes[0],bytes.size());}
+ std::fclose(f);return ok?"D:\\theme\\logo.png":"D:\\media\\splash.png";
+}
 inline unsigned Media16(const unsigned char* p){return p[0]|(unsigned(p[1])<<8);}
 inline unsigned Media32(const unsigned char* p){return Media16(p)|(Media16(p+2)<<16);}
 inline bool SkipGifBlocks(const unsigned char* p,size_t n,size_t& at){while(at<n){unsigned count=p[at++];if(!count)return true;if(count>n-at)return false;at+=count;}return false;}

@@ -1,0 +1,6 @@
+Jellyfin artwork copyright the Jellyfin contributors.
+Source: https://github.com/jellyfin/jellyfin-ux/tree/master/branding/SVG
+License: Creative Commons Attribution-ShareAlike 4.0 International.
+The banner-dark.svg was rasterized to media/splash.png, preserving its design.
+The icon-transparent.svg is included for attribution and reproducibility.
+Jellyfin360 is an independent client and is not endorsed by Jellyfin.

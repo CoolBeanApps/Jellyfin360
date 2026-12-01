@@ -1,33 +1,26 @@
-Jellyfin360 Direct 0.18.0-dev.1 (Developer)
+Jellyfin360 Direct 0.19.0-dev.1 (Developer)
 
-INSTALL THIS UPDATE MANUALLY
-Exit Jellyfin360. Extract the ZIP and copy ALL contents of Jellyfin360-Direct
-into your existing Xbox app folder, replacing application files. Launch default.xex.
-The Xbox executable is a .xex. A Windows .exe cannot be launched on the Xbox.
-This manual copy is needed to repair the older client's broken HTTPS updater.
+INSTALL
+Download the update from Settings > Connection & updates > Application updates,
+or close Jellyfin360, extract the ZIP and copy ALL contents of Jellyfin360-Direct
+into your existing Xbox app folder. Replace application files and launch default.xex.
+The .xex needs its runtime folders, fonts, media and cacert.pem beside it. Keep your
+existing login/settings files and theme folder. No bridge or Windows .exe is needed.
+Clients with a broken HTTPS updater require a complete manual-folder copy.
 
-The package contains one .xex launcher: default.xex. Keep all runtime folders,
-cacert.pem, build.json and system/jf360-installer.bin with it. No server bridge
-is required. The installer payload is app data. During a confirmed future update,
-the app creates a temporary installer XEX and removes it on successful restart.
-Validated, obsolete Jellyfin360-Direct.xex and Playback-Test.xex aliases are removed
-from the app root at startup. User login/settings and custom themes are preserved.
-
-WHAT TO CHECK ON YOUR CONSOLE
-1. Export diagnostics twice to the same USB folder, including the app's own folder.
-   Each export creates a new report subfolder and preserves previous reports.
-2. Open Settings > Playback quality and check focused text. During playback,
-   select Chapters for the chapter list; chapter dots and the current label remain.
-3. Open Live TV. Use Channels, Guide, Favorites only, and Search TV. Favorites use
-   your Jellyfin user's saved favorites. The guide uses the server's XMLTV/EPG data;
-   schedule times are labeled UTC. Channels remain playable without guide data.
-4. Enable debug and compare source/stream metadata, measured decoder output,
-   measured presented FPS, and dropped frames. Test 720p and 1080p with debug off
-   too. Native compilation and host tests do not establish smooth console 1080p.
-5. Use Settings > Application updates > Check for updates. TLS now loads the CA
-   bundle, validates hostname and certificate dates, and reports/logs TLS details.
-   The console date/time must be correct. No GitHub login is required on Xbox.
-6. Settings > Local 720p playback test plays the included synthetic clip.
+NEW CONTROLS
+- Live TV: press Down for your Jellyfin favorite channels. Select a station to tune;
+  Back or Up returns to the playing channel. The player also has a Favorites button.
+- Settings: category shortcuts on the left; up/down scrolls full-size setting rows.
+- Subtitles > Subtitle appearance: size, shadow/box/plain, RGB text color and font.
+  In the color picker, left/right changes a channel by 1, shoulders by 16. Apply
+  saves; Cancel or Back restores the original color. Picture subtitles retain
+  their embedded appearance. Automatic speech captions are not included.
+- Appearance > App logo: restore Jellyfin or import a custom local PNG. RGB/RGBA,
+  8-bit, non-interlaced, up to 1024 x 1024 and 2 MB. Startup changes on next launch.
+- Title details: Overview, Cast & crew portraits/roles, and More like this. Cast
+  members open filmographies. Similar titles and images require server metadata.
+- Skip intro appears during an intro marked by Jellyfin or a named intro chapter.
 
 FUTURE UPDATES
 Official selects stable releases only. Developer selects prereleases only.

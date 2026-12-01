@@ -54,6 +54,7 @@ class DirectClient {
   std::string Artwork(const Json &item, const std::string &shape);
   std::string Home();
   std::string Details(const std::string &id, bool channel = false);
+  std::string Related(const std::string &id);
   std::string LiveChannels(const std::string &route);
   void Release(Session &session);
   void ReleaseLiveSessions(const std::string &session = "");

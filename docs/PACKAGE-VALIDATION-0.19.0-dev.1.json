@@ -1,0 +1,17 @@
+{
+  "version": "0.19.0-dev.1",
+  "channel": "developer",
+  "package_sha256": "c5a695d567f02d5931ffdc132203f8ee1b8d76b73f4935e49aeb72a309714f8b",
+  "package_bytes": 69669592,
+  "manifest_sha256": "609248e6685eab4b266e07e32efbbf9257ca29314418a7ec6a99ed9c61eed0d3",
+  "files": 823,
+  "all_file_hashes_verified": true,
+  "zip_crc_verified": true,
+  "xex_sha256": "a670f99b5b1aac5c76400d503e42baa6923c38647d3b58fd1e4b24165295314f",
+  "helper_sha256": "31ca16cd24637b4e13c43224241c20199c458a0dd9092f78d2ed01e09308e527",
+  "actual_package_host_install": true,
+  "console_tested": false,
+  "private_files_preserved": true,
+  "deferred_helper_finalized": true,
+  "previous_main_backed_up": true
+}

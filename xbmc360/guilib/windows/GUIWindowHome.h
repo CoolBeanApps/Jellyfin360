@@ -16,12 +16,13 @@ public:
 private:
  void Mode(const char* mode,int focus); void Bind(int id,CFileItemList* list);
  void Search(const std::string& page="");void SearchKey(char key);void PollSearch();
+ void StartRelated(const std::string& id);void PollRelated();
  void PollBranding();void StartHome();
  void Details(const std::string& id); void Choose(int id); void Back();
  void MusicMenu();void PlayMusicList(bool shuffle);
  bool m_started; std::string m_mode,m_path,m_focusPath,m_pendingBackdrop;
  std::string m_playbackReturn;
  std::vector<std::string> m_history; CFileItemList* m_rows[5];
- CFileItemList* m_browser; int m_browserId,m_pendingFocus,m_homeFocus; std::map<std::string,int> m_selection; unsigned long m_backdropDue;unsigned m_creditLine;
+ CFileItemList* m_people;CFileItemList* m_similar;CFileItemList* m_browser; int m_browserId,m_pendingFocus,m_homeFocus; std::map<std::string,int> m_selection; unsigned long m_backdropDue;unsigned m_creditLine;
 };
 #endif

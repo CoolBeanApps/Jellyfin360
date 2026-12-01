@@ -7,10 +7,10 @@ actual=E.parse(root/'Fonts.xml');assert (root/'Fonts.xml').read_bytes()==(root/'
 fonts={f.findtext('name') for f in actual.findall('.//font')}
 for fs in actual.findall('fontset'):
  for f in fs.findall('font'):
-  assert f.findtext('filename')=='LiberationSans-Regular.ttf';assert f.findtext('aspect')=='1'
+  assert f.findtext('filename') in {'LiberationSans-Regular.ttf','LiberationMono-Regular.ttf'};assert f.findtext('aspect')=='1'
   assert (root/'fonts'/f.findtext('filename')).is_file()
 manager=(source/'xbmc360/guilib/GUIFontManager.cpp').read_text();assert 'GetSkinPath("Fonts.xml"' in manager
-names=['Home.xml','JellyfinControls.xml','JellyfinLoading.xml','JellyfinOptions.xml','JellyfinArtwork.xml','JellyfinCaptionStyle.xml','VideoFullScreen.xml','DialogOK.xml','DialogKeyboard.xml','DialogSelect.xml','DialogVolumeBar.xml','DialogSeekBar.xml']
+names=['Home.xml','JellyfinControls.xml','JellyfinLoading.xml','JellyfinOptions.xml','JellyfinArtwork.xml','JellyfinCaptionStyle.xml','JellyfinCaptionColor.xml','JellyfinLiveFavorites.xml','VideoFullScreen.xml','DialogOK.xml','DialogKeyboard.xml','DialogSelect.xml','DialogVolumeBar.xml','DialogSeekBar.xml']
 for name in names:
  r=E.parse(root/name).getroot();ids=[c.get('id') for c in r.findall('.//control') if c.get('id')];assert len(ids)==len(set(ids)),name
  for font in r.findall('.//font'):assert font.text in fonts,(name,font.text)
@@ -18,6 +18,9 @@ for name in names:
   for key in ['onleft','onright','onup','ondown']:assert c.findtext(key) in ids,(name,c.get('id'),key,c.findtext(key))
  for texture in r.findall('.//texture')+r.findall('.//texturefocus')+r.findall('.//texturenofocus'):
   if (texture.text or '').startswith('jf-'):assert (root/'media'/texture.text).is_file(),(name,texture.text)
+  for key in ['diffuse','fallback']:
+   value=texture.get(key,'')
+   if value.startswith('jf-'):assert (root/'media'/value).is_file(),(name,key,value)
  print(name,'IDs, font roles, navigation targets and custom texture files checked')
 home=E.parse(root/'Home.xml')
 for id in range(600,605):
@@ -41,7 +44,7 @@ for name in ['JellyfinControls.xml','JellyfinOptions.xml']:
  assert any(t.text=='jf-player-vignette.png' for t in E.parse(root/name).findall('.//texture'))
 style=E.parse(root/'JellyfinCaptionStyle.xml').find('controls/control/texture');assert style.text=='jf-white.png' and style.get('colordiffuse')=='ff101014'
 assert E.parse(root/'DialogSeekBar.xml').findtext('visible')=='false'
-full=E.parse(root/'VideoFullScreen.xml');assert len([n for n in full.findall('.//font') if (n.text or '').startswith('caption')])==9
+full=E.parse(root/'VideoFullScreen.xml');assert len([n for n in full.findall('.//font') if (n.text or '').startswith('caption')])==27
 keys=E.parse(source/'system/keymap.xml')
 assert [keys.findtext('Home/gamepad/'+k) for k in ['X','Y','start']]==['Backspace','Shift','Enter']
 for k in ['leftthumbstickleft','leftthumbstickright','leftthumbstickup','leftthumbstickdown','dpadup','dpaddown']:assert keys.findtext('FullscreenVideo/gamepad/'+k)=='OSD'

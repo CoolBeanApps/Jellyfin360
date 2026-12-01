@@ -1,8 +1,33 @@
-# Jellyfin360 Direct 0.18.0-dev.1
+# Jellyfin360 Direct 0.19.0-dev.1
 
 Unofficial native Xbox 360 Jellyfin client. It connects directly to Jellyfin and checks GitHub directly for app updates. No bridge or companion service is required on ZimaOS.
 
 This is a Developer build. Both the client and standalone Xbox updater have been compiled with the Xbox 360 XDK. Physical console playback, GitHub TLS and installer/restart testing remain unverified. See VALIDATION.md.
+
+## 0.19 developer update
+
+Live TV preserves station-logo transparency and uses the actual resized image bounds.
+Press Down while watching TV to open a favorite-channel rail below the video. Selecting
+another favorite tunes it; Back or Up closes the rail without stopping playback.
+Favorites and logos come from your Jellyfin server. Speech-generated live captions are
+not included in this release.
+
+Settings now have category shortcuts and a scrolling list with uniform rows. Subtitle
+appearance has a clearer preview, immediate color changes, an RGB color picker and
+Regular, Bold and Monospace fonts. Settings > Appearance > App logo imports a local
+PNG for the next startup, or restores the Jellyfin logo. PNG limits: RGB/RGBA, 8-bit,
+non-interlaced, up to 1024 x 1024 and 2 MB. Custom files stay in your theme folder.
+
+Home cards have a rounded focus stroke touching the picture edge; the hero no longer
+shows Play/More info controls. Detail pages offer Overview, Cast & crew with portraits
+and roles, and More like this from Jellyfin. Selecting a person opens their filmography.
+Missing photos or recommendations show a placeholder or empty state. Discovery loads
+separately from playback. Skip intro uses server segments, with named intro chapters
+as a fallback even when the server only has recap/preview markers.
+
+The release contains one launcher, default.xex, plus the full runtime folder. Install
+through Application updates or copy the complete extracted folder while the app is
+closed. A client with a broken HTTPS updater needs the manual copy. No bridge is used.
 
 ## 0.18 developer update
 
@@ -86,7 +111,7 @@ Use a new semantic version for each update. Mark Developer releases as GitHub pr
 The publishing helper creates a draft by default:
 
 ```bash
-python3 scripts/publish_update.py build/Jellyfin360-Direct-0.18.0-dev.1-Xbox360.zip
+python3 scripts/publish_update.py build/Jellyfin360-Direct-0.19.0-dev.1-Xbox360.zip
 ```
 
 It uses an already authenticated GitHub CLI on the developer's computer. Add --publish only when ready to publish. The Xbox does not need this tool. See docs/UPDATES.md for build and publication details.

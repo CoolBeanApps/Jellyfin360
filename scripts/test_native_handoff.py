@@ -73,7 +73,7 @@ double Position(){return playBase;}
 void UpdatePosition(){}void Next(){}bool AdvanceMusic(bool){return false;}void SeekAbsolute(double,bool=false){}
 '''
 adapters=r'''
-void CancelCaptionLoad(){}void CancelLiveMetadata(){}void PollLiveMetadata(){}void BeginCaptionLoad(const Detail&,int){}void PollCaptions(){}void PollUpdateNotice(){}
+void CancelRelatedDiscovery(){}void CancelCaptionLoad(){}void CancelLiveMetadata(){}void PollLiveMetadata(){}void BeginCaptionLoad(const Detail&,int){}void PollCaptions(){}void PollUpdateNotice(){}
 bool NativeTrack(const Detail&,int){return false;}bool LoadCaptions(const Detail&,int,std::vector<JF360::CaptionCue>&){return false;}
 std::vector<Detail> musicHistory;Detail playing;
 '''

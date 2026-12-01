@@ -1,0 +1,129 @@
+<?xml version='1.0' encoding='utf-8'?>
+<window id="3709" type="dialog">
+  <defaultcontrol>91</defaultcontrol>
+  <controls>
+    <control type="image">
+      <posx>0</posx>
+      <posy>388</posy>
+      <width>1280</width>
+      <height>332</height>
+      <texture colordiffuse="f2101018">jf-white.png</texture>
+    </control>
+    <control type="label">
+      <posx>74</posx>
+      <posy>402</posy>
+      <width>900</width>
+      <height>44</height>
+      <label>Favorite channels</label>
+      <font>fontHeader</font>
+      <textcolor>fff4f4f7</textcolor>
+      <shadowcolor>80000000</shadowcolor>
+      <aligny>center</aligny>
+    </control>
+    <control type="label">
+      <posx>74</posx>
+      <posy>448</posy>
+      <width>1128</width>
+      <height>38</height>
+      <label>$INFO[Window(Home).Property(jf.livefavoritesstatus)]</label>
+      <font>fontSmall</font>
+      <textcolor>fff4f4f7</textcolor>
+      <shadowcolor>80000000</shadowcolor>
+      <aligny>center</aligny>
+    </control>
+    <control type="fixedlist" id="90">
+      <posx>74</posx>
+      <posy>486</posy>
+      <width>1132</width>
+      <height>198</height>
+      <orientation>horizontal</orientation>
+      <focusposition>0</focusposition>
+      <movement>0</movement>
+      <scrolltime>180</scrolltime>
+      <onleft>91</onleft>
+      <onright>91</onright>
+      <onup>91</onup>
+      <ondown>91</ondown>
+      <itemlayout width="238" height="198">
+        <control type="image">
+          <posx>10</posx>
+          <posy>10</posy>
+          <width>216</width>
+          <height>120</height>
+          <aspectratio>keep</aspectratio>
+          <texture background="true" fallback="jf-mark.png" diffuse="jf-card-mask-216x120.png">$INFO[ListItem.Thumb]</texture>
+        </control>
+        <control type="label">
+          <posx>10</posx>
+          <posy>142</posy>
+          <width>216</width>
+          <height>30</height>
+          <label>$INFO[ListItem.Label]</label>
+          <font>fontCardTitle</font>
+          <textcolor>fff4f4f7</textcolor>
+          <shadowcolor>80000000</shadowcolor>
+          <aligny>center</aligny>
+          <scroll>true</scroll>
+          <scrollspeed>25</scrollspeed>
+        </control>
+      </itemlayout>
+      <focusedlayout width="238" height="198">
+        <control type="image">
+          <posx>5</posx>
+          <posy>5</posy>
+          <width>226</width>
+          <height>130</height>
+          <visible>Control.HasFocus(90)</visible>
+          <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
+        </control>
+        <control type="image">
+          <posx>10</posx>
+          <posy>10</posy>
+          <width>216</width>
+          <height>120</height>
+          <aspectratio>keep</aspectratio>
+          <texture background="true" fallback="jf-mark.png" diffuse="jf-card-mask-216x120.png">$INFO[ListItem.Thumb]</texture>
+        </control>
+        <control type="label">
+          <posx>10</posx>
+          <posy>142</posy>
+          <width>216</width>
+          <height>30</height>
+          <label>$INFO[ListItem.Label]</label>
+          <font>fontCardTitle</font>
+          <textcolor>fff4f4f7</textcolor>
+          <shadowcolor>80000000</shadowcolor>
+          <aligny>center</aligny>
+          <scroll>true</scroll>
+          <scrollspeed>25</scrollspeed>
+        </control>
+      </focusedlayout>
+    </control>
+    <control type="button" id="91">
+      <posx>1030</posx>
+      <posy>402</posy>
+      <width>176</width>
+      <height>48</height>
+      <label>Back to TV</label>
+      <font>fontAction</font>
+      <textcolor>fff4f4f7</textcolor>
+      <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+      <textoffsetx>18</textoffsetx>
+      <aligny>center</aligny>
+      <onleft>90</onleft>
+      <onright>90</onright>
+      <onup>90</onup>
+      <ondown>90</ondown>
+      <texturefocus border="8" colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-button-focus.png</texturefocus>
+      <texturenofocus border="8">jf-button.png</texturenofocus>
+    </control>
+    <control type="image">
+      <posx>1030</posx>
+      <posy>402</posy>
+      <width>176</width>
+      <height>48</height>
+      <visible>Control.HasFocus(91)</visible>
+      <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
+    </control>
+  </controls>
+</window>

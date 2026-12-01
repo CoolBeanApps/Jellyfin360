@@ -37,6 +37,8 @@ class Fixture(BaseHTTPRequestHandler):
     records = []
     camel = False
     unauthorized = False
+    similar = []
+    markers = None
     failure = ""
     transcode_url = "/Videos/movie/stream.ts?VideoCodec=h264"
     counter = 0
@@ -137,7 +139,10 @@ class Fixture(BaseHTTPRequestHandler):
             return self.respond(204, None)
         if "/Subtitles/" in local:
             return self.respond(200, "1\r\n00:00:01,000 --> 00:00:03,000\r\n<i>Hello & goodbye</i>\r\n\r\n2\r\n00:00:05,000 --> 00:00:06,500\r\nSecond line\r\n\r\n")
+        if local.endswith("/Similar"):
+            return self.respond(200, dict(Items=self.similar))
         if local.startswith("/MediaSegments/"):
+            if self.markers is not None:return self.respond(200, dict(Items=self.markers))
             return self.respond(200, dict(Items=[dict(Type="Intro", StartTicks=10000000, EndTicks=900000000),
                                                   dict(Type="Outro", StartTicks=35000000000, EndTicks=36000000000)]))
         if local.endswith("/Views"):
@@ -165,6 +170,8 @@ class Fixture(BaseHTTPRequestHandler):
         if local == "/Artists":
             return self.respond(200, dict(Items=[self.artist]))
         if local.endswith("/Items"):
+            if self.query.get("PersonIds"):
+                return self.respond(200,dict(Items=[self.movies[0]],TotalRecordCount=1))
             kind = self.query.get("IncludeItemTypes")
             entries = dict(Movie=self.movies, Series=[self.series], MusicAlbum=[self.album], Audio=self.songs, Playlist=[self.playlist]).get(kind, [])
             return self.respond(200, dict(Items=entries, TotalRecordCount=len(entries)))
@@ -250,6 +257,8 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
         Fixture.camel = False
         Fixture.unauthorized = False
         Fixture.failure = ""
+        Fixture.similar = []
+        Fixture.markers = None
         Fixture.live_open_required = False
         Fixture.live_forbidden = False
         Fixture.live_empty = False
@@ -408,6 +417,47 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
     def test_intro_and_outro_markers(self):
         detail = self.request("/v1/details.xml?id=e1")
         self.assertEqual([m.get("type") for m in detail.findall("segments/segment")], ["intro", "outro"])
+
+    def test_cast_portraits_roles_and_server_similar_titles(self):
+        original=copy.deepcopy(Fixture.movies[0])
+        try:
+            Fixture.movies[0]["People"]=[dict(Id="actor1",Name="Actor & One",Role="Lead",Type="Actor",PrimaryImageTag="portrait-tag"),dict(Id="actor1",Name="Duplicate",Type="Actor"),dict(Id="writer1",Name="A writer",Type="Writer")]
+            other=item("related-movie",Name="Another movie")
+            Fixture.similar=[Fixture.movies[0],other,other,Fixture.series,Fixture.songs[0]]
+            related=self.request("/v1/related.xml?id=movie")
+            people=related.findall("cast/directory/item")
+            self.assertEqual([p.findtext("label") for p in people],["Actor & One","A writer"])
+            self.assertEqual(people[0].findtext("plot"),"Lead")
+            art=people[0].findtext("thumb");self.assertIn("/Items/actor1/Images/Primary",art)
+            self.assertEqual(parse_qs(urlsplit(art).query)["Tag"],["portrait-tag"])
+            self.assertNotIn(TOKEN,art);self.assertEqual(people[1].findtext("thumb"),"")
+            items=related.findall("similar/directory/item")
+            self.assertEqual([v.findtext("id") for v in items],[other["Id"],Fixture.series["Id"]])
+            self.listing(people[0].findtext("path"))
+            query=next(r[2] for r in Fixture.records if r[2].get("PersonIds"))
+            self.assertEqual(query["PersonIds"],"actor1");self.assertEqual(query["IncludeItemTypes"],"Movie,Series")
+        finally:Fixture.movies[0].clear();Fixture.movies[0].update(original)
+
+    def test_unavailable_recommendations_do_not_break_detail_or_play(self):
+        Fixture.failure="/Similar"
+        self.assertEqual(self.request("/v1/related.xml?id=movie").findtext("available"),"false")
+        self.assertEqual(self.request("/v1/details.xml?id=movie").findtext("id"),"movie")
+        self.request("/v1/prepare.xml?id=movie&quality=480p&start=0&subtitle=-1")
+
+    def test_unrelated_markers_keep_named_intro_chapter_fallback(self):
+        original=copy.deepcopy(Fixture.episodes[0])
+        try:
+            Fixture.markers=[dict(Type="Recap",StartTicks=0,EndTicks=10000000),dict(Type="Intro",StartTicks=-1,EndTicks=20000000)]
+            Fixture.episodes[0]["Chapters"]=[dict(Name="Opening",StartPositionTicks=0),dict(Name="Intro",StartPositionTicks=100000000),dict(Name="Episode",StartPositionTicks=400000000)]
+            segments=self.request("/v1/details.xml?id=e1").findall("segments/segment")
+            self.assertEqual([(m.get("type"),float(m.get("start")),float(m.get("end"))) for m in segments],[("intro",10.0,40.0)])
+        finally:Fixture.episodes[0].clear();Fixture.episodes[0].update(original)
+
+    def test_channel_artwork_preserves_alpha_and_has_cache_revision(self):
+        logo=self.request("/v1/channel.xml?id=channel1").findtext("channellogo")
+        query=parse_qs(urlsplit(logo).query)
+        self.assertEqual(query["Format"],["Png"]);self.assertEqual(query["jf360_image"],["3"])
+        self.assertEqual(query["jf360_user"],[USER]);self.assertNotIn(TOKEN,logo)
 
     def test_external_stream_rejected(self):
         Fixture.transcode_url = "http://other.invalid/Videos/movie/stream.ts"

@@ -8,6 +8,8 @@ import argparse
 from datetime import datetime,timedelta,timezone
 import hashlib
 import json
+import io
+from PIL import Image
 from pathlib import Path
 import secrets
 import socket
@@ -51,10 +53,16 @@ def main():
             pass
 
         def do_GET(self):
+            if self.path == '/logo.png':
+                image=Image.new('RGBA',(32,16),(0,0,0,0))
+                for x in range(8,24):
+                    for y in range(4,12):image.putpixel((x,y),(16,24,32,255))
+                buffer=io.BytesIO();image.save(buffer,format='PNG');data=buffer.getvalue()
+                self.send_response(200);self.send_header('Content-Type','image/png');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data);return
             if self.path == '/channels.m3u':
                 base = 'http://127.0.0.1:' + str(self.server.server_port)
-                data = ('#EXTM3U\n#EXTINF:-1 tvg-id="test-one" tvg-chno="2.1",News Test\n' +
-                        base + '/one.ts\n#EXTINF:-1 tvg-id="test-two" tvg-chno="10",Movie Test\n' +
+                data = ('#EXTM3U\n#EXTINF:-1 tvg-id="test-one" tvg-chno="2.1" tvg-logo="' + base + '/logo.png",News Test\n' +
+                        base + '/one.ts\n#EXTINF:-1 tvg-id="test-two" tvg-chno="10" tvg-logo="' + base + '/logo.png",Movie Test\n' +
                         base + '/two.ts\n').encode()
                 self.send_response(200)
                 self.send_header('Content-Length', str(len(data)))
@@ -210,6 +218,14 @@ def main():
         for channel in [channels[0], channels[1], channels[0]]:
             details = view('/v1/channel.xml?id=' + channel['Id'])
             assert details.findtext('channelnumber') == channel['ChannelNumber']
+            logo=details.findtext('channellogo')
+            logoRequest=urllib.request.Request(logo,headers={'Authorization':'MediaBrowser Token="'+login['AccessToken']+'"'})
+            with urllib.request.urlopen(logoRequest,timeout=20) as response:
+                logoBytes=response.read()
+            logoImage=Image.open(io.BytesIO(logoBytes)).convert('RGBA')
+            assert logoBytes[:8]==b'\x89PNG\r\n\x1a\n'
+            assert logoImage.getextrema()[3]==(0,255)
+            report['channel_logo_png_alpha_verified']=True
             prepared = view('/v1/prepare.xml?id=' + channel['Id'] + '&quality=480p&start=900000000&subtitle=-1')
             stream = prepared.findtext('url')
             assert 'LiveStreamId=' in stream and 'StartTimeTicks=0' in stream
