@@ -307,7 +307,7 @@ std::string ServerLogo(const std::string& server,const std::string& css){
 }
 std::string DirectAuthorization(const DirectConfig &c) {
   Id(c.deviceId);
-  std::string a = "MediaBrowser Client=\"Jellyfin360 Direct\", Device=\"Xbox 360\", DeviceId=\"" +
+  std::string a = "MediaBrowser Client=\"Jellyfin 360\", Device=\"Xbox 360\", DeviceId=\"" +
                   c.deviceId + "\", Version=\"" JF360_VERSION "\"";
   if (!c.token.empty()) {
     Id(c.token);
@@ -651,8 +651,8 @@ std::string DirectClient::Artwork(const Json &item, const std::string &shape) {
   if (id.empty())
     return "";
   Params q;
-  q["MaxWidth"] = music ? "480" : shape == "backdrop" ? "960" : shape == "wide" ? "320" : "200";
-  q["MaxHeight"] = music ? "480" : shape == "backdrop" ? "540" : shape == "wide" ? "180" : "300";
+  q["MaxWidth"] = music ? "480" : shape == "backdrop" || shape == "episode" ? "960" : shape == "wide" ? "320" : "200";
+  q["MaxHeight"] = music ? "480" : shape == "backdrop" || shape == "episode" ? "540" : shape == "wide" ? "180" : "300";
   q["Quality"] = "80";
   q["jf360_user"] = config.userId;
   q["jf360_image"] = kind=="TvChannel"?"3":"2";
@@ -661,6 +661,22 @@ std::string DirectClient::Artwork(const Json &item, const std::string &shape) {
   q["Format"] = kind=="TvChannel"?"Png":"Jpg";
   if(!item["ImageTags"][type].Text().empty())q["Tag"]=item["ImageTags"][type].Text();
   return With(config.server + "/Items/" + Id(id) + "/Images/" + type, q);
+}
+std::string DirectClient::TitleLogo(const Json &item) {
+  const std::string kind = item["Type"].Text();
+  if (kind != "Movie" && kind != "Series" && kind != "Episode" && kind != "Season") return "";
+  std::string id = item["Id"].Text(), tag = item["ImageTags"]["Logo"].Text();
+  if (tag.empty()) {
+    id = item["ParentLogoItemId"].Text();
+    tag = item["ParentLogoImageTag"].Text();
+  }
+  // ParentLogoItemId is supplied by Jellyfin for episodes. No per-card requests
+  // or guesses at series artwork: missing metadata leaves the title readable.
+  if (id.empty() || tag.empty()) return "";
+  Params q; q["MaxWidth"] = "720"; q["MaxHeight"] = "240";
+  q["Format"] = "Png"; q["Tag"] = tag;
+  q["jf360_user"] = config.userId; q["jf360_image"] = "4";
+  return With(config.server + "/Items/" + Id(id) + "/Images/Logo", q);
 }
 std::string DirectClient::Entry(const Json &i, bool wide) {
   std::string id = Id(i["Id"].Text()), type = i["Type"].Text(), label = i["Name"].Text("Untitled");
@@ -682,7 +698,7 @@ std::string DirectClient::Entry(const Json &i, bool wide) {
                                      : type == "Playlist" ? "playlist"
                                                           : "folder") +
                          "/" + id + "/" : path);
-  out += Tag("thumb", Artwork(i, wide ? "wide" : "poster")) +
+  out += Tag("logo", TitleLogo(i)) + Tag("thumb", Artwork(i, wide ? "wide" : "poster")) +
          Tag("backdrop", type=="TvChannel"?"":Artwork(i, "backdrop")) + Tag("plot", i["JF360Guide"].True()?i["JF360Now"].Text():Plain(i["Overview"].Text())) +
          Tag("year", i["ProductionYear"].Text()) +
          Tag("runtime", Number(i["RunTimeTicks"].Numeric() / 600000000.0));
@@ -864,7 +880,8 @@ std::string DirectClient::Details(const std::string &id, bool channel) {
   out += Tag("id", id) + Tag("type", type) + Tag("audiobook",type=="AudioBook"||audiobookIds.count(id)?"true":"false") + Tag("title", title) +
          Tag("plot", Plain(i["Overview"].Text("No description available."))) +
          Tag("poster", Artwork(i, type == "Episode" ? "wide" : "poster")) +
-         Tag("backdrop", Artwork(i, "backdrop"));
+         Tag("backdrop", Artwork(i, "backdrop")) + Tag("logo", TitleLogo(i)) +
+         Tag("detailart", Artwork(i, type == "Episode" ? "episode" : "backdrop"));
   out += Tag("duration", Decimal(i["RunTimeTicks"].Numeric() / 10000000.0)) +
          Tag("runtime", Number(i["RunTimeTicks"].Numeric() / 600000000.0)) +
          Tag("year", i["ProductionYear"].Text()) + Tag("rating", i["OfficialRating"].Text()) +
@@ -963,7 +980,7 @@ std::string DirectClient::Prepare(const std::string &route) {
       throw std::runtime_error("Choose a compatibility quality for server-rendered subtitles.");
   }
   Json profile(Json::Object);
-  profile["Name"] = Json("Jellyfin360 Direct compatibility");
+  profile["Name"] = Json("Jellyfin 360 compatibility");
   profile["MaxStreamingBitrate"] = Json::Num(Number(audio      ? 320000
                                                     : original ? 80000000
                                                                : bitrate + 192000));

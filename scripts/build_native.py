@@ -67,6 +67,9 @@ def main():
     if a.diagnose:
         print("XDK tools found. Full compilation is still needed to validate all libraries and platform targets.")
         return 0
+    from generate_embedded_skin import generate
+    if (a.source / "xbmc360/jellyfin360/EmbeddedSkin.h").read_text() != generate(a.source):
+        p.error("Embedded player skin is stale. Regenerate it and sync the prepared source before building.")
     source_sha=source_fingerprint(a.source.resolve())
     if os.name!="nt":
         output=(a.output or a.source.parent/"jellyfin360-native-build").resolve()

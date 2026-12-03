@@ -54,6 +54,7 @@ class DirectClient {
   std::string Directory(const std::string &path, int limit = 80);
   std::string Entry(const Json &item, bool wide = false);
   std::string Artwork(const Json &item, const std::string &shape);
+  std::string TitleLogo(const Json &item);
   std::string Home();
   std::string Details(const std::string &id, bool channel = false);
   std::string Related(const std::string &id);

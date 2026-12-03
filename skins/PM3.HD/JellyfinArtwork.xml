@@ -32,6 +32,15 @@
         <height>720</height>
         <texture>jf-hero-shade.png</texture>
       </control>
+      <control type="image">
+        <posx>92</posx>
+        <posy>355</posy>
+        <width>600</width>
+        <height>104</height>
+        <texture background="true">$INFO[Window(Home).Property(jf.artAlogo)]</texture>
+        <visible>[!IsEmpty(Window(Home).Property(jf.artAlogo))]</visible>
+        <aspectratio align="left" aligny="center">keep</aspectratio>
+      </control>
       <control type="label">
         <posx>92</posx>
         <posy>365</posy>
@@ -43,6 +52,7 @@
         <shadowcolor>b0000000</shadowcolor>
         <aligny>center</aligny>
         <wrapmultiline>true</wrapmultiline>
+        <visible>[IsEmpty(Window(Home).Property(jf.artAlogo))]</visible>
       </control>
       <control type="label">
         <posx>96</posx>
@@ -102,6 +112,15 @@
         <height>720</height>
         <texture>jf-hero-shade.png</texture>
       </control>
+      <control type="image">
+        <posx>92</posx>
+        <posy>355</posy>
+        <width>600</width>
+        <height>104</height>
+        <texture background="true">$INFO[Window(Home).Property(jf.artBlogo)]</texture>
+        <visible>[!IsEmpty(Window(Home).Property(jf.artBlogo))]</visible>
+        <aspectratio align="left" aligny="center">keep</aspectratio>
+      </control>
       <control type="label">
         <posx>92</posx>
         <posy>365</posy>
@@ -113,6 +132,7 @@
         <shadowcolor>b0000000</shadowcolor>
         <aligny>center</aligny>
         <wrapmultiline>true</wrapmultiline>
+        <visible>[IsEmpty(Window(Home).Property(jf.artBlogo))]</visible>
       </control>
       <control type="label">
         <posx>96</posx>

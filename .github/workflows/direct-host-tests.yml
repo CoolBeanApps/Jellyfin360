@@ -21,7 +21,12 @@ jobs:
           python3 scripts/prepare_direct.py --output work/native
           echo "JF360_SOURCE_ROOT=$PWD/work/native" >> "$GITHUB_ENV"
       - name: Direct API, native HTTP adapter, UI fetch, and saved-login tests
-        run: python3 -m unittest discover -s tests -v
+        run: |
+          python3 scripts/generate_embedded_skin.py --check
+          python3 scripts/validate_skin.py work/native
+          python3 scripts/test_ui_layout.py work/native
+          python3 scripts/test_music_layout.py work/native
+          python3 -m unittest discover -s tests -v
       - name: Player, rendering, music, and series regression checks
         run: |
           python3 scripts/test_native_playfile.py work/native

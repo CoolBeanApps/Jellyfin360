@@ -10,7 +10,7 @@ inline bool IsMediaPath(const std::string& p){return p.find("jf360_session=")!=s
 inline bool IsVideoPath(const std::string& p){return IsMediaPath(p)&&p.find("jf360_kind=video")!=std::string::npos;}
 inline bool IsCompatibilityPath(const std::string& p){return IsMediaPath(p)&&p.find("/stream.ts?")!=std::string::npos;}
 struct Item {
-  std::string label, path, thumb, plot, title, runtime, id, type, backdrop,resume,rating,genres,credits,series,episodeTitle,artist,album,seriesId,seasonId;
+  std::string label, path, thumb, plot, title, runtime, id, type, backdrop,logo,resume,rating,genres,credits,series,episodeTitle,artist,album,seriesId,seasonId;
   bool folder;
   int year, season, episode, playcount;
 };

@@ -332,6 +332,41 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
         self.assertEqual([s.get("id") for s in home.findall("section")], ["views", "resume", "movies", "shows", "nextup"])
         self.assertTrue(home.findall("showcase/slide"))
 
+    def test_title_logos_preserve_alpha_and_inherit_from_series(self):
+        original = copy.deepcopy(Fixture.movies[0])
+        episode = copy.deepcopy(Fixture.episodes[0])
+        try:
+            Fixture.movies[0]["ImageTags"]["Logo"] = "movie-logo-tag"
+            Fixture.episodes[0].update(ParentLogoItemId="series", ParentLogoImageTag="series-logo-tag")
+            movie = self.request("/v1/details.xml?id=movie")
+            logo = urlsplit(movie.findtext("logo"))
+            self.assertEqual(logo.path, "/jellyfin/Items/movie/Images/Logo")
+            q = parse_qs(logo.query)
+            self.assertEqual(q["Format"], ["Png"])
+            self.assertEqual(q["Tag"], ["movie-logo-tag"])
+            self.assertNotIn(TOKEN, logo.geturl())
+            listing = self.listing("jellyfin://folder/s1/")
+            inherited = listing.findtext("item/logo")
+            self.assertIn("/Items/series/Images/Logo?", inherited)
+            self.assertEqual(parse_qs(urlsplit(inherited).query)["Tag"], ["series-logo-tag"])
+            detail = self.request("/v1/details.xml?id=e1")
+            self.assertEqual(detail.findtext("logo"), inherited)
+            art = urlsplit(detail.findtext("detailart"))
+            self.assertEqual(art.path, "/jellyfin/Items/e1/Images/Primary")
+            self.assertEqual(parse_qs(art.query)["MaxWidth"], ["960"])
+            self.assertEqual(parse_qs(art.query)["MaxHeight"], ["540"])
+            home = self.request("/v1/home.xml")
+            self.assertTrue(any("/Items/movie/Images/Logo?" in e.findtext("logo", "") for e in home.findall("showcase/slide")))
+        finally:
+            Fixture.movies[0] = original
+            Fixture.episodes[0] = episode
+
+    def test_missing_title_logo_keeps_text_and_does_not_probe_images(self):
+        detail = self.request("/v1/details.xml?id=e2")
+        self.assertEqual(detail.findtext("logo"), "")
+        self.assertEqual(detail.findtext("title"), "Second episode")
+        self.assertFalse(any("/Images/Logo" in path for method, path, *_ in Fixture.records))
+
     def test_continue_watching_one_per_series(self):
         result = self.listing("jellyfin://resume/")
         self.assertEqual([i.findtext("id") for i in result.findall("item")], ["e2"])

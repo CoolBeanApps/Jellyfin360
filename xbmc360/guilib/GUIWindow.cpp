@@ -66,7 +66,7 @@ bool CGUIWindow::Load(const CStdString& strFileName, bool bContainsPath)
   TiXmlDocument document;document.Parse(embedded.c_str());
   if(document.Error()||!document.RootElement()){CLog::Log(LOGERROR,"Invalid embedded skin: %s",strFileName.c_str());return false;}
   m_coordsRes=HDTV_720p;
-  CLog::Log(LOGNOTICE,"Jellyfin360 Direct " JF360_VERSION " embedded skin: %s",strFileName.c_str());
+  CLog::Log(LOGNOTICE,"Jellyfin 360 " JF360_VERSION " embedded skin: %s",strFileName.c_str());
   return Load(document);
  }
 	RESOLUTION resToUse = INVALID;

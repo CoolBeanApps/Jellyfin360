@@ -27,6 +27,7 @@ pre=r'''
 #include <iostream>
 #include "tinyxml.h"
 #include "jellyfin360/PlaybackFeedback.h"
+#include "jellyfin360/Version.h"
 #define _snprintf snprintf
 std::map<std::string,std::string> properties;
 void Prop(const char* k,const std::string& v){properties[k]=v;}

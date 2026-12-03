@@ -10,6 +10,9 @@ from build_native import source_fingerprint
 
 
 def package(source, build, output):
+    from generate_embedded_skin import generate
+    if (source / "xbmc360/jellyfin360/EmbeddedSkin.h").read_text() != generate(source):
+        raise ValueError("Embedded player XML differs from the packaged skin. Regenerate and rebuild.")
     report_path = build / "build.json"
     executable = build / "Jellyfin360-Direct.xex"
     if not report_path.is_file() or not executable.is_file():

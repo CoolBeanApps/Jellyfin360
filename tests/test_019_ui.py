@@ -72,7 +72,7 @@ return false;}};
 int main(){Home h;const int size=sizeof(settingsOrder)/sizeof(settingsOrder[0]);for(int n=0;n<size;n++){int id=settingsOrder[n];h.m_settingsCategory=SettingsCategory(id);for(int direction=0;direction<2;direction++){h.m_pendingFocus=id;int step=direction?1:-1,next=n+step;while(next>=0&&next<size&&SettingsCategory(settingsOrder[next])!=h.m_settingsCategory)next+=step;assert(h.navigate(id,direction?ACTION_MOVE_DOWN:ACTION_MOVE_UP));assert(h.m_pendingFocus==(next>=0&&next<size?settingsOrder[next]:id));}assert(h.navigate(id,ACTION_MOVE_LEFT));assert(h.m_pendingFocus==1440+SettingsCategory(id));}for(int n=0;n<6;n++){assert(h.navigate(1440+n,ACTION_MOVE_RIGHT));assert(h.m_pendingFocus==settingsCategoryFirst[n]&&h.m_settingsCategory==n);}}
 ''')
   xml=E.parse(R/'skins/PM3.HD/Home.xml');group=xml.find('.//control[@id="1430"]');self.assertEqual(group.get('type'),'grouplist');self.assertEqual(group.findtext('pagecontrol'),'1431')
-  rows=group.findall('.//control[@type="button"]');self.assertEqual(len(rows),21)
+  rows=group.findall('.//control[@type="button"]');self.assertEqual(len(rows),20)
   self.assertEqual({(c.findtext('height'),c.findtext('font')) for c in rows},{('56','fontAction')})
   self.assertGreater(sum(float(c.findtext('height')) for c in group.findall('control')),float(group.findtext('height')))
 

@@ -194,6 +194,10 @@ bool CApplication::Create()
 	if(!g_settings.Load())
 		FatalErrorHandler(true);
 
+	// The Jellyfin artwork saver owns idle presentation, including old profiles.
+	g_guiSettings.SetInt("screensaver.time", 60);
+	g_guiSettings.SetString("screensaver.mode", "None");
+
 	// Load the langinfo to have user charset <-> utf-8 conversion
 	CStdString strLanguage = g_guiSettings.GetString("locale.language");
 	strLanguage[0] = toupper(strLanguage[0]);
@@ -1438,7 +1442,7 @@ namespace {
 void RenderJellyfinBuildLabel(){
  int window=g_windowManager.GetActiveWindow();if(window!=WINDOW_HOME&&window!=13705)return;
  CGUIFont* font=g_fontManager.GetFont("fontSmall");if(!font)return;
- const char* label="Jellyfin360 Direct " JF360_VERSION;vecText text;for(const char* c=label;*c;c++)text.push_back((unsigned char)*c);
+ const char* label="Jellyfin 360 " JF360_VERSION;vecText text;for(const char* c=label;*c;c++)text.push_back((unsigned char)*c);
  g_graphicsContext.SetRenderingResolution(g_graphicsContext.GetVideoResolution(),false);
  font->DrawText(g_graphicsContext.GetWidth()*0.94f,window==13705?g_graphicsContext.GetHeight()*0.958f:g_graphicsContext.GetHeight()*0.04f,0xffffffff,0xff000000,text,XBFONT_RIGHT,320);
 }

@@ -1,0 +1,18 @@
+{
+  "version": "0.22.0-dev.1",
+  "channel": "developer",
+  "package_sha256": "076e367617efe14f86ea5b30a9ef9ad91c3de0a87977e6c9f9825729abb389f3",
+  "package_bytes": 30491123,
+  "manifest_sha256": "8a2707ddb38b0cfafe17027e6e9f2b7be99a8a0baf09cf40bfbb2b49c5967dce",
+  "files": 408,
+  "all_file_hashes_verified": true,
+  "zip_crc_verified": true,
+  "xex_sha256": "5f12c3ececd737530892676e7a5e8000018f17645f5f4e22cda06e8793143fc1",
+  "helper_sha256": "dda450dd2d0051bc5a249b7163036e20edc21fc67cf5bc1f1ef02a2c1e87f0cf",
+  "actual_package_host_install": true,
+  "console_tested": false,
+  "private_files_preserved": true,
+  "deferred_helper_finalized": true,
+  "previous_main_backed_up": true,
+  "queued_installer": true
+}

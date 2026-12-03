@@ -5,10 +5,14 @@ R=pathlib.Path(__file__).resolve().parents[1];sys.path.insert(0,str(R/'scripts')
 from package_direct import package
 from build_native import source_fingerprint
 from make_update_manifest import make
+from generate_embedded_skin import generate, NAMES
 class PackagingTests(unittest.TestCase):
  def setup_package(self,root):
   source=root/'source';build=root/'native';source.mkdir();build.mkdir();(source/'xbmc360').mkdir();(source/'xbmc360/marker.cpp').write_text('// source pin\n')
   app=core.xex('native app');helper=core.xex('installer');(build/'Jellyfin360-Direct.xex').write_bytes(app);(build/'Jellyfin360-Updater.xex').write_bytes(helper);(source/'cacert.pem').write_bytes(b'certificate');(source/'theme').mkdir();(source/'theme/private.png').write_bytes(b'my theme');(source/'system').mkdir();(source/'system/mediasources.xml').write_bytes(b'private network sources');(source/'jellyfin360-direct.xml').write_bytes(b'private token')
+  skin=source/'skins/PM3.HD';skin.mkdir(parents=True)
+  for name in NAMES:(skin/name).write_text('<window/>')
+  embedded=source/'xbmc360/jellyfin360/EmbeddedSkin.h';embedded.parent.mkdir(parents=True);embedded.write_text(generate(source))
   report=dict(variant='direct-jellyfin',version=core.VERSION,channel='developer',updater_format=1,xex_sha256=core.sha(app),helper_sha256=core.sha(helper),source_sha256=source_fingerprint(source),console_tested=False);(build/'build.json').write_text(json.dumps(report));return source,build,root/core.PACKAGE
  def test_generated_package_has_updater_and_preserves_private_files(self):
   with tempfile.TemporaryDirectory() as d:
@@ -21,7 +25,7 @@ class PackagingTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d);source,build,out=self.setup_package(root)
    for name in ['PM3.HD','Confluence','Confluence Lite','Project Mayhem III']:
-    p=source/'skins'/name/'media/Textures.xpr';p.parent.mkdir(parents=True);p.write_bytes(b'packed interface graphics')
+    p=source/'skins'/name/'media/Textures.xpr';p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b'packed interface graphics')
    package(source,build,out)
    with zipfile.ZipFile(out) as z:
     textures=[n for n in z.namelist() if n.endswith('Textures.xpr')];self.assertEqual(textures,['Jellyfin360-Direct/skins/PM3.HD/media/Textures.xpr'])
@@ -41,7 +45,7 @@ class PackagingTests(unittest.TestCase):
     r=subprocess.run([sys.executable,str(R/'scripts/set_version.py'),version,'--channel',channel,'--source',str(root)],capture_output=True,text=True);self.assertEqual(r.returncode==0,ok,r.stdout+r.stderr)
  def test_unused_legacy_apple_panels_are_omitted_for_older_installers(self):
   with tempfile.TemporaryDirectory() as d:
-   source,build,out=self.setup_package(pathlib.Path(d));skin=source/'skins/PM3.HD';skin.mkdir(parents=True)
+   source,build,out=self.setup_package(pathlib.Path(d));skin=source/'skins/PM3.HD';skin.mkdir(parents=True,exist_ok=True)
    (skin/'script-Apple_Movie_Trailers-chooser.xml').write_text('<window/>');(skin/'Home.xml').write_text('<window/>')
    package(source,build,out)
    with zipfile.ZipFile(out) as z:
@@ -50,3 +54,8 @@ class PackagingTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    source,build,out=self.setup_package(pathlib.Path(d));media=source/'media';media.mkdir();(media/('a'*38+'.png')).write_bytes(b'image')
    with self.assertRaisesRegex(ValueError,'previous Xbox installers'):package(source,build,out)
+
+ def test_player_skin_mismatch_is_rejected_before_packaging(self):
+  with tempfile.TemporaryDirectory() as d:
+   source,build,out=self.setup_package(pathlib.Path(d));(source/'skins/PM3.HD/JellyfinControls.xml').write_text('<window><changed/></window>')
+   with self.assertRaisesRegex(ValueError,'Embedded player XML'):package(source,build,out)

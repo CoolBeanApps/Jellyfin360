@@ -85,7 +85,7 @@ bool ParseDirectory(const std::string& xml, const Config& config,
   for (const TiXmlElement* e=root->FirstChildElement("item");e;e=e->NextSiblingElement("item")) {
     if (parsed.size()>=200) {error="Too many directory items";return false;}
     Item i;i.label=Text(e,"label");i.path=Text(e,"path");i.thumb=Text(e,"thumb");i.plot=Text(e,"plot");
-    i.title=Text(e,"title");i.runtime=Text(e,"runtime");i.id=Text(e,"id");i.type=Text(e,"type");i.backdrop=Text(e,"backdrop");
+    i.title=Text(e,"title");i.runtime=Text(e,"runtime");i.id=Text(e,"id");i.type=Text(e,"type");i.backdrop=Text(e,"backdrop");i.logo=Text(e,"logo");
     i.artist=Text(e,"artist");i.album=Text(e,"album");
     i.seriesId=Text(e,"seriesid");i.seasonId=Text(e,"seasonid");
     i.resume=Text(e,"resume");i.rating=Text(e,"rating");i.genres=Text(e,"genres");i.credits=Text(e,"credits");i.series=Text(e,"series");i.episodeTitle=Text(e,"episodetitle");
@@ -95,6 +95,7 @@ bool ParseDirectory(const std::string& xml, const Config& config,
     if (i.label.empty()||i.path.empty()||i.path.size()>4096||i.label.size()>4096) {error="A directory item is incomplete";return false;}
     if (!(i.folder?Starts(i.path,"jellyfin://"):SameServer(config.server,i.path)&&IsMediaPath(i.path))) {error="Item URL is outside the Jellyfin server";return false;}
     if (!i.thumb.empty()&&!SameServer(config.server,i.thumb)) {error="Image URL is outside the Jellyfin server";return false;}
+    if (!i.logo.empty()&&!SameServer(config.server,i.logo)) {error="Logo URL is outside the Jellyfin server";return false;}
     if (!i.backdrop.empty()&&!SameServer(config.server,i.backdrop)) {error="Backdrop URL is outside the Jellyfin server";return false;}
     parsed.push_back(i);
   }

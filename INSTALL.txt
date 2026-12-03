@@ -1,4 +1,4 @@
-Jellyfin360 Direct 0.21.0-dev.2 (Developer)
+Unofficial Jellyfin 360 0.22.0-dev.1 (Developer)
 
 INSTALL
 Extract the ZIP and copy the complete Jellyfin360-Direct folder to your Xbox storage.
@@ -8,24 +8,16 @@ is needed. For an in-app update, select Developer in Settings > Connection & upd
 check for updates, then confirm the download. The installer restarts the app.
 
 THIS UPDATE
-- FATX fix: short temporary names prevent exceeding Xbox filename limits.
-- Six unused upstream Apple Trailers panels are omitted so old installers can
-  unpack this release. No Jellyfin feature or Jellyfin screen is removed.
-- Browse episodes: dark blurred backdrop, no scrollbars/instruction footer, and A
-  starts the selected episode at its resume point. Left returns to seasons.
-- Detail pages: synopsis, cast portraits and More like this scroll below play actions.
-- Player: Chapters for server chapter metadata, plus Audio when multiple tracks exist.
-  Switching audio preserves position, pause, quality and subtitle selection.
-- Audiobooks open in the audio player with resume and a Chapters button.
-- Preferred text subtitles preload quietly after playback starts and stay hidden
-  until selected. Other tracks load on demand. Picture subtitles require transcoding.
-- Movie libraries follow server grouping and add an All/#/A-Z strip above the grid.
-- Settings show options only for the selected category, with full-size scroll rows.
-- No built-in Jellyfin logo. Appearance > App logo: Server, custom PNG, or Hidden.
-  Server branding supports same-server PNG logo references in supported web CSS rules.
-  USB PNGs: RGB/RGBA, 8-bit, non-interlaced, 1024 x 1024 maximum and up to 2 MB.
-- Existing skip-intro support uses Jellyfin media segments or named intro chapters.
-  No additional intro-plugin integration is included in this version.
+- Episode detail artwork in the upper right, faded at the left and bottom.
+- Jellyfin title logos on home, details, player and artwork screensaver; text fallback.
+- Episode name below the player logo. Live TV station headers remain separate.
+- Soft season-browser edges; More like this matches the home movie poster shape.
+- Plain settings rows, no route into XBMC settings, and a corrected version footer.
+- XBMC screensaver Off, timeout 60 minutes, including existing saved profiles.
+  The app's own paused artwork screensaver remains available.
+- Video Chapters button removed; timeline markers and skip-intro data retained.
+  Audiobook chapters remain. Audio-track selection uses a waveform icon.
+- Retains prior resume, subtitles, Live TV, anonymous updates and FATX installer fixes.
 
 UPDATES AND RECOVERY
 Official selects stable releases only. Developer selects prereleases only.

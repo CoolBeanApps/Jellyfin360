@@ -1,8 +1,33 @@
-# Jellyfin360 Direct 0.21.0-dev.2
+# Unofficial Jellyfin 360 0.22.0-dev.1
 
 Unofficial native Xbox 360 Jellyfin client. It connects directly to Jellyfin and checks GitHub directly for app updates. No bridge or companion service is required on ZimaOS.
 
 This is a Developer build. Both the client and standalone Xbox updater have been compiled with the Xbox 360 XDK. Physical console playback, GitHub TLS and installer/restart testing remain unverified. See VALIDATION.md.
+
+## 0.22 developer update
+
+Episode details use the episode's own artwork in the upper right, feathered into a
+dark background. Playback information and resume/restart/next/browse controls stay
+on the left. Season browsing keeps its blurred backdrop with a soft fullscreen
+vignette instead of a hard panel. More like this uses the same 2:3 poster geometry
+as Recently Added Movies.
+
+Jellyfin title-logo PNGs replace text headings on home heroes, detail screens,
+player headers and the artwork screensaver. Episodes inherit the server's parent
+series logo. Aspect ratios and transparency are preserved. Missing logo metadata
+keeps a readable text title; no additional logo service or bridge is required.
+The episode name appears beneath the logo in the player.
+
+Settings use plain text rows and narrow focus indicators, without persistent tiles.
+The route into XBMC's settings is removed. XBMC's own screensaver is forced Off with
+its timeout at 60 minutes after loading existing profiles. The app's separate paused
+artwork screensaver preferences remain unchanged.
+
+The video Chapters button is removed; chapter dots, chapter labels and skip-intro
+metadata remain. Audiobook chapters remain available. The audio-track control uses
+a waveform icon and retains its existing playback-state handling. Both visible
+version labels use the compiled version. User-facing branding is Jellyfin 360;
+existing installation-folder, package and update identifiers remain compatible.
 
 ## FATX installer correction in 0.21.0-dev.2
 
@@ -33,7 +58,7 @@ Scrollbars and the instruction footer are removed. Selecting an episode starts i
 its current resume position. Cast portraits and More like this appear inline below
 the detail page's playback actions; the redundant section-tab buttons are removed.
 
-Chapters remain available from the player and now also work for audiobooks. Chapter
+In 0.21 Chapters were available from the video player and audiobooks. In 0.22 the video button is removed; audiobook navigation remains. Chapter
 metadata is read from the item and its media source. Audiobook items open as audio,
 keep their resume position, and do not queue the entire music library.
 

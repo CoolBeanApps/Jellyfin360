@@ -81,7 +81,7 @@ DWORD WINAPI ReportWorker(LPVOID) {
     long status = 0;
     if (!JF360::DirectFetch(r.config, r.route, response, error, status, 8))
       CLog::Log(LOGWARNING,
-                "Jellyfin360 Direct: watch progress report failed; server progress may lag.");
+                "Jellyfin 360: watch progress report failed; server progress may lag.");
   }
   return 0;
 }

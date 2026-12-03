@@ -755,30 +755,39 @@
       <align>center</align>
       <scroll>true</scroll>
     </control>
+    <control type="image">
+      <posx>74</posx>
+      <posy>40</posy>
+      <width>440</width>
+      <height>88</height>
+      <texture background="true">$INFO[Window(Home).Property(jf.playlogo)]</texture>
+      <visible>[!StringCompare(Window(Home).Property(jf.livetv),1)] + [!IsEmpty(Window(Home).Property(jf.playlogo))]</visible>
+      <aspectratio align="left" aligny="center">keep</aspectratio>
+    </control>
     <control type="label">
-      <posx>684</posx>
-      <posy>48</posy>
-      <width>520</width>
-      <height>44</height>
+      <posx>74</posx>
+      <posy>40</posy>
+      <width>600</width>
+      <height>88</height>
       <label>$INFO[Window(Home).Property(jf.playtitle)]</label>
       <font>font18b</font>
       <textcolor>fff4f4f7</textcolor>
       <shadowcolor>b0000000</shadowcolor>
       <aligny>center</aligny>
-      <align>right</align>
-      <visible>!StringCompare(Window(Home).Property(jf.livetv),1)</visible>
+      <align>left</align>
+      <visible>[!StringCompare(Window(Home).Property(jf.livetv),1)] + [IsEmpty(Window(Home).Property(jf.playlogo))]</visible>
     </control>
     <control type="label">
-      <posx>644</posx>
-      <posy>96</posy>
-      <width>560</width>
+      <posx>74</posx>
+      <posy>138</posy>
+      <width>720</width>
       <height>36</height>
       <label>$INFO[Window(Home).Property(jf.playepisode)]</label>
       <font>fontSmall</font>
       <textcolor>fff4f4f7</textcolor>
       <shadowcolor>b0000000</shadowcolor>
       <aligny>center</aligny>
-      <align>right</align>
+      <align>left</align>
       <visible>!StringCompare(Window(Home).Property(jf.livetv),1)</visible>
     </control>
     <control type="image">
@@ -867,23 +876,6 @@
         <scroll>true</scroll>
       </control>
     </control>
-    <control type="button" id="7">
-      <posx>710</posx>
-      <posy>601</posy>
-      <width>178</width>
-      <height>48</height>
-      <label>Chapters</label>
-      <font>font12</font>
-      <textcolor>fff4f4f7</textcolor>
-      <focusedcolor>fff4f4f7</focusedcolor>
-      <onleft>3</onleft>
-      <onright>5</onright>
-      <onup>20</onup>
-      <ondown>7</ondown>
-      <visible>StringCompare(Window(Home).Property(jf.haschapters),1)</visible>
-      <texturefocus border="8" colordiffuse="ff343440">jf-button-focus.png</texturefocus>
-      <texturenofocus border="8">jf-button.png</texturenofocus>
-    </control>
     <control type="button" id="8">
       <posx>470</posx>
       <posy>434</posy>
@@ -904,23 +896,47 @@
       <visible>StringCompare(Window(Home).Property(jf.livetv),1)</visible>
     </control>
     <control type="button" id="9">
-      <posx>900</posx>
-      <posy>601</posy>
-      <width>106</width>
-      <height>48</height>
-      <label>Audio</label>
+      <posx>918</posx>
+      <posy>593</posy>
+      <width>64</width>
+      <height>64</height>
+      <label />
       <font>fontDetail</font>
       <textcolor>fff4f4f7</textcolor>
       <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
       <align>center</align>
       <aligny>center</aligny>
-      <onleft>7</onleft>
+      <onleft>3</onleft>
       <onright>5</onright>
       <onup>20</onup>
       <ondown>20</ondown>
       <visible>StringCompare(Window(Home).Property(jf.multiaudio),1)</visible>
-      <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
-      <texturenofocus border="8">jf-button.png</texturenofocus>
+      <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-clear.png</texturefocus>
+      <texturenofocus border="8">jf-clear.png</texturenofocus>
+    </control>
+    <control type="image">
+      <posx>932</posx>
+      <posy>607</posy>
+      <width>36</width>
+      <height>36</height>
+      <texture colordiffuse="ffffffff">jf-icon-waveform.png</texture>
+      <visible>StringCompare(Window(Home).Property(jf.multiaudio),1) + !Control.HasFocus(9)</visible>
+    </control>
+    <control type="image">
+      <posx>932</posx>
+      <posy>607</posy>
+      <width>36</width>
+      <height>36</height>
+      <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-icon-waveform.png</texture>
+      <visible>StringCompare(Window(Home).Property(jf.multiaudio),1) + Control.HasFocus(9)</visible>
+    </control>
+    <control type="image">
+      <posx>930</posx>
+      <posy>657</posy>
+      <width>40</width>
+      <height>3</height>
+      <texture colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-white.png</texture>
+      <visible>StringCompare(Window(Home).Property(jf.multiaudio),1) + Control.HasFocus(9)</visible>
     </control>
   </controls>
   <animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>

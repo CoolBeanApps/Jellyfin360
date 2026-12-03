@@ -45,7 +45,7 @@ int main(){ChooseChapter();assert(selected==1&&sought==7200);sought=-1;choice=-1
   xml=E.parse(R/'skins/PM3.HD/Home.xml');g=xml.find('.//control[@id="1900"]')
   self.assertFalse(g.findall('.//pagecontrol'));self.assertFalse(g.findall('.//control[@type="scrollbar"]'))
   self.assertNotIn('A: episode details',E.tostring(g,encoding='unicode'))
-  self.assertTrue(all('seasons' in c.findtext('visible','') for c in xml.getroot().findall('controls/control')[:4]))
+  self.assertTrue(all('seasons' in c.findtext('visible','') for c in [c for c in xml.getroot().findall('controls/control') if c.findtext('texture') in ['jf-hero-shade.png', '$INFO[Window(Home).Property(jf.backdrop)]', '$INFO[Window(Home).Property(jf.themebackground)]']]))
   source=(R/'xbmc360/guilib/windows/GUIWindowHome.cpp').read_text();browse=function(source,'void CGUIWindowHome::Browse(')
   self.assertLess(browse.index('CaptureSeasonBackdrop'),browse.index('JF360::Request'))
   self.assertIn('RenderSeasonBackdrop()',function(source,'void CGUIWindowHome::Render('))
@@ -56,7 +56,7 @@ int main(){ChooseChapter();assert(selected==1&&sought==7200);sought=-1;choice=-1
   detail=xml.find('.//control[@id="1340"]');self.assertEqual(detail.get('type'),'grouplist')
   for id in [1301,1336,1337]:self.assertIsNotNone(detail.find('.//control[@id="%s"]'%id))
   settings=xml.find('.//control[@id="1400"]');self.assertFalse(settings.findall('control[@type="label"]'))
-  groups=settings.findall('control[@id="1430"]/control');self.assertEqual(len(groups),21)
+  groups=settings.findall('control[@id="1430"]/control');self.assertEqual(len(groups),20)
   self.assertTrue(all('jf.settingscategory' in g.findtext('visible','') for g in groups))
   self.assertNotEqual(settings.findtext('control[@id="1440"]/font'),settings.findtext('.//control[@id="1401"]/font'))
 
@@ -64,7 +64,7 @@ int main(){ChooseChapter();assert(selected==1&&sought==7200);sought=-1;choice=-1
   xml=E.parse(R/'skins/PM3.HD/Home.xml');bar=xml.find('.//control[@id="2000"]')
   self.assertEqual([c.findtext('label') for c in bar.findall('control')],['All','#']+list('ABCDEFGHIJKLMNOPQRSTUVWXYZ'))
   player=E.parse(R/'skins/PM3.HD/JellyfinControls.xml')
-  self.assertEqual(player.findtext('.//control[@id="7"]/label'),'Chapters');self.assertEqual(player.findtext('.//control[@id="9"]/label'),'Audio')
+  self.assertIsNone(player.find('.//control[@id="7"]'));self.assertEqual(player.findtext('.//control[@id="9"]/label'),'')
   native=(R/'xbmc360/guilib/windows/GUIWindowHome.cpp').read_text();self.assertNotIn('Use Jellyfin logo',native)
   for name in ['Home.xml','JellyfinControls.xml','JellyfinArtwork.xml','JellyfinLiveFavorites.xml','JellyfinIntro.xml']:
    self.assertNotIn('jf-mark.png',(R/'skins/PM3.HD'/name).read_text())

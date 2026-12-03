@@ -1,4 +1,29 @@
-# FATX validation for 0.21.0-dev.2
+# Validation for 0.22.0-dev.1
+
+This release changes presentation and branding. It does not claim improved decoder
+performance or Xbox frame rates. No physical Xbox is attached.
+
+Production C++ API tests cover own-title and inherited-series logos, transparent PNG
+requests, logo metadata in home/showcase/episode lists/details, text fallback without
+extra image probes, and episode-specific 960 x 540 artwork requests. Skin checks cover
+aspect-ratio-preserving logos, alpha-mask endpoints, recommendation poster geometry,
+settings navigation and removal of the legacy settings route and video chapter button.
+Embedded player XML is regenerated from the same reviewed skin source.
+
+The complete existing media, renderer, audio/music, subtitle, series, diagnostics, TLS,
+update verification, FATX path and interrupted-installer regressions remain required.
+Native compile and final package results are recorded in VERIFICATION.json and
+build.json. The final ZIP is checked against its manifest and through the production
+queued installer, including the previous release's package as an upgrade baseline.
+
+Console checks still required: title-logo loading and GPU alpha compositing, long
+synopsis scrolling, controller focus in the revised layouts, screenshots, boot with
+an existing plasma-screensaver profile, artwork saver transitions, playback A/V,
+GitHub HTTPS and installer restart. Previous real Jellyfin 12.4 integration reports
+are retained as historical evidence; those server tests were not repeated for this
+presentation update.
+
+## Prior FATX validation for 0.21.0-dev.2
 
 The 0.21 dev.1 ZIP reproduces a staging failure with a 42-byte filesystem adapter:
 script-Apple_Movie_Trailers-chooser.xml.part is 44 bytes. Five tiny files separate
