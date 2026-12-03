@@ -24,7 +24,7 @@ void Hash::Add(const void* p,size_t n){Require(mbedtls_sha256_update_ret(&contex
 std::string Hash::Finish(){unsigned char bytes[32];Require(mbedtls_sha256_finish_ret(&context,bytes)==0,"Checksum verification failed.");const char* hex="0123456789abcdef";std::string r;for(int n=0;n<32;++n){r+=hex[bytes[n]>>4];r+=hex[bytes[n]&15];}return r;}
 std::string Store::Full(const std::string& rel) const {
  Require(!rel.empty()&&rel[0]!='/'&&rel.find_first_of("\\:\r\n") ==std::string::npos,"Invalid installer storage path.");
- size_t at=0;while(at<rel.size()){size_t e=rel.find('/',at);std::string part=rel.substr(at,e-at);Require(!part.empty()&&part!="."&&part!="..","Invalid installer storage path.");if(e==std::string::npos)break;at=e+1;}
+ size_t at=0;while(at<rel.size()){size_t e=rel.find('/',at);std::string part=rel.substr(at,e-at);Require(!part.empty()&&part!="."&&part!="..","Invalid installer storage path.");if(part.size()>42)throw std::runtime_error("Update filename exceeds the Xbox storage limit: "+part);if(e==std::string::npos)break;at=e+1;}
  std::string out=root;if(!out.empty()&&out[out.size()-1]!='/'&&out[out.size()-1]!='\\')out+='/';out+=rel;
 #ifdef _XBOX
  for(size_t n=0;n<out.size();++n)if(out[n]=='/')out[n]='\\';

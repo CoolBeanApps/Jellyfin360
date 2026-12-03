@@ -28,6 +28,7 @@ def make(package,output):
   for entry in z.infolist():
    if not entry.filename.startswith(prefix):raise ValueError('Unexpected archive root.')
    name=entry.filename[len(prefix):]
+   if len(name.rsplit("/",1)[-1].encode("utf-8"))+5>42:raise ValueError("Filename cannot be staged by previous Xbox installers: "+name)
    if not safe(name) or name.lower() in seen or entry.is_dir():raise ValueError('Unsafe or duplicate update filename: '+name)
    seen.add(name.lower());h=hashlib.sha256()
    with z.open(entry) as stream:

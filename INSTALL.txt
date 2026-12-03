@@ -1,4 +1,4 @@
-Jellyfin360 Direct 0.21.0-dev.1 (Developer)
+Jellyfin360 Direct 0.21.0-dev.2 (Developer)
 
 INSTALL
 Extract the ZIP and copy the complete Jellyfin360-Direct folder to your Xbox storage.
@@ -8,6 +8,9 @@ is needed. For an in-app update, select Developer in Settings > Connection & upd
 check for updates, then confirm the download. The installer restarts the app.
 
 THIS UPDATE
+- FATX fix: short temporary names prevent exceeding Xbox filename limits.
+- Six unused upstream Apple Trailers panels are omitted so old installers can
+  unpack this release. No Jellyfin feature or Jellyfin screen is removed.
 - Browse episodes: dark blurred backdrop, no scrollbars/instruction footer, and A
   starts the selected episode at its resume point. Left returns to seasons.
 - Detail pages: synopsis, cast portraits and More like this scroll below play actions.
@@ -41,3 +44,11 @@ embedded text captions, selected audio, frame-rate preservation, audiobook MP3 o
 and Live TV favorites/search/guide/channel changes. Host FFmpeg decodes the outputs.
 No physical Xbox is attached. Visual rendering, controller feel, console A/V, FATX,
 USB speed, Xbox HTTPS and the installer relaunch still need console verification.
+
+STUCK ON THE PREVIOUS UPDATE
+Keep jf360-update and jellyfin360-update.log. The separate FATX recovery ZIP contains
+a fixed Jellyfin360-Updater.xex. After exiting to the dashboard, copy it beside the
+existing default.xex, replacing the temporary updater XEX if present. Launch that XEX
+from the same app folder. It finishes the already-downloaded package. Then check the
+Developer channel for 0.21.0-dev.2. Do not copy only default.xex or run recovery from
+an unrelated folder. Do not delete transaction/backup files during recovery.

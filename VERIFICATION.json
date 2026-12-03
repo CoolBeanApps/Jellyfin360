@@ -1,15 +1,15 @@
 {
-  "version": "0.21.0-dev.1",
+  "version": "0.21.0-dev.2",
   "channel": "developer",
   "native_compile": true,
   "native_units": 1847,
   "helper_native_units": 13,
-  "host_tests_passed": 150,
+  "host_tests_passed": 155,
   "player_regression_scripts_passed": 13,
   "ui_layout_checks": true,
-  "source_sha256": "b0b009309231167eb5172ef45abaf047d72274cd230d7c0e25b0c3dce997db79",
-  "xex_sha256": "b6497e0b8ae92ca6b24af4ffe19c09483d43303eaf788c6703d84bc95850b7ad",
-  "helper_sha256": "6cd5cba6cda1836d903b785b70424ee99ac300215875b359fd920dd5fa70b5a1",
+  "source_sha256": "136dd7ba5ddc50587b2e382891443ad42c6546ba8727d82a9765701ca5f2aeb3",
+  "xex_sha256": "8934150db2a78c0d61cc5e3d66be6d6f43b9add02ae04a017c5a754efed59fcf",
+  "helper_sha256": "ed6792c706a23f98fa0b6f77e51e95594c64401437865b0c3cf117f669dbb50e",
   "physical_xbox_tested": false,
   "tests_include": [
     "same-device repeated diagnostics",
@@ -55,9 +55,15 @@
     "inline cast and similar sections",
     "server or USB logo and no built-in logo fallback",
     "real Jellyfin 12.4 selected Spanish 880 Hz track and 24000/1001 output",
-    "real Jellyfin audiobook MP3 output and chapter metadata"
+    "real Jellyfin audiobook MP3 output and chapter metadata",
+    "FATX temporary filename overflow reproduced on dev.1 package",
+    "42-byte storage components enforced in production on host and Xbox",
+    "long final filename staging cleanup retry and installation",
+    "legacy-helper-compatible package with unused Apple Trailers XML omitted",
+    "previous 0.20 installer with FATX path adapter installs corrective package"
   ],
-  "package_validation": "docs/PACKAGE-VALIDATION-0.21.0-dev.1.json",
+  "package_validation": "docs/PACKAGE-VALIDATION-0.21.0-dev.2.json",
   "real_jellyfin_media_validation": "docs/MEDIA-VALIDATION-0.21.0-dev.1.json",
-  "real_jellyfin_live_validation": "docs/LIVE-TV-VALIDATION-0.21.0-dev.1.json"
+  "real_jellyfin_live_validation": "docs/LIVE-TV-VALIDATION-0.21.0-dev.1.json",
+  "fatx_filesystem_enforced_on_host": true
 }

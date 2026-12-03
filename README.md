@@ -1,8 +1,30 @@
-# Jellyfin360 Direct 0.21.0-dev.1
+# Jellyfin360 Direct 0.21.0-dev.2
 
 Unofficial native Xbox 360 Jellyfin client. It connects directly to Jellyfin and checks GitHub directly for app updates. No bridge or companion service is required on ZimaOS.
 
 This is a Developer build. Both the client and standalone Xbox updater have been compiled with the Xbox 360 XDK. Physical console playback, GitHub TLS and installer/restart testing remain unverified. See VALIDATION.md.
+
+## FATX installer correction in 0.21.0-dev.2
+
+The old extractor appended `.part` to valid 39-42 byte filenames, exceeding FATX's
+42-byte component limit. In 0.21 dev.1 the first such file followed five small images
+after jf-square-fallback.png. This was missed by the original host filesystem checks.
+
+Long names now use short hash-based temporary names in a separate staging directory.
+All updater storage paths enforce the FATX component limit on both console and host.
+Cleanup/retry uses the same safe naming. File-creation errors include the failing path.
+
+The release omits six unused upstream Apple Movie Trailers Python-plugin XML panels,
+so the already-installed old helper can unpack this corrective release too. Packaging
+and manifest generation reject filenames that would exceed 42 bytes with the old
+helper's suffix. Jellyfin features and UI files remain included.
+
+If the old installer is already stuck with dev.1 downloaded, the separate FATX recovery
+installer can finish that existing package: exit to the dashboard, put the supplied
+Jellyfin360-Updater.xex beside default.xex in the existing Jellyfin360-Direct folder,
+and launch it from that folder. Keep jf360-update and the update log. It finishes the
+already-downloaded version; afterward use the Developer channel to install dev.2.
+Do not launch the recovery XEX from a separate USB folder without the queued update.
 
 ## 0.21 developer update
 

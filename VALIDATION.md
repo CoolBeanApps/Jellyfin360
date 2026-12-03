@@ -1,3 +1,24 @@
+# FATX validation for 0.21.0-dev.2
+
+The 0.21 dev.1 ZIP reproduces a staging failure with a 42-byte filesystem adapter:
+script-Apple_Movie_Trailers-chooser.xml.part is 44 bytes. Five tiny files separate
+this entry from jf-square-fallback.png. The progress display is throttled, so the
+last displayed filename need not identify the failing operation. This reproduces a
+filesystem compatibility failure, not a measurement of a physical console freeze.
+
+Production Store::Full now enforces 42-byte components on host and Xbox. Tests cover
+long final filenames up to 42 bytes, short reserved temporary paths, installation,
+cleanup, interrupted staging retry, package omission of unused legacy panels and
+rejection of unsafe package names. Existing fault-injection and rollback tests remain.
+The fixed production updater stages the original 0.21 dev.1 archive under those limits.
+The corrective package is also installed with the actual 0.20 source plus a 42-byte
+host filesystem adapter, proving old-helper package compatibility in that model.
+
+Native client and standalone installer compile; host tests and clean GitHub CI pass.
+No physical Xbox is attached. The user's actual console freeze has not been replayed
+on hardware. The updater remains synchronous for local disk operations; this change
+repairs the reproduced filename bug and does not claim to solve all storage stalls.
+
 # Validation for 0.21.0-dev.1
 
 The native PowerPC client (1,847 source units) and standalone installer (13 units)

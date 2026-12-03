@@ -44,7 +44,7 @@ std::map<std::string,Entry> Catalog(FILE* f,const Manifest& m) {
 }
 struct Inflater {z_stream stream;bool initialized;Inflater():initialized(false){std::memset(&stream,0,sizeof(stream));}~Inflater(){if(initialized)inflateEnd(&stream);}};
 void Extract(Store& s,FILE* archive,const Entry& e,const File& expected,Progress& progress,unsigned base,unsigned total) {
- const std::string temp="jf360-update/stage/"+e.name+".part",final="jf360-update/stage/"+e.name;s.Parents(temp);Handle out(std::fopen(s.Full(temp).c_str(),"wb"));Need(out.f!=NULL,"Cannot create staged update file.");Hash hash;unsigned crc=(unsigned)crc32(0L,Z_NULL,0),produced=0,remaining=e.packed;unsigned char input[32768],output[32768];Seek(archive,e.begin);Inflater z;if(e.method==8){Need(inflateInit2(&z.stream,-MAX_WBITS)==Z_OK,"Cannot initialize update decompression.");z.initialized=true;}
+ const std::string temp=StagingTemporaryPath(expected),final="jf360-update/stage/"+e.name;Need(progress.Report("Verifying "+e.name,base,total),"Update cancelled.");s.Parents(temp);Handle out(std::fopen(s.Full(temp).c_str(),"wb"));Need(out.f!=NULL,("Cannot create staged update file: "+temp).c_str());Hash hash;unsigned crc=(unsigned)crc32(0L,Z_NULL,0),produced=0,remaining=e.packed;unsigned char input[32768],output[32768];Seek(archive,e.begin);Inflater z;if(e.method==8){Need(inflateInit2(&z.stream,-MAX_WBITS)==Z_OK,"Cannot initialize update decompression.");z.initialized=true;}
  bool ended=false;
  while(remaining || (e.method==8&&!ended)){
   unsigned n=std::min(remaining,(unsigned)sizeof(input));if(n){Read(archive,input,n);remaining-=n;}
@@ -67,6 +67,12 @@ void ValidateXex(Store& s,const std::string& path) {
 }
 }
 void ValidateExecutable(Store& s,const std::string& path){ValidateXex(s,path);}
+std::string StagingTemporaryPath(const File& f){
+ size_t slash=f.path.rfind('/');size_t name=slash==std::string::npos?f.path.size():f.path.size()-slash-1;
+ if(name+5<=42)return "jf360-update/stage/"+f.path+".part";
+ // Dedicated directory avoids colliding with another manifest file's final path.
+ return "jf360-update/partial/"+f.sha256.substr(0,32)+".part";
+}
 void StagePackage(Store& s,const Manifest& m,Progress& p) {
  Need(s.Size("jf360-update/package.zip")==m.packageSize&&s.Checksum("jf360-update/package.zip",&p,"Checking downloaded archive")==m.packageSha256,"Downloaded update failed SHA-256 verification.");Need(s.FreeSpace()>=(unsigned long long)m.unpackedSize+16U*1024*1024,"Not enough free storage to unpack the update.");Handle archive(std::fopen(s.Full("jf360-update/package.zip").c_str(),"rb"));Need(archive.f!=NULL,"Downloaded update is missing.");std::map<std::string,Entry> entries=Catalog(archive.f,m);unsigned done=0;
  for(size_t n=0;n<m.files.size();++n){Extract(s,archive.f,entries.find(m.files[n].path)->second,m.files[n],p,done,m.unpackedSize);done+=m.files[n].size;}
@@ -76,5 +82,5 @@ void ValidateStaged(Store& s,const Manifest& m,Progress& p) {
  unsigned done=0;for(size_t n=0;n<m.files.size();++n){const File& f=m.files[n];std::string path="jf360-update/stage/"+f.path;Need(s.Matches(path,f,&p,"Checking "+f.path,done,m.unpackedSize),"Staged update file failed verification.");done+=f.size;if((f.path.size()>4&&f.path.substr(f.path.size()-4)==".xex")||f.path=="system/jf360-installer.bin")ValidateXex(s,path);}
  Json info=Json::Parse(s.Read("jf360-update/stage/release-info.json",4096));Need(info["product"].Text()==PRODUCT&&info["version"].Text()==m.version&&info["channel"].Text()==ChannelId(m.channel)&&info["updater_format"].Text()=="1","Compiled package does not match the selected release.");
 }
-void ClearStaged(Store& s,const Manifest& m){for(size_t n=0;n<m.files.size();++n){const std::string p="jf360-update/stage/"+m.files[n].path;s.Remove(p+".part");s.Remove(p);}}
+void ClearStaged(Store& s,const Manifest& m){for(size_t n=0;n<m.files.size();++n){const std::string p="jf360-update/stage/"+m.files[n].path;s.Remove(StagingTemporaryPath(m.files[n]));s.Remove(p);}}
 } }

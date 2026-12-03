@@ -228,3 +228,38 @@ class UpdateTests(unittest.TestCase):
     root,files,old,keep,m=self.prepared(d);self.probe('install',d,env={'JF360_CUT_AT':'8'},code=99)
     env=os.environ.copy();env.update(ASAN_OPTIONS='detect_leaks=0',JF360_CUT_AT=str(cut));r=subprocess.run([str(self.exe),'recover',d],env=env,capture_output=True,text=True);self.assertIn(r.returncode,[0,99],r.stderr)
     self.probe('recover',d);self.assert_old(root,old,keep)
+
+ def test_storage_paths_also_enforce_fatx_component_limit(self):
+  self.probe('storage-path','media/'+'a'*42)
+  too_long=self.probe('storage-path','media/'+'a'*43,code=1)
+  self.assertIn('Xbox storage limit',too_long.stderr)
+  self.probe('storage-path','skins/PM3.HD/script-Apple_Movie_Trailers-chooser.xml.part',code=1)
+
+ def long_name_fixture(self,d):
+  root,files,old,keep,m=fixture(d)
+  for name in ['script-Apple_Movie_Trailers-chooser.xml','a'*38+'.png','b'*37+'.png']:
+   files['skins/PM3.HD/'+name]=('complete '+name).encode()
+  with zipfile.ZipFile(root/'jf360-update/package.zip','w',zipfile.ZIP_DEFLATED) as z:
+   for name,data in files.items():z.writestr('Jellyfin360-Direct/'+name,data)
+  m.update(package_size=(root/'jf360-update/package.zip').stat().st_size,package_sha256=sha((root/'jf360-update/package.zip').read_bytes()),unpacked_size=sum(map(len,files.values())),files=[dict(path=p,size=len(b),sha256=sha(b)) for p,b in files.items()])
+  (root/'jf360-update/manifest.json').write_text(json.dumps(m));return root,files,old,keep,m
+
+ def test_long_final_names_use_short_temp_paths_and_install(self):
+  with tempfile.TemporaryDirectory() as d:
+   root,files,old,keep,m=self.long_name_fixture(d)
+   result=self.probe('stage',d,env={'JF360_TRACE_EVENTS':'1'})
+   partials=[line.split('stage ',1)[1] for line in result.stderr.splitlines() if line.startswith('stage jf360-update/partial/')]
+   self.assertEqual(len(partials),3)
+   self.assertTrue(all(len(path.rsplit('/',1)[-1])==37 for path in partials))
+   self.probe('ready',d);self.probe('install',d);self.probe('finalize',d)
+   for path,data in dict(files,**keep).items():self.assertEqual((root/path).read_bytes(),data,path)
+   self.probe('begin',d)
+
+ def test_long_temp_cleanup_and_interrupted_staging_retry(self):
+  with tempfile.TemporaryDirectory() as d:
+   root,files,old,keep,m=self.long_name_fixture(d)
+   self.probe('stage',d,env={'JF360_CUT_AT':'1'},code=99);self.probe('stage',d)
+   row=next(f for f in m['files'] if 'chooser.xml' in f['path'])
+   leftover=root/'jf360-update/partial'/(row['sha256'][:32]+'.part');leftover.write_bytes(b'partial')
+   self.probe('clear-staged',d);self.assertFalse(leftover.exists())
+   self.assertFalse((root/'jf360-update/stage'/row['path']).exists());self.assert_old(root,old,keep)

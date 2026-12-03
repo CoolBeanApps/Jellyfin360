@@ -39,3 +39,14 @@ class PackagingTests(unittest.TestCase):
    root=pathlib.Path(d);(root/'xbmc360/jellyfin360').mkdir(parents=True)
    for version,channel,ok in [('1.2.3','official',True),('1.2.3-dev.2','developer',True),('1.2.3','developer',False),('1.2.3-dev.2','official',False),('1.2.3-dev.01','developer',False)]:
     r=subprocess.run([sys.executable,str(R/'scripts/set_version.py'),version,'--channel',channel,'--source',str(root)],capture_output=True,text=True);self.assertEqual(r.returncode==0,ok,r.stdout+r.stderr)
+ def test_unused_legacy_apple_panels_are_omitted_for_older_installers(self):
+  with tempfile.TemporaryDirectory() as d:
+   source,build,out=self.setup_package(pathlib.Path(d));skin=source/'skins/PM3.HD';skin.mkdir(parents=True)
+   (skin/'script-Apple_Movie_Trailers-chooser.xml').write_text('<window/>');(skin/'Home.xml').write_text('<window/>')
+   package(source,build,out)
+   with zipfile.ZipFile(out) as z:
+    self.assertIn('Jellyfin360-Direct/skins/PM3.HD/Home.xml',z.namelist());self.assertFalse(any('Apple_Movie_Trailers' in name for name in z.namelist()))
+ def test_release_package_rejects_names_that_break_installed_helpers(self):
+  with tempfile.TemporaryDirectory() as d:
+   source,build,out=self.setup_package(pathlib.Path(d));media=source/'media';media.mkdir();(media/('a'*38+'.png')).write_bytes(b'image')
+   with self.assertRaisesRegex(ValueError,'previous Xbox installers'):package(source,build,out)

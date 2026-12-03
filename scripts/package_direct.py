@@ -45,7 +45,14 @@ def package(source, build, output):
             if root.exists():
                 for path in sorted(root.rglob("*")):
                     if path.is_file() and path.suffix.lower() not in {".xex", ".log"} and path.relative_to(source).as_posix() not in {"system/mediasources.xml", "system/jf360-installer.bin", "media/splash.png", "skins/PM3.HD/media/jf-mark.png"}:
-                        archive.write(path, prefix + path.relative_to(source).as_posix())
+                        relative=path.relative_to(source).as_posix()
+                        # These upstream Python-plugin panels are never used by the Jellyfin UI.
+                        # Omit them so already-installed helpers can stage this corrective release.
+                        if relative.startswith("skins/PM3.HD/script-Apple_Movie_Trailers-"):
+                            continue
+                        if len(path.name.encode('utf-8'))+5>42:
+                            raise ValueError("Filename cannot be staged by previous Xbox installers: "+relative)
+                        archive.write(path, prefix + relative)
         for name in ["cacert.pem", "CERTIFICATES-LICENSE.txt", "COPYING", "README.md", "VALIDATION.md", "INSTALL.txt", "VERIFICATION.json"]:
             path = source / name
             if path.is_file():
