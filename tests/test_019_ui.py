@@ -43,11 +43,15 @@ int main(){
  using namespace JF360;assert(CaptionColorStep("ff000000",0,16)=="ff100000");assert(CaptionColorStep("ff00ff00",1,20)=="ff00ff00");assert(CaptionColorStep("ff000000",2,-1)=="ff000000");
  for(int channel=0;channel<3;channel++)for(int n=0;n<256;n++){std::string color="ff000000";color=CaptionColorStep(color,channel,n);assert(CaptionColorChannel(color,channel)==n);}
  std::ifstream f("logo.png",std::ios::binary);std::vector<unsigned char> png((std::istreambuf_iterator<char>(f)),std::istreambuf_iterator<char>());assert(LogoPng(&png[0],png.size()));png[40]^=1;assert(!LogoPng(&png[0],png.size()));assert(!LogoPng(&png[0],32));png[40]^=1;
- assert(std::string(StartupLogo())=="D:\\media\\splash.png");
+ assert(std::string(StartupLogo()).empty());
  {std::ofstream logo("D:\\theme\\logo.png",std::ios::binary);logo.write((const char*)&png[0],png.size());std::ofstream flag("D:\\theme\\logo.enabled");flag<<"1";}
  assert(std::string(StartupLogo())=="D:\\theme\\logo.png");
  {std::ofstream flag("D:\\theme\\logo.enabled");flag<<"0";}
- assert(std::string(StartupLogo())=="D:\\media\\splash.png");
+ assert(std::string(StartupLogo()).empty());
+ {std::ofstream server("D:\\theme\\server-logo.png",std::ios::binary);server.write((const char*)&png[0],png.size());}
+ assert(std::string(StartupLogo())=="D:\\theme\\server-logo.png");
+ {std::ofstream flag("D:\\theme\\logo.enabled");flag<<"3";}
+ assert(std::string(StartupLogo()).empty());
  assert(IsDirectPngArtwork("http://server/Items/channel/Images/Primary?Format=Png&jf360_user=u"));assert(!IsDirectPngArtwork("http://server/Items/channel/Images/Primary?Format=PngExtra"));
  unsigned w,h;ArtworkSize(320,180,1024,720,w,h);assert(w==320&&h==180);ArtworkSize(2000,1000,1024,720,w,h);assert(w==1024&&h==512);ArtworkSize(1280,1920,1024,720,w,h);assert(w==480&&h==720);
 }
@@ -62,10 +66,10 @@ int main(){
 #include <cstddef>
 enum{ACTION_MOVE_RIGHT,ACTION_MOVE_LEFT,ACTION_MOVE_UP,ACTION_MOVE_DOWN};
 '''+data+r'''
-struct Home{std::string m_mode="settings";int m_pendingFocus=0;bool navigate(int focused,int id){
+struct Home{std::string m_mode="settings";int m_pendingFocus=0,m_settingsCategory=0;void SelectSettings(int n){m_settingsCategory=n;m_pendingFocus=settingsCategoryFirst[n];}bool navigate(int focused,int id){
 '''+branch+r'''
 return false;}};
-int main(){Home h;const int size=sizeof(settingsOrder)/sizeof(settingsOrder[0]);for(int n=0;n<size;n++){int id=settingsOrder[n];h.m_pendingFocus=id;assert(h.navigate(id,ACTION_MOVE_DOWN));assert(h.m_pendingFocus==settingsOrder[n+1<size?n+1:n]);h.m_pendingFocus=id;assert(h.navigate(id,ACTION_MOVE_UP));assert(h.m_pendingFocus==settingsOrder[n?n-1:0]);assert(h.navigate(id,ACTION_MOVE_LEFT));assert(h.m_pendingFocus==1440+SettingsCategory(id));}for(int n=0;n<6;n++){assert(h.navigate(1440+n,ACTION_MOVE_RIGHT));assert(h.m_pendingFocus==settingsCategoryFirst[n]);}}
+int main(){Home h;const int size=sizeof(settingsOrder)/sizeof(settingsOrder[0]);for(int n=0;n<size;n++){int id=settingsOrder[n];h.m_settingsCategory=SettingsCategory(id);for(int direction=0;direction<2;direction++){h.m_pendingFocus=id;int step=direction?1:-1,next=n+step;while(next>=0&&next<size&&SettingsCategory(settingsOrder[next])!=h.m_settingsCategory)next+=step;assert(h.navigate(id,direction?ACTION_MOVE_DOWN:ACTION_MOVE_UP));assert(h.m_pendingFocus==(next>=0&&next<size?settingsOrder[next]:id));}assert(h.navigate(id,ACTION_MOVE_LEFT));assert(h.m_pendingFocus==1440+SettingsCategory(id));}for(int n=0;n<6;n++){assert(h.navigate(1440+n,ACTION_MOVE_RIGHT));assert(h.m_pendingFocus==settingsCategoryFirst[n]&&h.m_settingsCategory==n);}}
 ''')
   xml=E.parse(R/'skins/PM3.HD/Home.xml');group=xml.find('.//control[@id="1430"]');self.assertEqual(group.get('type'),'grouplist');self.assertEqual(group.findtext('pagecontrol'),'1431')
   rows=group.findall('.//control[@type="button"]');self.assertEqual(len(rows),21)

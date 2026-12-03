@@ -1,15 +1,15 @@
 {
-  "version": "0.20.0-dev.1",
+  "version": "0.21.0-dev.1",
   "channel": "developer",
   "native_compile": true,
   "native_units": 1847,
   "helper_native_units": 13,
-  "host_tests_passed": 142,
+  "host_tests_passed": 150,
   "player_regression_scripts_passed": 13,
   "ui_layout_checks": true,
-  "source_sha256": "f84d61b8d5826189d8f3f4ec105943a2142605c9d42cb77421843574fcd46987",
-  "xex_sha256": "0022f25f51ed3f19f805eab5cc103956bd9d299cf5cc03ecdbb45f4827807c9e",
-  "helper_sha256": "fa46df2ae0218a58655bb0646d2070d88ecab97c60e0fcccb46b6ab83429a33e",
+  "source_sha256": "b0b009309231167eb5172ef45abaf047d72274cd230d7c0e25b0c3dce997db79",
+  "xex_sha256": "b6497e0b8ae92ca6b24af4ffe19c09483d43303eaf788c6703d84bc95850b7ad",
+  "helper_sha256": "6cd5cba6cda1836d903b785b70424ee99ac300215875b359fd920dd5fa70b5a1",
   "physical_xbox_tested": false,
   "tests_include": [
     "same-device repeated diagnostics",
@@ -43,8 +43,21 @@
     "same-size download corruption rejected",
     "active PM3.HD only packaging",
     "healthy boot avoids repeated full-file verification",
-    "actual 0.19 installer source upgrading complete release package"
+    "actual 0.20 installer source upgrading complete release package",
+    "direct episode selection without opening details",
+    "chapters in item and media-source metadata",
+    "audiobook decoding and resume snapshots",
+    "audio stream index zero and retained playback state",
+    "preferred subtitle hidden prefetch adoption and cache",
+    "blocked subtitle HTTP extraction does not block playback preparation",
+    "server collection grouping and alphabet scope",
+    "selected settings category visibility",
+    "inline cast and similar sections",
+    "server or USB logo and no built-in logo fallback",
+    "real Jellyfin 12.4 selected Spanish 880 Hz track and 24000/1001 output",
+    "real Jellyfin audiobook MP3 output and chapter metadata"
   ],
-  "previous_real_jellyfin_validation": "docs/LIVE-TV-VALIDATION-0.19.0-dev.1.json",
-  "package_validation": "docs/PACKAGE-VALIDATION-0.20.0-dev.1.json"
+  "package_validation": "docs/PACKAGE-VALIDATION-0.21.0-dev.1.json",
+  "real_jellyfin_media_validation": "docs/MEDIA-VALIDATION-0.21.0-dev.1.json",
+  "real_jellyfin_live_validation": "docs/LIVE-TV-VALIDATION-0.21.0-dev.1.json"
 }

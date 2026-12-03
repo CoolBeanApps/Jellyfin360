@@ -9,7 +9,7 @@ fonts={f.findtext('name'):int(f.findtext('size')) for f in E.parse(K/'Fonts.xml'
 def box(c):return [float(c.findtext(k)) for k in ['posx','posy','width','height']]
 ids=[c.get('id') for c in music.findall('.//control') if c.get('id')];assert len(ids)==len(set(ids))
 buttons=music.findall('.//control[@type="button"]')
-assert {c.get('id') for c in buttons}=={'20'}
+assert {c.get('id') for c in buttons}=={'20','25'}
 assert not music.findall('.//control[texture="jf-control-selector.png"]')
 assert not [c for c in music.findall('.//control[@type="image"]') if c.findtext('texture','').startswith('jf-icon-')]
 assert not [c for c in music.findall('./controls/control') if c.get('type')!='group' and 540<=float(c.findtext('posy','-1'))<618]

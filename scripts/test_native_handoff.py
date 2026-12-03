@@ -32,7 +32,7 @@ DWORD clockNow=1000;DWORD GetTickCount(){return clockNow;}
 LONG InterlockedExchange(volatile LONG* p,LONG v){LONG old=*p;*p=v;return old;}
 LONG InterlockedCompareExchange(volatile LONG* p,LONG v,LONG expected){LONG old=*p;if(old==expected)*p=v;return old;}
 struct CCriticalSection{};struct CSingleLock{CSingleLock(CCriticalSection&){} };CCriticalSection logLock;
-struct TiXmlElement{std::map<std::string,std::string> fields;};struct TiXmlDocument{TiXmlElement root;const TiXmlElement* RootElement()const{return &root;}};
+struct TiXmlElement{const TiXmlElement* FirstChildElement(const char*)const{return NULL;}std::map<std::string,std::string> fields;};struct TiXmlDocument{TiXmlElement root;const TiXmlElement* RootElement()const{return &root;}};
 std::string T(const TiXmlElement* e,const char* key){std::map<std::string,std::string>::const_iterator it=e->fields.find(key);return it==e->fields.end()?"":it->second;}
 struct CGUIWindowHome{void SetProperty(const char*,bool){} } home;
 CGUIWindowHome* HomeWindow(){return &home;}
@@ -50,7 +50,7 @@ struct Application{FakePlayer player;FakePlayer* m_pPlayer;std::vector<int> answ
  bool IsPaused(){return player.paused;}bool PlayFile(const CFileItem& f){player.paused=false;opened.push_back(f);size_t i=opened.size()-1;return i<answers.size()?answers[i]!=0:true;}void StopPlaying(){stops++;}}g_application;
 bool busy=false,videoTransition=false,active=false,changing=false,musicGoingBack=false,musicOpen=false,videoStartPending=false,pauseControlsShown=false;
 bool playbackRecoveryUsed=false;DWORD playOpenedAt=0,ratingUntil=0;double recoveryPosition=0,playBase=0,sourceFrameRate=0;
-std::string playQuality="480p",playSession,captionItem,failedReplayPath,lastPlayerError;int playSubtitle=-1,playBurnSubtitle=-1,captionTrack=-1;DWORD lastErrorTime=0;
+std::string playQuality="480p",playSession,captionItem,failedReplayPath,lastPlayerError;int playAudio=-1,playSubtitle=-1,playBurnSubtitle=-1,captionTrack=-1;DWORD lastErrorTime=0;
 volatile LONG pendingFailure=0,pendingNext=0,failedReplay=0,pendingLiveReturn=0;DWORD liveHeaderUntil=0;double failedReplayAt=0;
 namespace JF360{
  std::vector<std::string> releasedLive;void ReleaseLiveSession(const std::string& session){releasedLive.push_back(session);}
@@ -73,6 +73,7 @@ double Position(){return playBase;}
 void UpdatePosition(){}void Next(){}bool AdvanceMusic(bool){return false;}void SeekAbsolute(double,bool=false){}
 '''
 adapters=r'''
+void MergeMediaMetadata(const TiXmlElement*,Detail&){}void WarmCaptions(const Detail&){}
 void CancelRelatedDiscovery(){}void CancelCaptionLoad(){}void CancelLiveMetadata(){}void PollLiveMetadata(){}void BeginCaptionLoad(const Detail&,int){}void PollCaptions(){}void PollUpdateNotice(){}
 bool NativeTrack(const Detail&,int){return false;}bool LoadCaptions(const Detail&,int,std::vector<JF360::CaptionCue>&){return false;}
 std::vector<Detail> musicHistory;Detail playing;

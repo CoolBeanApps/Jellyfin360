@@ -811,7 +811,7 @@
         <posy>42</posy>
         <width>170</width>
         <height>78</height>
-        <texture background="true" fallback="jf-mark.png">$INFO[Window(Home).Property(jf.channellogo)]</texture>
+        <texture background="true" fallback="jf-wide-fallback.png">$INFO[Window(Home).Property(jf.channellogo)]</texture>
         <aspectratio>keep</aspectratio>
       </control>
       <control type="label">
@@ -902,6 +902,25 @@
       <texturefocus border="8" colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-button-focus.png</texturefocus>
       <texturenofocus border="8">jf-button.png</texturenofocus>
       <visible>StringCompare(Window(Home).Property(jf.livetv),1)</visible>
+    </control>
+    <control type="button" id="9">
+      <posx>900</posx>
+      <posy>601</posy>
+      <width>106</width>
+      <height>48</height>
+      <label>Audio</label>
+      <font>fontDetail</font>
+      <textcolor>fff4f4f7</textcolor>
+      <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+      <align>center</align>
+      <aligny>center</aligny>
+      <onleft>7</onleft>
+      <onright>5</onright>
+      <onup>20</onup>
+      <ondown>20</ondown>
+      <visible>StringCompare(Window(Home).Property(jf.multiaudio),1)</visible>
+      <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+      <texturenofocus border="8">jf-button.png</texturenofocus>
     </control>
   </controls>
   <animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>

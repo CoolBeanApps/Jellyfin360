@@ -2,6 +2,7 @@
 #pragma once
 #include "DirectJson.h"
 #include <ctime>
+#include <set>
 
 namespace JF360 {
 struct DirectConfig {
@@ -34,20 +35,21 @@ class DirectClient {
   DirectConfig config;
   struct Session {
     std::string item, source, playSession, method, type, liveStream;
-    double base;
+    double base;int audioIndex,subtitleIndex;
     bool started;
-    Session() : base(0), started(false) {}
+    Session() : base(0), audioIndex(-1), subtitleIndex(-1), started(false) {}
   };
   std::map<std::string, Session> sessions;
   unsigned counter;
   std::map<std::string, Json> itemCache;
   std::map<std::string, Json> latestEpisodes;
   std::string homeCache;
-  time_t homeTime;
+  time_t homeTime,displayConfigTime;int groupMovies;std::set<std::string> audiobookIds;
   Json Call(const std::string &path,
             const std::map<std::string, std::string> &query = std::map<std::string, std::string>(),
             const Json *body = NULL, const std::string &method = "GET", bool authenticated = true);
   Json Item(const std::string &id, bool fresh = false);
+  void MovieDisplay(std::map<std::string,std::string>& query);
   Json Listing(const std::string &path, int limit = 80);
   std::string Directory(const std::string &path, int limit = 80);
   std::string Entry(const Json &item, bool wide = false);
@@ -66,7 +68,7 @@ class DirectClient {
   Json Continue(const std::string &series);
 
 public:
-  explicit DirectClient(DirectTransport &t) : transport(t), counter(0), homeTime(0) {}
+  explicit DirectClient(DirectTransport &t) : transport(t), counter(0), homeTime(0), displayConfigTime(0), groupMovies(-1) {}
   void Configure(const DirectConfig &c);
   DirectConfig Login(const std::string &address, const std::string &username,
                      const std::string &password, const std::string &deviceId);

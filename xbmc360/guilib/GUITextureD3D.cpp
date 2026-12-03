@@ -97,7 +97,7 @@ bool                         CGUITextureD3D::s_bLastHadDiffuse = false;
 bool                         CGUITextureD3D::s_bVertexStateSet = false;
 
 namespace {
- IDirect3DTexture9* loadingFrame=NULL;
+ IDirect3DTexture9* loadingFrame=NULL;IDirect3DTexture9* seasonFrame=NULL;unsigned int seasonWidth=0,seasonHeight=0;
  IDirect3DVertexShader9* loadingVertex=NULL;
  IDirect3DPixelShader9* loadingPixel=NULL;
  unsigned int loadingWidth=0,loadingHeight=0;
@@ -183,6 +183,7 @@ void CGUITextureD3D::FreeShared()
 	if (s_pPixelShaderDiffuse) { s_pPixelShaderDiffuse->Release(); s_pPixelShaderDiffuse = NULL; }
 
     if(loadingFrame){loadingFrame->Release();loadingFrame=NULL;}
+    if(seasonFrame){seasonFrame->Release();seasonFrame=NULL;}
     if(loadingVertex){loadingVertex->Release();loadingVertex=NULL;}
     if(loadingPixel){loadingPixel->Release();loadingPixel=NULL;}
     loadingCaptured=0;
@@ -339,7 +340,10 @@ void CGUITextureD3D::Draw(float *x, float *y, float *z, const CRect &texture, co
 }
 
 
-bool CGUITextureD3D::CaptureLoadingBackdrop() {
+bool CGUITextureD3D::CaptureLoadingBackdrop(){return CaptureBackdrop(false);}
+bool CGUITextureD3D::CaptureSeasonBackdrop(){return CaptureBackdrop(true);}
+bool CGUITextureD3D::CaptureBackdrop(bool season) {
+ IDirect3DTexture9*& frame=season?seasonFrame:loadingFrame;unsigned int& width=season?seasonWidth:loadingWidth;unsigned int& height=season?seasonHeight:loadingHeight;
  LPDIRECT3DDEVICE9 device=g_graphicsContext.Get3DDevice();
  if(!device)return false;
  // Playback captures once before preparation and reuses this clean frame through stream opening.
@@ -347,20 +351,23 @@ bool CGUITextureD3D::CaptureLoadingBackdrop() {
  if(FAILED(device->GetRenderTarget(0,&surface))||!surface)return false;
  D3DSURFACE_DESC desc;HRESULT status=surface->GetDesc(&desc);surface->Release();
  if(FAILED(status)||!desc.Width||!desc.Height)return false;
- if(!loadingFrame||loadingWidth!=desc.Width||loadingHeight!=desc.Height){
-  if(loadingFrame){loadingFrame->Release();loadingFrame=NULL;}
-  if(FAILED(device->CreateTexture(desc.Width,desc.Height,1,0,D3DFMT_A8R8G8B8,D3DPOOL_DEFAULT,&loadingFrame,NULL)))return false;
-  loadingWidth=desc.Width;loadingHeight=desc.Height;
+ if(!frame||width!=desc.Width||height!=desc.Height){
+  if(frame){frame->Release();frame=NULL;}
+  if(FAILED(device->CreateTexture(desc.Width,desc.Height,1,0,D3DFMT_A8R8G8B8,D3DPOOL_DEFAULT,&frame,NULL)))return false;
+  width=desc.Width;height=desc.Height;
  }
  device->SetTexture(0,NULL);
  D3DRECT rect={0,0,(LONG)desc.Width,(LONG)desc.Height};D3DPOINT point={0,0};
- device->Resolve(D3DRESOLVE_RENDERTARGET0,&rect,loadingFrame,&point,0,0,NULL,0,0,NULL);
+ device->Resolve(D3DRESOLVE_RENDERTARGET0,&rect,frame,&point,0,0,NULL,0,0,NULL);
  loadingCaptured=GetTickCount();return true;
 }
 
-bool CGUITextureD3D::RenderLoadingBackdrop() {
+bool CGUITextureD3D::RenderLoadingBackdrop(){return RenderBackdrop(false);}
+bool CGUITextureD3D::RenderSeasonBackdrop(){return RenderBackdrop(true);}
+bool CGUITextureD3D::RenderBackdrop(bool season) {
+ IDirect3DTexture9* frame=season?seasonFrame:loadingFrame;unsigned int width=season?seasonWidth:loadingWidth,height=season?seasonHeight:loadingHeight;
  LPDIRECT3DDEVICE9 device=g_graphicsContext.Get3DDevice();
- if(!device||!loadingFrame||loadingShaderFailed)return false;
+ if(!device||!frame||loadingShaderFailed)return false;
  if(!loadingVertex||!loadingPixel){
   if(loadingVertex){loadingVertex->Release();loadingVertex=NULL;}
   if(loadingPixel){loadingPixel->Release();loadingPixel=NULL;}
@@ -383,13 +390,13 @@ bool CGUITextureD3D::RenderLoadingBackdrop() {
  };
  DWORD scissor=0;device->GetRenderState(D3DRS_SCISSORTESTENABLE,&scissor);
  device->SetRenderState(D3DRS_SCISSORTESTENABLE,FALSE);
- device->SetTexture(0,loadingFrame);
+ device->SetTexture(0,frame);
  device->SetSamplerState(0,D3DSAMP_ADDRESSU,D3DTADDRESS_CLAMP);
  device->SetSamplerState(0,D3DSAMP_ADDRESSV,D3DTADDRESS_CLAMP);
  device->SetSamplerState(0,D3DSAMP_MINFILTER,D3DTEXF_LINEAR);
  device->SetSamplerState(0,D3DSAMP_MAGFILTER,D3DTEXF_LINEAR);
  device->SetVertexDeclaration(s_pVertexDecl);device->SetVertexShader(loadingVertex);device->SetPixelShader(loadingPixel);
- float step[4]={6.0f/loadingWidth,6.0f/loadingHeight,0.52f,0};
+ float radius=season?14.0f:6.0f;float step[4]={radius/width,radius/height,season?0.30f:0.52f,0};
  device->SetPixelShaderConstantF(11,step,1);
  device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP,2,vertices,sizeof(D3DCUSTOMVERTEX));
  device->SetTexture(0,NULL);device->SetRenderState(D3DRS_SCISSORTESTENABLE,scissor);

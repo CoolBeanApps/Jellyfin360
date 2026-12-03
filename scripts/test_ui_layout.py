@@ -36,7 +36,7 @@ for id in [600,601,602,603,604,610,611,612,1510]:
     if id in [600,601,602,603,604]:assert container.findtext('focusposition')=='0'
     else:
         assert box(container)[2]>=float(lay.get('width'))
-detail=c(1300);detailtitle=label(detail,'title');detailplot=c(1320)
+detail=c(1300);detailtitle=label(c(1341),'title');detailplot=c(1320)
 assert fonts[detailtitle.findtext('font')]>fonts[title.findtext('font')]
 assert fonts[detailplot.findtext('font')]==16 and bottom(detailplot)+20<=box(c(1301))[1]
 play=c(1301);assert play.findtext('label')=='$INFO[Window(Home).Property(jf.playlabel)]'
@@ -44,7 +44,7 @@ assert 'HasFocus' not in play.findtext('visible','')
 available=box(play)[2]-float(play.findtext('textoffsetx'))-16
 for text in ['Play','Resume','Browse seasons']:assert ImageFont.truetype(str(ttf),fonts[play.findtext('font')]).getlength(text)<=available
 assert not any('jf.playlabel' in (n.text or '') for n in detail.findall('control[@type="label"]/label'))
-assert c(1320).find('autoscroll').get('delay')=='5000' and c(1301).findtext('ondown')=='1334'
+assert c(1320).find('autoscroll').get('delay')=='5000' and c(1301).findtext('ondown')=='1336'
 keys=[c(1600+n) for n in range(40)]
 for n,key in enumerate(keys):
     assert box(key)==[136+(n%10)*42,190+(n//10)*52,38,44]

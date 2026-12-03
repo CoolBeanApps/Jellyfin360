@@ -1,52 +1,43 @@
-Jellyfin360 Direct 0.20.0-dev.1 (Developer)
+Jellyfin360 Direct 0.21.0-dev.1 (Developer)
 
 INSTALL
-Download the update from Settings > Connection & updates > Application updates,
-or close Jellyfin360, extract the ZIP and copy ALL contents of Jellyfin360-Direct
-into your existing Xbox app folder. Replace application files and launch default.xex.
-The .xex needs its runtime folders, fonts, media and cacert.pem beside it. Keep your
-existing login/settings files and theme folder. No bridge or Windows .exe is needed.
-Clients with a broken HTTPS updater require a complete manual-folder copy.
+Extract the ZIP and copy the complete Jellyfin360-Direct folder to your Xbox storage.
+Launch default.xex. Keep skins, system, language, media and cacert.pem beside it.
+Preserve your existing login/settings and theme folder. No bridge or Windows .exe
+is needed. For an in-app update, select Developer in Settings > Connection & updates,
+check for updates, then confirm the download. The installer restarts the app.
 
 THIS UPDATE
-- Movie/episode detail screens refresh to the latest watched position after Back.
-- Browse seasons: text seasons on the left, episode thumbnails/titles/descriptions
-  in a vertical list on the right. Right enters episodes; Left returns to seasons;
-  A opens details; B goes back. Season changes load in the background.
-- Downloads include only the active PM3.HD skin. Textures.xpr contains interface
-  graphics and is still required. Keep the complete runtime folder together.
-- Download progress includes MB and MB/s. After a confirmed download, the app restarts
-  into its local installer to unpack/verify/install. Large-file checks show KB progress.
-  Keep the console powered on. Hashes, TLS, user confirmation and recovery are retained.
-- An older running updater cannot use this new code yet. If it remains stuck, exit
-  Jellyfin360 and copy this complete extracted folder manually as described above.
+- Browse episodes: dark blurred backdrop, no scrollbars/instruction footer, and A
+  starts the selected episode at its resume point. Left returns to seasons.
+- Detail pages: synopsis, cast portraits and More like this scroll below play actions.
+- Player: Chapters for server chapter metadata, plus Audio when multiple tracks exist.
+  Switching audio preserves position, pause, quality and subtitle selection.
+- Audiobooks open in the audio player with resume and a Chapters button.
+- Preferred text subtitles preload quietly after playback starts and stay hidden
+  until selected. Other tracks load on demand. Picture subtitles require transcoding.
+- Movie libraries follow server grouping and add an All/#/A-Z strip above the grid.
+- Settings show options only for the selected category, with full-size scroll rows.
+- No built-in Jellyfin logo. Appearance > App logo: Server, custom PNG, or Hidden.
+  Server branding supports same-server PNG logo references in supported web CSS rules.
+  USB PNGs: RGB/RGBA, 8-bit, non-interlaced, 1024 x 1024 maximum and up to 2 MB.
+- Existing skip-intro support uses Jellyfin media segments or named intro chapters.
+  No additional intro-plugin integration is included in this version.
 
-NEW CONTROLS
-- Live TV: press Down for your Jellyfin favorite channels. Select a station to tune;
-  Back or Up returns to the playing channel. The player also has a Favorites button.
-- Settings: category shortcuts on the left; up/down scrolls full-size setting rows.
-- Subtitles > Subtitle appearance: size, shadow/box/plain, RGB text color and font.
-  In the color picker, left/right changes a channel by 1, shoulders by 16. Apply
-  saves; Cancel or Back restores the original color. Picture subtitles retain
-  their embedded appearance. Automatic speech captions are not included.
-- Appearance > App logo: restore Jellyfin or import a custom local PNG. RGB/RGBA,
-  8-bit, non-interlaced, up to 1024 x 1024 and 2 MB. Startup changes on next launch.
-- Title details: Overview, Cast & crew portraits/roles, and More like this. Cast
-  members open filmographies. Similar titles and images require server metadata.
-- Skip intro appears during an intro marked by Jellyfin or a named intro chapter.
-
-FUTURE UPDATES
+UPDATES AND RECOVERY
 Official selects stable releases only. Developer selects prereleases only.
-This Developer build initially selects Developer. Automatic checks only notify;
-every package download requires your confirmation. Playback must stop before install.
-
-RECOVERY
-Keep jf360-update and jellyfin360-update.log if an install is interrupted.
-The local installer restores the previous managed files before loading the UI.
-Do not remove recovery files while an installation or recovery is in progress.
+Developer builds initially select Developer. Automatic checks notify once; every
+package download requires confirmation. Stop playback before installing. Keep the
+console powered on while the local installer unpacks, verifies and swaps files.
+Textures.xpr contains interface graphics and remains required. Keep the full folder.
+If an update is interrupted, retain jf360-update and jellyfin360-update.log. The
+installer restores managed files before loading the UI. A manual full-folder copy
+is available if the running updater cannot complete an installation.
 
 TEST STATUS
-Native PowerPC/XEX build and host tests pass. Real Jellyfin 12.4 integration verifies
-favorites, channel search, XMLTV guide, and H264/AAC channel changes on one tuner.
-No physical Xbox is attached. Console FPS/audio, USB/FATX durability, Xbox GitHub
-handshakes and installer-to-client relaunch still need console verification.
+Native PowerPC client and installer compile. Host API, media, navigation, updater,
+TLS and layout regressions pass. Isolated real Jellyfin tests verify chapters,
+embedded text captions, selected audio, frame-rate preservation, audiobook MP3 output,
+and Live TV favorites/search/guide/channel changes. Host FFmpeg decodes the outputs.
+No physical Xbox is attached. Visual rendering, controller feel, console A/V, FATX,
+USB speed, Xbox HTTPS and the installer relaunch still need console verification.

@@ -290,6 +290,25 @@
       <height>12</height>
       <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-dot.png</texture>
     </control>
+    <control type="button" id="25">
+      <posx>1008</posx>
+      <posy>496</posy>
+      <width>180</width>
+      <height>44</height>
+      <label>Chapters</label>
+      <font>fontDetail</font>
+      <textcolor>fff4f4f7</textcolor>
+      <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+      <align>center</align>
+      <aligny>center</aligny>
+      <onleft>6</onleft>
+      <onright>8</onright>
+      <onup>20</onup>
+      <ondown>2</ondown>
+      <visible>StringCompare(Window(Home).Property(jf.audiobook),1)</visible>
+      <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+      <texturenofocus border="8">jf-button.png</texturenofocus>
+    </control>
   </controls>
   <animation effect="fade" start="0" end="100" time="350">WindowOpen</animation>
 </window>

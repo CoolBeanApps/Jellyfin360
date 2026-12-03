@@ -18,11 +18,11 @@ private:
  void Search(const std::string& page="");void SearchKey(char key);void PollSearch();
  void StartRelated(const std::string& id);void PollRelated();
  void Seasons(const std::string& series,const std::string& season,const TiXmlElement* rows,const std::string& page="",const std::string& episodePage="");
- void SelectSeason(bool enter=false);void QueueEpisodes(const std::string& path);void PollEpisodes();
+ void SelectSeason(bool enter=false);void PlayEpisode(int selected);void SelectSettings(int category,bool focus=true);void QueueEpisodes(const std::string& path);void PollEpisodes();
  void PollBranding();void StartHome();
  void RefreshPlaybackReturn();void Details(const std::string& id); void Choose(int id); void Back();
  void MusicMenu();void PlayMusicList(bool shuffle);
- bool m_started; std::string m_mode,m_path,m_focusPath,m_pendingBackdrop;
+ int m_settingsCategory;bool m_started; std::string m_mode,m_path,m_focusPath,m_pendingBackdrop;
  std::string m_playbackReturn;
  std::vector<std::string> m_history; CFileItemList* m_rows[5];
  CFileItemList* m_seasons;std::string m_seriesId,m_seasonId,m_seasonPage,m_episodePath,m_episodeSent;unsigned long m_episodeDue;

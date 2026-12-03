@@ -18,6 +18,7 @@ PREAMBLE = r'''
 #include <memory>
 #include "tinyxml.h"
 using DWORD=unsigned;using LONG=long;using HANDLE=int;
+struct Detail{std::string id,type="Episode";double resume=37;};struct{std::string quality="720p";}prefs;int plays=0;double playedAt=-1;std::string playedId;bool ReadDetail(const std::string& id,Detail& d){d.id=id;return true;}void Play(const Detail& d,double at,const std::string&,int){plays++;playedId=d.id;playedAt=at;}
 const int INFINITE=-1,ACTION_MOVE_RIGHT=1,ACTION_MOVE_LEFT=2,ACTION_SELECT_ITEM=3;
 unsigned now=1000;unsigned GetTickCount(){return now;}
 LONG InterlockedExchange(volatile LONG* p,LONG v){LONG old=*p;*p=v;return old;}
@@ -41,7 +42,7 @@ struct CGUIWindowHome{
  int GetFocusedControlID(){return focus;}CGUIBaseContainer* GetControl(int id){return id==1910?&left:&right;}
  void Bind(int id,CFileItemList* list){int n=m_selection[m_path];GetControl(id)->selected=n<list->Size()?n:0;}
  void Browse(const std::string& p,bool=true){browsed=p;}void Home(){homes++;}void Details(const std::string& id){details++;detailId=id;}
- void Seasons(const std::string&,const std::string&,const TiXmlElement*,const std::string&="",const std::string&="");void QueueEpisodes(const std::string&);void SelectSeason(bool=false);void PollEpisodes();void Mode(const char*,int);void PlaybackReturn(const std::string&);void RefreshPlaybackReturn();
+ void PlayEpisode(int);void Seasons(const std::string&,const std::string&,const TiXmlElement*,const std::string&="",const std::string&="");void QueueEpisodes(const std::string&);void SelectSeason(bool=false);void PollEpisodes();void Mode(const char*,int);void PlaybackReturn(const std::string&);void RefreshPlaybackReturn();
  bool Navigate(int focused,int id);
 };
 '''.replace('std::string&=""', 'std::string& =""')
@@ -64,6 +65,7 @@ int main(){
  // The original page and episode position survive a detail/back round trip.
  h.Seasons("series","s2",seasons.RootElement(),"0","80");assert(h.m_episodePath=="jellyfin://folder/s2/?start=80");assert(h.m_path.find("episode_start=80")!=std::string::npos);
  now+=181;h.PollEpisodes();assert(episodeJob);Complete("s2");h.PollEpisodes();assert(h.browser.Size()==1);assert(started==5);
+ int details=h.details;h.PlayEpisode(0);assert(plays==1&&playedAt==37&&playedId=="episode"&&h.details==details&&h.m_mode=="seasons");h.PlayEpisode(-1);h.PlayEpisode(99);assert(plays==1);
 }
 '''
 
@@ -71,7 +73,7 @@ int main(){
 class Browser020Tests(unittest.TestCase):
  def test_production_loading_debounce_late_results_navigation_and_resume_refresh(self):
   source=(R/'xbmc360/guilib/windows/GUIWindowHome.cpp').read_text()
-  methods='\n'.join(function(source,'void CGUIWindowHome::'+name+'(') for name in ['Seasons','QueueEpisodes','SelectSeason','PollEpisodes','Mode','PlaybackReturn','RefreshPlaybackReturn'])
+  methods='\n'.join(function(source,'void CGUIWindowHome::'+name+'(') for name in ['Seasons','QueueEpisodes','SelectSeason','PollEpisodes','Mode','PlaybackReturn','RefreshPlaybackReturn','PlayEpisode'])
   branch=function(source,'if(m_mode=="seasons"){')
   code=PREAMBLE+methods+'\nbool CGUIWindowHome::Navigate(int focused,int id){'+branch+'return false;}\n'+CASES
   with tempfile.TemporaryDirectory(prefix='jf360-020-browser-') as d:

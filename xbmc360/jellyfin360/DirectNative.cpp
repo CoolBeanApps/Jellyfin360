@@ -96,6 +96,11 @@ DirectClient client(transport);
 } // namespace
 bool DirectFetch(const DirectConfig &c, const std::string &route, std::string &response,
                  std::string &error, long &status, long timeout, volatile long *cancel) {
+  if(route.compare(0,16,"/v1/captions.xml")==0){
+    Config saved;if(!Connection(saved)||saved.server!=c.server||saved.userId!=c.userId||saved.token!=c.token){error="The signed-in account changed.";status=409;return false;}
+    XboxTransport captions;captions.timeout=timeout;captions.cancel=cancel;DirectClient reader(captions);
+    try{reader.Configure(c);return reader.Request(route,response,error,status);}catch(const std::exception& e){error=e.what();status=502;return false;}
+  }
   CSingleLock guard(directLock);
   Config saved;
   if (!Connection(saved) || saved.server != c.server || saved.userId != c.userId ||

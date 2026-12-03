@@ -20,7 +20,7 @@ pre=r'''
 #define _snprintf snprintf
 unsigned clockNow=170;unsigned GetTickCount(){return clockNow++;}
 JF360::MusicQueue musicQueue;std::string musicQueueTitle;
-struct Detail{std::string id,type,title,artist;};
+struct Detail{bool book;Detail():book(false){}std::string id,type,title,artist;};
 bool ReadDetail(const std::string& id,Detail& song){song.id=id;song.type="Audio";song.title="Fallback selected";return true;}
 struct Prefs{int musicRepeat,saves;bool musicShuffle;Prefs():musicRepeat(0),saves(0),musicShuffle(false){}void Save(){saves++;}}prefs;
 std::string T(const TiXmlElement* e,const char* n){const TiXmlElement* c=e?e->FirstChildElement(n):0;return c&&c->GetText()?c->GetText():"";}

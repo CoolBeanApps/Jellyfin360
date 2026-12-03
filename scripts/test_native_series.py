@@ -63,7 +63,7 @@ update=r'''
 void UpdatePosition(){RememberEpisode();}
 void Play(const Detail& d,double at,const std::string& quality,int,bool=false,bool=false,bool=false){opened++;playing=d;playBase=at;g_application.at=0;active=true;playQuality=quality;char s[32];sprintf(s,"session%d",opened);playSession=s;episodeAutoplay.Begin(d.id,d.next,d.duration,d.segments);pendingEpisodeNext=0,pendingEpisodeReturn=0;}
 '''
-read=section('bool ReadDetail(', 'void PresentVideo(){')
+read=section('void MergeMediaMetadata(', 'void PresentVideo(){')
 next_stop=section('bool StartLive(','bool ParseList(const TiXmlElement* root,CFileItemList* list);')
 buttons=section('bool PlaybackButton(int button)', 'void UpdatePlaybackUI()')
 action=section('bool PlaybackAction(int action)', 'void CaptureLog(int level,')
@@ -72,6 +72,8 @@ std::string episode(const char* id,const char* next){return std::string("<detail
 std::string path(){return "http://server/Videos/episode/stream.ts?jf360_kind=video&jf360_session="+playSession;}
 int main(){
  xml["movie"]="<details><id>movie</id><type>Movie</type><title>Long movie</title><duration>10800</duration><resume>36000000000</resume></details>";
+ xml["book"]="<details><id>book</id><type>AudioBook</type><title>Book</title><duration>7200</duration><resume>1230000000</resume><sourceid>book-source</sourceid><chapters><chapter start='0' name='Opening'/><chapter start='100' name='Part 2'/></chapters><audios known='true'><track index='0'>English</track></audios></details>";
+ Detail book;assert(ReadDetail("book",book)&&book.book&&book.type=="Audio"&&book.resume==123&&book.chapters.size()==2&&book.audioIds[0]==0);Play(book,book.resume,"audio",-1);g_application.at=77;StopPlayback();assert(home.returned=="book");assert(ReadDetail("book",book)&&book.resume==200);
  Detail movie;assert(ReadDetail("movie",movie)&&movie.resume==3600);Play(movie,3600,prefs.quality,-1);g_application.at=5400;StopPlayback();assert(home.returned=="movie");assert(ReadDetail("movie",movie)&&movie.resume==9000);
  Play(movie,movie.resume,prefs.quality,-1);assert(playBase==9000);g_application.at=300;recoveryPosition=9300;g_application.live=false;g_application.at=0;StopPlayback();g_application.live=true;assert(ReadDetail("movie",movie)&&movie.resume==9300);
  Play(movie,10798,prefs.quality,-1);recoveryPosition=10800;g_application.live=false;std::string finished=path();assert(JF360::HandleMusicPlaybackEvent(finished,true));JF360::CheckPlaybackError();g_application.live=true;assert(ReadDetail("movie",movie)&&movie.resume==0);

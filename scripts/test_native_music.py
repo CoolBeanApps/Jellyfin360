@@ -27,7 +27,7 @@ LONG InterlockedExchange(volatile LONG* p,LONG n){LONG old=*p;*p=n;return old;}
 LONG InterlockedCompareExchange(volatile LONG* p,LONG n,LONG expected){LONG old=*p;if(old==expected)*p=n;return old;}
 DWORD now=1000;DWORD GetTickCount(){return now++;}
 struct Lock{}logLock;struct CSingleLock{CSingleLock(Lock&){} };
-struct Detail{std::string id,type,title,next;};Detail playing;
+struct Detail{std::string id,type,title,next;bool book;double resume;Detail():book(false),resume(0){}};Detail playing;
 JF360::MusicQueue musicQueue;
 const int MUSIC_WINDOW=13705,WINDOW_HOME=10000,WINDOW_FULLSCREEN_VIDEO=12005;
 struct Windows{int window;Windows():window(MUSIC_WINDOW){}int GetActiveWindow(){return window;}void ActivateWindow(int id){window=id;}}g_windowManager;

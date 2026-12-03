@@ -10,6 +10,7 @@
       <height>720</height>
       <texture fallback="jf-background.png">$INFO[Window(Home).Property(jf.themebackground)]</texture>
       <aspectratio>scale</aspectratio>
+      <visible>!StringCompare(Window(Home).Property(jf.mode),seasons)</visible>
     </control>
     <control type="image">
       <posx>0</posx>
@@ -19,6 +20,7 @@
       <texture background="true">$INFO[Window(Home).Property(jf.backdrop)]</texture>
       <aspectratio>scale</aspectratio>
       <fadetime>750</fadetime>
+      <visible>!StringCompare(Window(Home).Property(jf.mode),seasons)</visible>
     </control>
     <control type="image">
       <posx>0</posx>
@@ -26,6 +28,7 @@
       <width>1280</width>
       <height>720</height>
       <texture>jf-hero-shade.png</texture>
+      <visible>!StringCompare(Window(Home).Property(jf.mode),seasons)</visible>
     </control>
     <control type="label">
       <posx>128</posx>
@@ -38,6 +41,7 @@
       <shadowcolor>b0000000</shadowcolor>
       <aligny>center</aligny>
       <scroll>true</scroll>
+      <visible>!StringCompare(Window(Home).Property(jf.mode),seasons)</visible>
     </control>
     <control type="group" id="1000">
       <posx>0</posx>
@@ -153,35 +157,13 @@
       <width>1280</width>
       <height>720</height>
       <visible>StringCompare(Window(Home).Property(jf.mode),settings)</visible>
-      <control type="label">
-        <posx>136</posx>
-        <posy>94</posy>
-        <width>1000</width>
-        <height>60</height>
-        <label>Settings</label>
-        <font>fontTitle</font>
-        <textcolor>fff4f4f7</textcolor>
-        <shadowcolor>80000000</shadowcolor>
-        <aligny>center</aligny>
-      </control>
-      <control type="label">
-        <posx>136</posx>
-        <posy>150</posy>
-        <width>1000</width>
-        <height>38</height>
-        <label>Choose a category, then scroll through its settings.</label>
-        <font>fontSmall</font>
-        <textcolor>fff4f4f7</textcolor>
-        <shadowcolor>80000000</shadowcolor>
-        <aligny>center</aligny>
-      </control>
       <control type="button" id="1440">
         <posx>136</posx>
-        <posy>208</posy>
-        <width>288</width>
+        <posy>104</posy>
+        <width>264</width>
         <height>56</height>
         <label>Appearance</label>
-        <font>fontAction</font>
+        <font>fontDetail</font>
         <textcolor>fff4f4f7</textcolor>
         <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
         <textoffsetx>18</textoffsetx>
@@ -195,19 +177,19 @@
       </control>
       <control type="image">
         <posx>136</posx>
-        <posy>208</posy>
-        <width>288</width>
+        <posy>104</posy>
+        <width>264</width>
         <height>56</height>
         <visible>Control.HasFocus(1440)</visible>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
       </control>
       <control type="button" id="1441">
         <posx>136</posx>
-        <posy>274</posy>
-        <width>288</width>
+        <posy>170</posy>
+        <width>264</width>
         <height>56</height>
         <label>Playback</label>
-        <font>fontAction</font>
+        <font>fontDetail</font>
         <textcolor>fff4f4f7</textcolor>
         <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
         <textoffsetx>18</textoffsetx>
@@ -221,19 +203,19 @@
       </control>
       <control type="image">
         <posx>136</posx>
-        <posy>274</posy>
-        <width>288</width>
+        <posy>170</posy>
+        <width>264</width>
         <height>56</height>
         <visible>Control.HasFocus(1441)</visible>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
       </control>
       <control type="button" id="1442">
         <posx>136</posx>
-        <posy>340</posy>
-        <width>288</width>
+        <posy>236</posy>
+        <width>264</width>
         <height>56</height>
         <label>Subtitles</label>
-        <font>fontAction</font>
+        <font>fontDetail</font>
         <textcolor>fff4f4f7</textcolor>
         <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
         <textoffsetx>18</textoffsetx>
@@ -247,19 +229,19 @@
       </control>
       <control type="image">
         <posx>136</posx>
-        <posy>340</posy>
-        <width>288</width>
+        <posy>236</posy>
+        <width>264</width>
         <height>56</height>
         <visible>Control.HasFocus(1442)</visible>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
       </control>
       <control type="button" id="1443">
         <posx>136</posx>
-        <posy>406</posy>
-        <width>288</width>
+        <posy>302</posy>
+        <width>264</width>
         <height>56</height>
         <label>Live TV</label>
-        <font>fontAction</font>
+        <font>fontDetail</font>
         <textcolor>fff4f4f7</textcolor>
         <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
         <textoffsetx>18</textoffsetx>
@@ -273,19 +255,19 @@
       </control>
       <control type="image">
         <posx>136</posx>
-        <posy>406</posy>
-        <width>288</width>
+        <posy>302</posy>
+        <width>264</width>
         <height>56</height>
         <visible>Control.HasFocus(1443)</visible>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
       </control>
       <control type="button" id="1444">
         <posx>136</posx>
-        <posy>472</posy>
-        <width>288</width>
+        <posy>368</posy>
+        <width>264</width>
         <height>56</height>
         <label>Connection &amp; updates</label>
-        <font>fontAction</font>
+        <font>fontDetail</font>
         <textcolor>fff4f4f7</textcolor>
         <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
         <textoffsetx>18</textoffsetx>
@@ -299,19 +281,19 @@
       </control>
       <control type="image">
         <posx>136</posx>
-        <posy>472</posy>
-        <width>288</width>
+        <posy>368</posy>
+        <width>264</width>
         <height>56</height>
         <visible>Control.HasFocus(1444)</visible>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
       </control>
       <control type="button" id="1445">
         <posx>136</posx>
-        <posy>538</posy>
-        <width>288</width>
+        <posy>434</posy>
+        <width>264</width>
         <height>56</height>
         <label>Controls &amp; diagnostics</label>
-        <font>fontAction</font>
+        <font>fontDetail</font>
         <textcolor>fff4f4f7</textcolor>
         <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
         <textoffsetx>18</textoffsetx>
@@ -325,17 +307,17 @@
       </control>
       <control type="image">
         <posx>136</posx>
-        <posy>538</posy>
-        <width>288</width>
+        <posy>434</posy>
+        <width>264</width>
         <height>56</height>
         <visible>Control.HasFocus(1445)</visible>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
       </control>
       <control type="grouplist" id="1430">
-        <posx>460</posx>
-        <posy>202</posy>
-        <width>724</width>
-        <height>444</height>
+        <posx>432</posx>
+        <posy>100</posy>
+        <width>752</width>
+        <height>584</height>
         <orientation>vertical</orientation>
         <itemgap>12</itemgap>
         <pagecontrol>1431</pagecontrol>
@@ -364,7 +346,7 @@
           <control type="button" id="1401">
             <posx>0</posx>
             <posy>48</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>Accent color</label>
             <font>fontAction</font>
@@ -382,11 +364,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>48</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1401)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
         </control>
         <control type="group" id="4416">
           <posx>0</posx>
@@ -396,7 +379,7 @@
           <control type="button" id="1416">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>Selector color: $INFO[Window(Home).Property(jf.selectorName)]</label>
             <font>fontAction</font>
@@ -414,11 +397,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1416)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
         </control>
         <control type="group" id="4422">
           <posx>0</posx>
@@ -428,7 +412,7 @@
           <control type="button" id="1422">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>$INFO[Window(Home).Property(jf.logosetting)]</label>
             <font>fontAction</font>
@@ -446,11 +430,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1422)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
         </control>
         <control type="group" id="4407">
           <posx>0</posx>
@@ -460,7 +445,7 @@
           <control type="button" id="1407">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>USB theme images</label>
             <font>fontAction</font>
@@ -478,11 +463,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1407)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
         </control>
         <control type="group" id="4410">
           <posx>0</posx>
@@ -492,7 +478,7 @@
           <control type="button" id="1410">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>Choose startup sound</label>
             <font>fontAction</font>
@@ -510,11 +496,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1410)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
         </control>
         <control type="group" id="4411">
           <posx>0</posx>
@@ -524,7 +511,7 @@
           <control type="button" id="1411">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>Choose transition animation</label>
             <font>fontAction</font>
@@ -542,11 +529,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1411)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
         </control>
         <control type="group" id="4412">
           <posx>0</posx>
@@ -556,7 +544,7 @@
           <control type="button" id="1412">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>Choose transition sound</label>
             <font>fontAction</font>
@@ -574,11 +562,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1412)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
         </control>
         <control type="group" id="4415">
           <posx>0</posx>
@@ -588,7 +577,7 @@
           <control type="button" id="1415">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>$INFO[Window(Home).Property(jf.introSetting)]</label>
             <font>fontAction</font>
@@ -606,11 +595,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1415)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
         </control>
         <control type="group" id="4402">
           <posx>0</posx>
@@ -631,7 +621,7 @@
           <control type="button" id="1402">
             <posx>0</posx>
             <posy>48</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>Quality: $INFO[Window(Home).Property(jf.quality)]</label>
             <font>fontAction</font>
@@ -649,11 +639,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>48</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1402)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),1)</visible>
         </control>
         <control type="group" id="4408">
           <posx>0</posx>
@@ -663,7 +654,7 @@
           <control type="button" id="1408">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>Paused artwork screensaver</label>
             <font>fontAction</font>
@@ -681,11 +672,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1408)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),1)</visible>
         </control>
         <control type="group" id="4418">
           <posx>0</posx>
@@ -695,7 +687,7 @@
           <control type="button" id="1418">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>$INFO[Window(Home).Property(jf.autoplaySetting)]</label>
             <font>fontAction</font>
@@ -713,11 +705,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1418)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),1)</visible>
         </control>
         <control type="group" id="4405">
           <posx>0</posx>
@@ -727,7 +720,7 @@
           <control type="button" id="1405">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>Advanced player settings</label>
             <font>fontAction</font>
@@ -745,11 +738,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1405)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),1)</visible>
         </control>
         <control type="group" id="4409">
           <posx>0</posx>
@@ -770,7 +764,7 @@
           <control type="button" id="1409">
             <posx>0</posx>
             <posy>48</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>Subtitle appearance</label>
             <font>fontAction</font>
@@ -788,11 +782,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>48</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1409)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),2)</visible>
         </control>
         <control type="group" id="4420">
           <posx>0</posx>
@@ -813,7 +808,7 @@
           <control type="button" id="1420">
             <posx>0</posx>
             <posy>48</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>Live TV: $INFO[Window(Home).Property(jf.tvfavorites)]</label>
             <font>fontAction</font>
@@ -831,11 +826,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>48</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1420)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),3)</visible>
         </control>
         <control type="group" id="4406">
           <posx>0</posx>
@@ -856,7 +852,7 @@
           <control type="button" id="1406">
             <posx>0</posx>
             <posy>48</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>Server / pairing</label>
             <font>fontAction</font>
@@ -874,11 +870,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>48</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1406)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),4)</visible>
         </control>
         <control type="group" id="4419">
           <posx>0</posx>
@@ -888,7 +885,7 @@
           <control type="button" id="1419">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>$INFO[Window(Home).Property(jf.updatesetting)]</label>
             <font>fontAction</font>
@@ -907,11 +904,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1419)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),4)</visible>
         </control>
         <control type="group" id="4417">
           <posx>0</posx>
@@ -932,7 +930,7 @@
           <control type="button" id="1417">
             <posx>0</posx>
             <posy>48</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>$INFO[Window(Home).Property(jf.deadzoneSetting)]</label>
             <font>fontAction</font>
@@ -950,11 +948,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>48</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1417)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),5)</visible>
         </control>
         <control type="group" id="4413">
           <posx>0</posx>
@@ -964,7 +963,7 @@
           <control type="button" id="1413">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>$INFO[Window(Home).Property(jf.loadingSetting)]</label>
             <font>fontAction</font>
@@ -982,11 +981,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1413)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),5)</visible>
         </control>
         <control type="group" id="4414">
           <posx>0</posx>
@@ -996,7 +996,7 @@
           <control type="button" id="1414">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>$INFO[Window(Home).Property(jf.debugSetting)]</label>
             <font>fontAction</font>
@@ -1014,11 +1014,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1414)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),5)</visible>
         </control>
         <control type="group" id="4404">
           <posx>0</posx>
@@ -1028,7 +1029,7 @@
           <control type="button" id="1404">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>$INFO[Window(Home).Property(jf.reportsetting)]</label>
             <font>fontAction</font>
@@ -1046,11 +1047,12 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1404)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),5)</visible>
         </control>
         <control type="group" id="4421">
           <posx>0</posx>
@@ -1060,7 +1062,7 @@
           <control type="button" id="1421">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <label>Local 720p playback test</label>
             <font>fontAction</font>
@@ -1078,18 +1080,19 @@
           <control type="image">
             <posx>0</posx>
             <posy>0</posy>
-            <width>700</width>
+            <width>752</width>
             <height>56</height>
             <visible>Control.HasFocus(1421)</visible>
             <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
           </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),5)</visible>
         </control>
       </control>
       <control type="scrollbar" id="1431">
         <posx>1200</posx>
-        <posy>202</posy>
+        <posy>100</posy>
         <width>8</width>
-        <height>444</height>
+        <height>584</height>
         <orientation>vertical</orientation>
         <showonepage>false</showonepage>
         <onleft>1430</onleft>
@@ -1099,17 +1102,6 @@
         <texturesliderbackground colordiffuse="ff34343f">jf-white.png</texturesliderbackground>
         <texturesliderbar colordiffuse="ff9494a6">jf-white.png</texturesliderbar>
         <texturesliderbarfocus colordiffuse="ff00b4e8">jf-white.png</texturesliderbarfocus>
-      </control>
-      <control type="label">
-        <posx>460</posx>
-        <posy>664</posy>
-        <width>724</width>
-        <height>36</height>
-        <label>Use up/down to scroll. Left returns to the category list.</label>
-        <font>fontSmall</font>
-        <textcolor>fff4f4f7</textcolor>
-        <shadowcolor>80000000</shadowcolor>
-        <aligny>center</aligny>
       </control>
     </control>
     <control type="group" id="1190">
@@ -2255,6 +2247,513 @@
         <textureslidernib colordiffuse="ff00b4e8">jf-white.png</textureslidernib>
         <textureslidernibfocus colordiffuse="ff00b4e8">jf-white.png</textureslidernibfocus>
       </control>
+      <control type="group" id="2000">
+        <visible>StringCompare(Window(Home).Property(jf.alphabet),1)</visible>
+        <control type="button" id="2001">
+          <posx>128</posx>
+          <posy>158</posy>
+          <width>50</width>
+          <height>40</height>
+          <label>All</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>101</onleft>
+          <onright>2002</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2002">
+          <posx>178</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>#</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2001</onleft>
+          <onright>2003</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2003">
+          <posx>216</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>A</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2002</onleft>
+          <onright>2004</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2004">
+          <posx>254</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>B</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2003</onleft>
+          <onright>2005</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2005">
+          <posx>292</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>C</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2004</onleft>
+          <onright>2006</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2006">
+          <posx>330</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>D</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2005</onleft>
+          <onright>2007</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2007">
+          <posx>368</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>E</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2006</onleft>
+          <onright>2008</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2008">
+          <posx>406</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>F</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2007</onleft>
+          <onright>2009</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2009">
+          <posx>444</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>G</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2008</onleft>
+          <onright>2010</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2010">
+          <posx>482</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>H</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2009</onleft>
+          <onright>2011</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2011">
+          <posx>520</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>I</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2010</onleft>
+          <onright>2012</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2012">
+          <posx>558</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>J</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2011</onleft>
+          <onright>2013</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2013">
+          <posx>596</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>K</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2012</onleft>
+          <onright>2014</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2014">
+          <posx>634</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>L</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2013</onleft>
+          <onright>2015</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2015">
+          <posx>672</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>M</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2014</onleft>
+          <onright>2016</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2016">
+          <posx>710</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>N</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2015</onleft>
+          <onright>2017</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2017">
+          <posx>748</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>O</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2016</onleft>
+          <onright>2018</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2018">
+          <posx>786</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>P</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2017</onleft>
+          <onright>2019</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2019">
+          <posx>824</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>Q</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2018</onleft>
+          <onright>2020</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2020">
+          <posx>862</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>R</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2019</onleft>
+          <onright>2021</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2021">
+          <posx>900</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>S</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2020</onleft>
+          <onright>2022</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2022">
+          <posx>938</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>T</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2021</onleft>
+          <onright>2023</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2023">
+          <posx>976</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>U</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2022</onleft>
+          <onright>2024</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2024">
+          <posx>1014</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>V</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2023</onleft>
+          <onright>2025</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2025">
+          <posx>1052</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>W</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2024</onleft>
+          <onright>2026</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2026">
+          <posx>1090</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>X</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2025</onleft>
+          <onright>2027</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2027">
+          <posx>1128</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>Y</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2026</onleft>
+          <onright>2028</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+        <control type="button" id="2028">
+          <posx>1166</posx>
+          <posy>158</posy>
+          <width>38</width>
+          <height>40</height>
+          <label>Z</label>
+          <font>fontDetail</font>
+          <textcolor>fff4f4f7</textcolor>
+          <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+          <onleft>2027</onleft>
+          <onright>2001</onright>
+          <onup>101</onup>
+          <ondown>610</ondown>
+          <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-button-focus.png</texturefocus>
+          <texturenofocus />
+        </control>
+      </control>
     </control>
     <control type="group" id="1300">
       <posx>0</posx>
@@ -2264,494 +2763,455 @@
       <visible>StringCompare(Window(Home).Property(jf.mode),detail)</visible>
       <animation effect="fade" start="0" end="100" time="320">Visible</animation>
       <animation effect="fade" start="100" end="0" time="320">Hidden</animation>
-      <control type="label">
-        <posx>136</posx>
-        <posy>108</posy>
-        <width>860</width>
-        <height>92</height>
-        <label>$INFO[Window(Home).Property(jf.title)]</label>
-        <font>fontDetailTitle</font>
-        <textcolor>fff4f4f7</textcolor>
-        <shadowcolor>b0000000</shadowcolor>
-        <aligny>center</aligny>
-        <wrapmultiline>true</wrapmultiline>
-        <scroll>true</scroll>
-        <scrollspeed>25</scrollspeed>
-      </control>
-      <control type="label">
-        <posx>138</posx>
-        <posy>206</posy>
-        <width>790</width>
-        <height>30</height>
-        <label>$INFO[Window(Home).Property(jf.detailepisode)]</label>
-        <font>fontAction</font>
-        <textcolor>fff4f4f7</textcolor>
-        <shadowcolor>b0000000</shadowcolor>
-        <aligny>center</aligny>
-        <scroll>true</scroll>
-        <scrollspeed>25</scrollspeed>
-      </control>
-      <control type="label">
-        <posx>138</posx>
-        <posy>244</posy>
-        <width>930</width>
-        <height>30</height>
-        <label>$INFO[Window(Home).Property(jf.meta)]</label>
-        <font>fontDetailBody</font>
-        <textcolor>ffceced6</textcolor>
-        <shadowcolor>b0000000</shadowcolor>
-        <aligny>center</aligny>
-      </control>
-      <control type="textbox" id="1320">
-        <posx>138</posx>
-        <posy>286</posy>
-        <width>680</width>
-        <height>126</height>
-        <label>$INFO[Window(Home).Property(jf.plot)]</label>
-        <font>fontDetailBody</font>
-        <textcolor>fff4f4f7</textcolor>
-        <shadowcolor>b0000000</shadowcolor>
-        <autoscroll delay="5000" time="2200" repeat="5000">true</autoscroll>
-        <onup>1301</onup>
-        <ondown>1301</ondown>
-        <visible>StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-      </control>
-      <control type="button" id="1301">
-        <posx>136</posx>
-        <posy>432</posy>
-        <width>218</width>
-        <height>56</height>
-        <label>$INFO[Window(Home).Property(jf.playlabel)]</label>
-        <font>fontAction</font>
-        <textcolor>fff4f4f7</textcolor>
-        <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
-        <textoffsetx>60</textoffsetx>
-        <aligny>center</aligny>
-        <onleft>101</onleft>
-        <onright>1302</onright>
-        <onup>1301</onup>
-        <ondown>1334</ondown>
-        <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="6">jf-action-focus.png</texturefocus>
-        <texturenofocus border="6">jf-action.png</texturenofocus>
-        <visible>StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-      </control>
-      <control type="image">
-        <posx>136</posx>
-        <posy>432</posy>
-        <width>218</width>
-        <height>56</height>
-        <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
-        <visible>[Control.HasFocus(1301)] + StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-      </control>
-      <control type="image">
-        <posx>154</posx>
-        <posy>448</posy>
-        <width>24</width>
-        <height>24</height>
-        <texture>jf-icon-play.png</texture>
-        <visible>[!Control.HasFocus(1301)] + StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-      </control>
-      <control type="image">
-        <posx>154</posx>
-        <posy>448</posy>
-        <width>24</width>
-        <height>24</height>
-        <texture>jf-icon-play.png</texture>
-        <visible>[Control.HasFocus(1301)] + StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-        <colordiffuse>$INFO[Window(Home).Property(jf.accentText)]</colordiffuse>
-      </control>
-      <control type="button" id="1302">
-        <posx>370</posx>
-        <posy>432</posy>
-        <width>56</width>
-        <height>56</height>
-        <label />
-        <font>font12b</font>
-        <textcolor>fff4f4f7</textcolor>
-        <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
-        <textoffsetx>18</textoffsetx>
-        <aligny>center</aligny>
-        <onleft>1301</onleft>
-        <onright>1301</onright>
-        <onup>1301</onup>
-        <ondown>1334</ondown>
-        <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="6">jf-action-focus.png</texturefocus>
-        <texturenofocus border="6">jf-action.png</texturenofocus>
-        <visible>[StringCompare(Window(Home).Property(jf.resume),1) + !StringCompare(Window(Home).Property(jf.series),1)] + StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-      </control>
-      <control type="image">
-        <posx>370</posx>
-        <posy>432</posy>
-        <width>56</width>
-        <height>56</height>
-        <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
-        <visible>[[StringCompare(Window(Home).Property(jf.resume),1) + !StringCompare(Window(Home).Property(jf.series),1)] + Control.HasFocus(1302)] + StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-      </control>
-      <control type="image">
-        <posx>382</posx>
-        <posy>444</posy>
-        <width>32</width>
-        <height>32</height>
-        <visible>[[StringCompare(Window(Home).Property(jf.resume),1) + !StringCompare(Window(Home).Property(jf.series),1)] + !Control.HasFocus(1302)] + StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-        <texture>jf-icon-restart.png</texture>
-      </control>
-      <control type="image">
-        <posx>382</posx>
-        <posy>444</posy>
-        <width>32</width>
-        <height>32</height>
-        <visible>[[StringCompare(Window(Home).Property(jf.resume),1) + !StringCompare(Window(Home).Property(jf.series),1)] + Control.HasFocus(1302)] + StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-        <texture>jf-icon-restart.png</texture>
-        <colordiffuse>$INFO[Window(Home).Property(jf.accentText)]</colordiffuse>
-      </control>
-      <control type="button" id="1322">
-        <posx>130</posx>
-        <posy>582</posy>
-        <width>1068</width>
-        <height>88</height>
-        <label />
-        <font>font12b</font>
-        <textcolor>fff4f4f7</textcolor>
-        <focusedcolor>ffffffff</focusedcolor>
-        <textoffsetx>0</textoffsetx>
-        <aligny>center</aligny>
-        <onleft>101</onleft>
-        <onright>1322</onright>
-        <onup>1333</onup>
-        <ondown>1322</ondown>
-        <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="8">jf-credits-focus.png</texturefocus>
-        <texturenofocus border="8">jf-clear.png</texturenofocus>
-        <visible>StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-      </control>
-      <control type="image">
-        <posx>130</posx>
-        <posy>582</posy>
-        <width>1068</width>
-        <height>88</height>
-        <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
-        <visible>[Control.HasFocus(1322)] + StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-      </control>
-      <control type="textbox" id="1321">
-        <posx>146</posx>
-        <posy>590</posy>
-        <width>1034</width>
-        <height>72</height>
-        <label>$INFO[Window(Home).Property(jf.credits)]</label>
-        <font>fontDetailBody</font>
-        <textcolor>ffbdbdc8</textcolor>
-        <shadowcolor>b0000000</shadowcolor>
-        <onup>1301</onup>
-        <ondown>1301</ondown>
-        <autoscroll>false</autoscroll>
-        <visible>StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-      </control>
-      <control type="button" id="1305">
-        <posx>442</posx>
-        <posy>432</posy>
-        <width>194</width>
-        <height>56</height>
-        <visible>[StringCompare(Window(Home).Property(jf.detailnext),1)] + StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-        <label>Next episode</label>
-        <font>fontSmall</font>
-        <textcolor>ffffffff</textcolor>
-        <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
-        <disabledcolor>ff777780</disabledcolor>
-        <aligny>center</aligny>
-        <textoffsetx>16</textoffsetx>
-        <onleft>1302</onleft>
-        <onright>1304</onright>
-        <onup>1301</onup>
-        <ondown>1334</ondown>
-        <texturefocus border="8" colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-button-focus.png</texturefocus>
-        <texturenofocus border="8">jf-button.png</texturenofocus>
-      </control>
-      <control type="image">
-        <posx>440</posx>
-        <posy>430</posy>
-        <width>198</width>
-        <height>60</height>
-        <visible>[Control.HasFocus(1305) + [StringCompare(Window(Home).Property(jf.detailnext),1)]] + StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-        <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
-      </control>
-      <control type="button" id="1304">
-        <posx>654</posx>
-        <posy>432</posy>
-        <width>218</width>
-        <height>56</height>
-        <visible>[StringCompare(Window(Home).Property(jf.browseepisodes),1)] + StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-        <label>$INFO[Window(Home).Property(jf.browselabel)]</label>
-        <font>fontSmall</font>
-        <textcolor>ffffffff</textcolor>
-        <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
-        <disabledcolor>ff777780</disabledcolor>
-        <aligny>center</aligny>
-        <textoffsetx>16</textoffsetx>
-        <onleft>1305</onleft>
-        <onright>1301</onright>
-        <onup>1301</onup>
-        <ondown>1334</ondown>
-        <texturefocus border="8" colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-button-focus.png</texturefocus>
-        <texturenofocus border="8">jf-button.png</texturenofocus>
-      </control>
-      <control type="image">
-        <posx>652</posx>
-        <posy>430</posy>
-        <width>222</width>
-        <height>60</height>
-        <visible>[Control.HasFocus(1304) + [StringCompare(Window(Home).Property(jf.browseepisodes),1)]] + StringCompare(Window(Home).Property(jf.detailsection),overview)</visible>
-        <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
-      </control>
-      <control type="button" id="1333">
-        <posx>136</posx>
-        <posy>520</posy>
-        <width>236</width>
-        <height>48</height>
-        <label>Overview</label>
-        <font>fontAction</font>
-        <textcolor>fff4f4f7</textcolor>
-        <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
-        <textoffsetx>18</textoffsetx>
-        <aligny>center</aligny>
-        <onleft>101</onleft>
-        <onright>1334</onright>
-        <onup>1301</onup>
-        <ondown>1322</ondown>
-        <texturefocus border="8" colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-button-focus.png</texturefocus>
-        <texturenofocus border="8">jf-button.png</texturenofocus>
-      </control>
-      <control type="image">
-        <posx>136</posx>
-        <posy>520</posy>
-        <width>236</width>
-        <height>48</height>
-        <visible>Control.HasFocus(1333)</visible>
-        <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
-      </control>
-      <control type="button" id="1334">
-        <posx>388</posx>
-        <posy>520</posy>
-        <width>236</width>
-        <height>48</height>
-        <label>Cast &amp; crew</label>
-        <font>fontAction</font>
-        <textcolor>fff4f4f7</textcolor>
-        <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
-        <textoffsetx>18</textoffsetx>
-        <aligny>center</aligny>
-        <onleft>1333</onleft>
-        <onright>1335</onright>
-        <onup>1301</onup>
-        <ondown>1334</ondown>
-        <texturefocus border="8" colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-button-focus.png</texturefocus>
-        <texturenofocus border="8">jf-button.png</texturenofocus>
-      </control>
-      <control type="image">
-        <posx>388</posx>
-        <posy>520</posy>
-        <width>236</width>
-        <height>48</height>
-        <visible>Control.HasFocus(1334)</visible>
-        <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
-      </control>
-      <control type="button" id="1335">
-        <posx>640</posx>
-        <posy>520</posy>
-        <width>236</width>
-        <height>48</height>
-        <label>More like this</label>
-        <font>fontAction</font>
-        <textcolor>fff4f4f7</textcolor>
-        <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
-        <textoffsetx>18</textoffsetx>
-        <aligny>center</aligny>
-        <onleft>1334</onleft>
-        <onright>1333</onright>
-        <onup>1301</onup>
-        <ondown>1335</ondown>
-        <texturefocus border="8" colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-button-focus.png</texturefocus>
-        <texturenofocus border="8">jf-button.png</texturenofocus>
-      </control>
-      <control type="image">
-        <posx>640</posx>
-        <posy>520</posy>
-        <width>236</width>
-        <height>48</height>
-        <visible>Control.HasFocus(1335)</visible>
-        <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
-      </control>
-      <control type="fixedlist" id="1336">
-        <posx>136</posx>
-        <posy>280</posy>
-        <width>1068</width>
-        <height>230</height>
-        <orientation>horizontal</orientation>
-        <focusposition>0</focusposition>
-        <movement>0</movement>
+      <control type="grouplist" id="1340">
+        <posx>128</posx>
+        <posy>100</posy>
+        <width>1108</width>
+        <height>588</height>
+        <orientation>vertical</orientation>
+        <itemgap>24</itemgap>
         <scrolltime>180</scrolltime>
+        <usecontrolcoords>false</usecontrolcoords>
         <onleft>101</onleft>
-        <onright>1336</onright>
-        <onup>1334</onup>
-        <ondown>1334</ondown>
-        <visible>StringCompare(Window(Home).Property(jf.detailsection),cast)</visible>
-        <itemlayout width="170" height="230">
-          <control type="image">
-            <posx>10</posx>
-            <posy>10</posy>
-            <width>144</width>
-            <height>172</height>
-            <aspectratio>scale</aspectratio>
-            <texture background="true" fallback="jf-poster-fallback.png" diffuse="jf-card-mask-144x172.png">$INFO[ListItem.Thumb]</texture>
+        <onright>1340</onright>
+        <onup>1340</onup>
+        <ondown>1340</ondown>
+        <control type="group" id="1341">
+          <posx>0</posx>
+          <posy>0</posy>
+          <width>1108</width>
+          <height>400</height>
+          <control type="label">
+            <posx>8.0</posx>
+            <posy>0.0</posy>
+            <width>860</width>
+            <height>92</height>
+            <label>$INFO[Window(Home).Property(jf.title)]</label>
+            <font>fontDetailTitle</font>
+            <textcolor>fff4f4f7</textcolor>
+            <shadowcolor>b0000000</shadowcolor>
+            <aligny>center</aligny>
+            <wrapmultiline>true</wrapmultiline>
+            <scroll>true</scroll>
+            <scrollspeed>25</scrollspeed>
           </control>
           <control type="label">
-            <posx>10</posx>
-            <posy>194</posy>
-            <width>144</width>
+            <posx>10.0</posx>
+            <posy>98.0</posy>
+            <width>790</width>
             <height>30</height>
-            <label>$INFO[ListItem.Label]</label>
-            <font>fontCardTitle</font>
+            <label>$INFO[Window(Home).Property(jf.detailepisode)]</label>
+            <font>fontAction</font>
             <textcolor>fff4f4f7</textcolor>
-            <shadowcolor>80000000</shadowcolor>
+            <shadowcolor>b0000000</shadowcolor>
             <aligny>center</aligny>
             <scroll>true</scroll>
             <scrollspeed>25</scrollspeed>
           </control>
-        </itemlayout>
-        <focusedlayout width="170" height="230">
-          <control type="image">
-            <posx>5</posx>
-            <posy>5</posy>
-            <width>154</width>
-            <height>182</height>
-            <visible>Control.HasFocus(1336)</visible>
-            <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
+          <control type="label">
+            <posx>10.0</posx>
+            <posy>136.0</posy>
+            <width>930</width>
+            <height>30</height>
+            <label>$INFO[Window(Home).Property(jf.meta)]</label>
+            <font>fontDetailBody</font>
+            <textcolor>ffceced6</textcolor>
+            <shadowcolor>b0000000</shadowcolor>
+            <aligny>center</aligny>
+          </control>
+          <control type="textbox" id="1320">
+            <posx>10.0</posx>
+            <posy>178.0</posy>
+            <width>680</width>
+            <height>126</height>
+            <label>$INFO[Window(Home).Property(jf.plot)]</label>
+            <font>fontDetailBody</font>
+            <textcolor>fff4f4f7</textcolor>
+            <shadowcolor>b0000000</shadowcolor>
+            <autoscroll delay="5000" time="2200" repeat="5000">true</autoscroll>
+            <onup>1301</onup>
+            <ondown>1301</ondown>
+          </control>
+          <control type="button" id="1301">
+            <posx>8.0</posx>
+            <posy>324.0</posy>
+            <width>218</width>
+            <height>56</height>
+            <label>$INFO[Window(Home).Property(jf.playlabel)]</label>
+            <font>fontAction</font>
+            <textcolor>fff4f4f7</textcolor>
+            <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+            <textoffsetx>60</textoffsetx>
+            <aligny>center</aligny>
+            <onleft>101</onleft>
+            <onright>1302</onright>
+            <onup>1301</onup>
+            <ondown>1336</ondown>
+            <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="6">jf-action-focus.png</texturefocus>
+            <texturenofocus border="6">jf-action.png</texturenofocus>
           </control>
           <control type="image">
-            <posx>10</posx>
-            <posy>10</posy>
-            <width>144</width>
-            <height>172</height>
-            <aspectratio>scale</aspectratio>
-            <texture background="true" fallback="jf-poster-fallback.png" diffuse="jf-card-mask-144x172.png">$INFO[ListItem.Thumb]</texture>
+            <posx>8.0</posx>
+            <posy>324.0</posy>
+            <width>218</width>
+            <height>56</height>
+            <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
+            <visible>[Control.HasFocus(1301)]</visible>
+          </control>
+          <control type="image">
+            <posx>26.0</posx>
+            <posy>340.0</posy>
+            <width>24</width>
+            <height>24</height>
+            <texture>jf-icon-play.png</texture>
+            <visible>[!Control.HasFocus(1301)]</visible>
+          </control>
+          <control type="image">
+            <posx>26.0</posx>
+            <posy>340.0</posy>
+            <width>24</width>
+            <height>24</height>
+            <texture>jf-icon-play.png</texture>
+            <visible>[Control.HasFocus(1301)]</visible>
+            <colordiffuse>$INFO[Window(Home).Property(jf.accentText)]</colordiffuse>
+          </control>
+          <control type="button" id="1302">
+            <posx>242.0</posx>
+            <posy>324.0</posy>
+            <width>56</width>
+            <height>56</height>
+            <label />
+            <font>font12b</font>
+            <textcolor>fff4f4f7</textcolor>
+            <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+            <textoffsetx>18</textoffsetx>
+            <aligny>center</aligny>
+            <onleft>1301</onleft>
+            <onright>1301</onright>
+            <onup>1301</onup>
+            <ondown>1336</ondown>
+            <texturefocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]" border="6">jf-action-focus.png</texturefocus>
+            <texturenofocus border="6">jf-action.png</texturenofocus>
+            <visible>[StringCompare(Window(Home).Property(jf.resume),1) + !StringCompare(Window(Home).Property(jf.series),1)]</visible>
+          </control>
+          <control type="image">
+            <posx>242.0</posx>
+            <posy>324.0</posy>
+            <width>56</width>
+            <height>56</height>
+            <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
+            <visible>[[StringCompare(Window(Home).Property(jf.resume),1) + !StringCompare(Window(Home).Property(jf.series),1)] + Control.HasFocus(1302)]</visible>
+          </control>
+          <control type="image">
+            <posx>254.0</posx>
+            <posy>336.0</posy>
+            <width>32</width>
+            <height>32</height>
+            <visible>[[StringCompare(Window(Home).Property(jf.resume),1) + !StringCompare(Window(Home).Property(jf.series),1)] + !Control.HasFocus(1302)]</visible>
+            <texture>jf-icon-restart.png</texture>
+          </control>
+          <control type="image">
+            <posx>254.0</posx>
+            <posy>336.0</posy>
+            <width>32</width>
+            <height>32</height>
+            <visible>[[StringCompare(Window(Home).Property(jf.resume),1) + !StringCompare(Window(Home).Property(jf.series),1)] + Control.HasFocus(1302)]</visible>
+            <texture>jf-icon-restart.png</texture>
+            <colordiffuse>$INFO[Window(Home).Property(jf.accentText)]</colordiffuse>
+          </control>
+          <control type="button" id="1305">
+            <posx>314.0</posx>
+            <posy>324.0</posy>
+            <width>194</width>
+            <height>56</height>
+            <visible>[StringCompare(Window(Home).Property(jf.detailnext),1)]</visible>
+            <label>Next episode</label>
+            <font>fontSmall</font>
+            <textcolor>ffffffff</textcolor>
+            <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+            <disabledcolor>ff777780</disabledcolor>
+            <aligny>center</aligny>
+            <textoffsetx>16</textoffsetx>
+            <onleft>1302</onleft>
+            <onright>1304</onright>
+            <onup>1301</onup>
+            <ondown>1336</ondown>
+            <texturefocus border="8" colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-button-focus.png</texturefocus>
+            <texturenofocus border="8">jf-button.png</texturenofocus>
+          </control>
+          <control type="image">
+            <posx>312.0</posx>
+            <posy>322.0</posy>
+            <width>198</width>
+            <height>60</height>
+            <visible>[Control.HasFocus(1305) + [StringCompare(Window(Home).Property(jf.detailnext),1)]]</visible>
+            <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
+          </control>
+          <control type="button" id="1304">
+            <posx>526.0</posx>
+            <posy>324.0</posy>
+            <width>218</width>
+            <height>56</height>
+            <visible>[StringCompare(Window(Home).Property(jf.browseepisodes),1)]</visible>
+            <label>$INFO[Window(Home).Property(jf.browselabel)]</label>
+            <font>fontSmall</font>
+            <textcolor>ffffffff</textcolor>
+            <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+            <disabledcolor>ff777780</disabledcolor>
+            <aligny>center</aligny>
+            <textoffsetx>16</textoffsetx>
+            <onleft>1305</onleft>
+            <onright>1301</onright>
+            <onup>1301</onup>
+            <ondown>1336</ondown>
+            <texturefocus border="8" colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-button-focus.png</texturefocus>
+            <texturenofocus border="8">jf-button.png</texturenofocus>
+          </control>
+          <control type="image">
+            <posx>524.0</posx>
+            <posy>322.0</posy>
+            <width>222</width>
+            <height>60</height>
+            <visible>[Control.HasFocus(1304) + [StringCompare(Window(Home).Property(jf.browseepisodes),1)]]</visible>
+            <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
+          </control>
+        </control>
+        <control type="group" id="1342">
+          <posx>0</posx>
+          <posy>0</posy>
+          <width>1108</width>
+          <height>324</height>
+          <visible>!StringCompare(Window(Home).Property(jf.castempty),1)</visible>
+          <control type="label">
+            <posx>8</posx>
+            <posy>0</posy>
+            <width>1068</width>
+            <height>40</height>
+            <label>Cast &amp; crew</label>
+            <font>fontHeader</font>
+            <textcolor>fff4f4f7</textcolor>
+            <shadowcolor>b0000000</shadowcolor>
+            <aligny>center</aligny>
+          </control>
+          <control type="fixedlist" id="1336">
+            <posx>8</posx>
+            <posy>44</posy>
+            <width>1068</width>
+            <height>230</height>
+            <orientation>horizontal</orientation>
+            <focusposition>0</focusposition>
+            <movement>0</movement>
+            <scrolltime>180</scrolltime>
+            <onleft>101</onleft>
+            <onright>1336</onright>
+            <onup>1301</onup>
+            <ondown>1337</ondown>
+            <itemlayout width="170" height="230">
+              <control type="image">
+                <posx>10</posx>
+                <posy>10</posy>
+                <width>144</width>
+                <height>172</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" fallback="jf-poster-fallback.png" diffuse="jf-card-mask-144x172.png">$INFO[ListItem.Thumb]</texture>
+              </control>
+              <control type="label">
+                <posx>10</posx>
+                <posy>194</posy>
+                <width>144</width>
+                <height>30</height>
+                <label>$INFO[ListItem.Label]</label>
+                <font>fontCardTitle</font>
+                <textcolor>fff4f4f7</textcolor>
+                <shadowcolor>80000000</shadowcolor>
+                <aligny>center</aligny>
+                <scroll>true</scroll>
+                <scrollspeed>25</scrollspeed>
+              </control>
+            </itemlayout>
+            <focusedlayout width="170" height="230">
+              <control type="image">
+                <posx>5</posx>
+                <posy>5</posy>
+                <width>154</width>
+                <height>182</height>
+                <visible>Control.HasFocus(1336)</visible>
+                <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
+              </control>
+              <control type="image">
+                <posx>10</posx>
+                <posy>10</posy>
+                <width>144</width>
+                <height>172</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" fallback="jf-poster-fallback.png" diffuse="jf-card-mask-144x172.png">$INFO[ListItem.Thumb]</texture>
+              </control>
+              <control type="label">
+                <posx>10</posx>
+                <posy>194</posy>
+                <width>144</width>
+                <height>30</height>
+                <label>$INFO[ListItem.Label]</label>
+                <font>fontCardTitle</font>
+                <textcolor>fff4f4f7</textcolor>
+                <shadowcolor>80000000</shadowcolor>
+                <aligny>center</aligny>
+                <scroll>true</scroll>
+                <scrollspeed>25</scrollspeed>
+              </control>
+            </focusedlayout>
           </control>
           <control type="label">
-            <posx>10</posx>
-            <posy>194</posy>
-            <width>144</width>
-            <height>30</height>
-            <label>$INFO[ListItem.Label]</label>
-            <font>fontCardTitle</font>
-            <textcolor>fff4f4f7</textcolor>
-            <shadowcolor>80000000</shadowcolor>
-            <aligny>center</aligny>
+            <posx>8</posx>
+            <posy>278</posy>
+            <width>1068</width>
+            <height>44</height>
+            <label>$INFO[Container(1336).ListItem.Property(jf.plot)]</label>
+            <font>fontDetail</font>
+            <textcolor>ffb7b7c3</textcolor>
             <scroll>true</scroll>
-            <scrollspeed>25</scrollspeed>
           </control>
-        </focusedlayout>
-      </control>
-      <control type="fixedlist" id="1337">
-        <posx>136</posx>
-        <posy>280</posy>
-        <width>1068</width>
-        <height>230</height>
-        <orientation>horizontal</orientation>
-        <focusposition>0</focusposition>
-        <movement>0</movement>
-        <scrolltime>180</scrolltime>
-        <onleft>101</onleft>
-        <onright>1337</onright>
-        <onup>1335</onup>
-        <ondown>1335</ondown>
-        <visible>StringCompare(Window(Home).Property(jf.detailsection),similar)</visible>
-        <itemlayout width="170" height="230">
-          <control type="image">
-            <posx>10</posx>
-            <posy>10</posy>
-            <width>144</width>
-            <height>172</height>
-            <aspectratio>scale</aspectratio>
-            <texture background="true" fallback="jf-poster-fallback.png" diffuse="jf-card-mask-144x172.png">$INFO[ListItem.Thumb]</texture>
+        </control>
+        <control type="group" id="1344">
+          <posx>0</posx>
+          <posy>0</posy>
+          <width>1108</width>
+          <height>88</height>
+          <visible>StringCompare(Window(Home).Property(jf.castempty),1)</visible>
+          <control type="label">
+            <posx>8</posx>
+            <posy>0</posy>
+            <width>1068</width>
+            <height>40</height>
+            <label>Cast &amp; crew</label>
+            <font>fontHeader</font>
+            <textcolor>fff4f4f7</textcolor>
+            <shadowcolor>b0000000</shadowcolor>
+            <aligny>center</aligny>
           </control>
           <control type="label">
-            <posx>10</posx>
-            <posy>194</posy>
-            <width>144</width>
-            <height>30</height>
-            <label>$INFO[ListItem.Label]</label>
-            <font>fontCardTitle</font>
+            <posx>8</posx>
+            <posy>42</posy>
+            <width>1068</width>
+            <height>40</height>
+            <label>$INFO[Window(Home).Property(jf.relatedstatus)]</label>
+            <font>fontDetail</font>
+            <textcolor>ffb7b7c3</textcolor>
+          </control>
+        </control>
+        <control type="group" id="1343">
+          <posx>0</posx>
+          <posy>0</posy>
+          <width>1108</width>
+          <height>278</height>
+          <visible>!StringCompare(Window(Home).Property(jf.similarempty),1)</visible>
+          <control type="label">
+            <posx>8</posx>
+            <posy>0</posy>
+            <width>1068</width>
+            <height>40</height>
+            <label>More like this</label>
+            <font>fontHeader</font>
             <textcolor>fff4f4f7</textcolor>
-            <shadowcolor>80000000</shadowcolor>
+            <shadowcolor>b0000000</shadowcolor>
             <aligny>center</aligny>
-            <scroll>true</scroll>
-            <scrollspeed>25</scrollspeed>
           </control>
-        </itemlayout>
-        <focusedlayout width="170" height="230">
-          <control type="image">
-            <posx>5</posx>
-            <posy>5</posy>
-            <width>154</width>
-            <height>182</height>
-            <visible>Control.HasFocus(1337)</visible>
-            <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
+          <control type="fixedlist" id="1337">
+            <posx>8</posx>
+            <posy>44</posy>
+            <width>1068</width>
+            <height>230</height>
+            <orientation>horizontal</orientation>
+            <focusposition>0</focusposition>
+            <movement>0</movement>
+            <scrolltime>180</scrolltime>
+            <onleft>101</onleft>
+            <onright>1337</onright>
+            <onup>1336</onup>
+            <ondown>1337</ondown>
+            <itemlayout width="170" height="230">
+              <control type="image">
+                <posx>10</posx>
+                <posy>10</posy>
+                <width>144</width>
+                <height>172</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" fallback="jf-poster-fallback.png" diffuse="jf-card-mask-144x172.png">$INFO[ListItem.Thumb]</texture>
+              </control>
+              <control type="label">
+                <posx>10</posx>
+                <posy>194</posy>
+                <width>144</width>
+                <height>30</height>
+                <label>$INFO[ListItem.Label]</label>
+                <font>fontCardTitle</font>
+                <textcolor>fff4f4f7</textcolor>
+                <shadowcolor>80000000</shadowcolor>
+                <aligny>center</aligny>
+                <scroll>true</scroll>
+                <scrollspeed>25</scrollspeed>
+              </control>
+            </itemlayout>
+            <focusedlayout width="170" height="230">
+              <control type="image">
+                <posx>5</posx>
+                <posy>5</posy>
+                <width>154</width>
+                <height>182</height>
+                <visible>Control.HasFocus(1337)</visible>
+                <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
+              </control>
+              <control type="image">
+                <posx>10</posx>
+                <posy>10</posy>
+                <width>144</width>
+                <height>172</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" fallback="jf-poster-fallback.png" diffuse="jf-card-mask-144x172.png">$INFO[ListItem.Thumb]</texture>
+              </control>
+              <control type="label">
+                <posx>10</posx>
+                <posy>194</posy>
+                <width>144</width>
+                <height>30</height>
+                <label>$INFO[ListItem.Label]</label>
+                <font>fontCardTitle</font>
+                <textcolor>fff4f4f7</textcolor>
+                <shadowcolor>80000000</shadowcolor>
+                <aligny>center</aligny>
+                <scroll>true</scroll>
+                <scrollspeed>25</scrollspeed>
+              </control>
+            </focusedlayout>
           </control>
-          <control type="image">
-            <posx>10</posx>
-            <posy>10</posy>
-            <width>144</width>
-            <height>172</height>
-            <aspectratio>scale</aspectratio>
-            <texture background="true" fallback="jf-poster-fallback.png" diffuse="jf-card-mask-144x172.png">$INFO[ListItem.Thumb]</texture>
+        </control>
+        <control type="group" id="1345">
+          <posx>0</posx>
+          <posy>0</posy>
+          <width>1108</width>
+          <height>88</height>
+          <visible>StringCompare(Window(Home).Property(jf.similarempty),1)</visible>
+          <control type="label">
+            <posx>8</posx>
+            <posy>0</posy>
+            <width>1068</width>
+            <height>40</height>
+            <label>More like this</label>
+            <font>fontHeader</font>
+            <textcolor>fff4f4f7</textcolor>
+            <shadowcolor>b0000000</shadowcolor>
+            <aligny>center</aligny>
           </control>
           <control type="label">
-            <posx>10</posx>
-            <posy>194</posy>
-            <width>144</width>
-            <height>30</height>
-            <label>$INFO[ListItem.Label]</label>
-            <font>fontCardTitle</font>
-            <textcolor>fff4f4f7</textcolor>
-            <shadowcolor>80000000</shadowcolor>
-            <aligny>center</aligny>
-            <scroll>true</scroll>
-            <scrollspeed>25</scrollspeed>
+            <posx>8</posx>
+            <posy>42</posy>
+            <width>1068</width>
+            <height>40</height>
+            <label>$INFO[Window(Home).Property(jf.relatedstatus)]</label>
+            <font>fontDetail</font>
+            <textcolor>ffb7b7c3</textcolor>
           </control>
-        </focusedlayout>
-      </control>
-      <control type="label">
-        <posx>136</posx>
-        <posy>594</posy>
-        <width>1068</width>
-        <height>64</height>
-        <label>$INFO[Container(1336).ListItem.Property(jf.plot)]</label>
-        <font>fontDetailBody</font>
-        <textcolor>fff4f4f7</textcolor>
-        <shadowcolor>80000000</shadowcolor>
-        <aligny>center</aligny>
-        <visible>StringCompare(Window(Home).Property(jf.detailsection),cast)</visible>
-      </control>
-      <control type="label">
-        <posx>136</posx>
-        <posy>350</posy>
-        <width>1068</width>
-        <height>88</height>
-        <label>$INFO[Window(Home).Property(jf.relatedstatus)]</label>
-        <font>fontDetailBody</font>
-        <textcolor>fff4f4f7</textcolor>
-        <shadowcolor>80000000</shadowcolor>
-        <aligny>center</aligny>
-        <visible>StringCompare(Window(Home).Property(jf.detailsection),cast) + StringCompare(Window(Home).Property(jf.castempty),1)</visible>
-      </control>
-      <control type="label">
-        <posx>136</posx>
-        <posy>350</posy>
-        <width>1068</width>
-        <height>88</height>
-        <label>$INFO[Window(Home).Property(jf.relatedstatus)]</label>
-        <font>fontDetailBody</font>
-        <textcolor>fff4f4f7</textcolor>
-        <shadowcolor>80000000</shadowcolor>
-        <aligny>center</aligny>
-        <visible>StringCompare(Window(Home).Property(jf.detailsection),similar) + StringCompare(Window(Home).Property(jf.similarempty),1)</visible>
+        </control>
       </control>
     </control>
     <control type="group" id="1500">
@@ -4091,7 +4551,7 @@
         <posy>36</posy>
         <width>32</width>
         <height>32</height>
-        <texture fallback="jf-mark.png" background="true">$INFO[Window(Home).Property(jf.applogo)]</texture>
+        <texture background="true">$INFO[Window(Home).Property(jf.applogo)]</texture>
       </control>
       <control type="label">
         <posx>90</posx>
@@ -4361,6 +4821,7 @@
         <animation effect="fade" start="0" end="100" time="250">Visible</animation>
         <animation effect="fade" start="100" end="0" time="250">Hidden</animation>
       </control>
+      <visible>!StringCompare(Window(Home).Property(jf.mode),seasons)</visible>
     </control>
     <control type="group" id="1800">
       <posx>0</posx>
@@ -4659,11 +5120,10 @@
         <posy>190</posy>
         <width>208</width>
         <height>480</height>
-        <onleft>101</onleft>
+        <onleft>1910</onleft>
         <onright>1911</onright>
         <onup>1910</onup>
         <ondown>1910</ondown>
-        <pagecontrol>1912</pagecontrol>
         <scrolltime>180</scrolltime>
         <itemlayout width="208" height="56">
           <control type="image">
@@ -4727,7 +5187,6 @@
         <onright>1911</onright>
         <onup>1911</onup>
         <ondown>1911</ondown>
-        <pagecontrol>1913</pagecontrol>
         <scrolltime>180</scrolltime>
         <itemlayout width="860" height="160">
           <control type="image">
@@ -4846,49 +5305,6 @@
         <label>$INFO[Window(Home).Property(jf.episodestatus)]</label>
         <wrapmultiline>true</wrapmultiline>
         <visible>StringCompare(Window(Home).Property(jf.episodeempty),1)</visible>
-      </control>
-      <control type="label">
-        <posx>136</posx>
-        <posy>674</posy>
-        <width>1050</width>
-        <height>24</height>
-        <font>fontSmall</font>
-        <textcolor>ffb7b7c3</textcolor>
-        <label>Right: episodes    Left: seasons    A: episode details    B: back</label>
-      </control>
-      <control type="scrollbar" id="1912">
-        <posx>340</posx>
-        <posy>190</posy>
-        <width>8</width>
-        <height>480</height>
-        <onleft>1910</onleft>
-        <onright>1910</onright>
-        <onup>1910</onup>
-        <ondown>1910</ondown>
-        <orientation>vertical</orientation>
-        <showonepage>false</showonepage>
-        <texturesliderbackground colordiffuse="ff4a4a58">jf-white.png</texturesliderbackground>
-        <texturesliderbar colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texturesliderbar>
-        <texturesliderbarfocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texturesliderbarfocus>
-        <textureslidernib colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</textureslidernib>
-        <textureslidernibfocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</textureslidernibfocus>
-      </control>
-      <control type="scrollbar" id="1913">
-        <posx>1224</posx>
-        <posy>190</posy>
-        <width>8</width>
-        <height>480</height>
-        <onleft>1911</onleft>
-        <onright>1911</onright>
-        <onup>1911</onup>
-        <ondown>1911</ondown>
-        <orientation>vertical</orientation>
-        <showonepage>false</showonepage>
-        <texturesliderbackground colordiffuse="ff4a4a58">jf-white.png</texturesliderbackground>
-        <texturesliderbar colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texturesliderbar>
-        <texturesliderbarfocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texturesliderbarfocus>
-        <textureslidernib colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</textureslidernib>
-        <textureslidernibfocus colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</textureslidernibfocus>
       </control>
     </control>
   </controls>

@@ -3,6 +3,9 @@
 #include "jellyfin360/Protocol.h"
 #include <curl/curl.h>
 #include <iostream>
+#include <pthread.h>
+#include <unistd.h>
+#include <sys/time.h>
 
 #include "HostAdapters.h"
 #include "jellyfin360/DirectNative.h"
@@ -16,6 +19,9 @@ bool Connection(Config &c) {
 } // namespace JF360
 extern "C" int xbmc_curl_sockopt_cb(void *, curl_socket_t, curlsocktype) { return CURL_SOCKOPT_OK; }
 JF360::DirectResponse HostFetch(const std::string &);
+struct CaptionProbe{JF360::DirectResponse result;};
+void* CaptionFetch(void* data){CaptionProbe* probe=(CaptionProbe*)data;probe->result=HostFetch(hostConnection.server+"/v1/captions.xml?id=movie&index=2");return NULL;}
+double Millis(){timeval t;gettimeofday(&t,NULL);return t.tv_sec*1000.0+t.tv_usec/1000.0;}
 int main() {
   curl_global_init(CURL_GLOBAL_DEFAULT);
 
@@ -35,6 +41,11 @@ int main() {
         out["userId"] = JF360::Json(c.userId);
         out["server"] = JF360::Json(c.server);
         out["ok"] = JF360::Json::Bool(true);
+      } else if(op=="concurrent-captions"){
+        CaptionProbe captions;pthread_t worker;pthread_create(&worker,NULL,CaptionFetch,&captions);usleep(150000);double at=Millis();
+        JF360::DirectResponse control=HostFetch(hostConnection.server+"/v1/prepare.xml?id=movie&quality=480p&start=0&subtitle=-1");
+        out["control_ms"]=JF360::Json::Num(JF360::Json::Num("0").value);char elapsed[40];sprintf(elapsed,"%.0f",Millis()-at);out["control_ms"]=JF360::Json::Num(elapsed);
+        pthread_join(worker,NULL);out["ok"]=JF360::Json::Bool(control.status==200);out["captions_ok"]=JF360::Json::Bool(captions.result.status==200);
       } else if (op == "parse") {
         out["result"] = JF360::Json::Parse(command["text"].Text());
         out["ok"] = JF360::Json::Bool(true);

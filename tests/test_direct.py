@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit, quote
@@ -35,6 +36,10 @@ def item(identifier, kind="Movie", **extra):
 
 class Fixture(BaseHTTPRequestHandler):
     records = []
+    group_movies = False
+    custom_css = ""
+    subtitle_delay = 0
+    vod_source = None
     camel = False
     unauthorized = False
     similar = []
@@ -49,6 +54,9 @@ class Fixture(BaseHTTPRequestHandler):
     seasons = [item("s1", "Season", Name="The Show Season 01", SeriesId="series", IndexNumber=1, ChildCount=3),
                item("s1virtual", "Season", Name="Season 1 of The Show", SeriesId="series", IndexNumber=1, IsVirtualItem=True),
                item("s2", "Season", Name="The Show Season 2", SeriesId="series", IndexNumber=2)]
+    books = item("books", "CollectionFolder", CollectionType="books")
+    book = item("book", "AudioBook", Name="An audiobook", UserData=dict(PlaybackPositionTicks=1230000000), MediaSources=[dict(Id="book-source",Container="m4b",MediaStreams=[dict(Type="Audio",Index=0,Codec="aac",Language="eng")],Chapters=[dict(Name="Opening",StartPositionTicks=0),dict(Name="Part two",StartPositionTicks=1000000000)])])
+    movie_library = item("movie-library","CollectionFolder",CollectionType="movies")
     music = item("music", "CollectionFolder", CollectionType="music")
     album = item("album", "MusicAlbum", Name="Album")
     artist = item("artist", "MusicArtist", Name="Artist")
@@ -85,6 +93,8 @@ class Fixture(BaseHTTPRequestHandler):
             return self.respond(500, {})
         if local == "/System/Info/Public":
             return self.respond(200, dict(ServerName="Fixture Jellyfin"))
+        if local == "/System/Configuration":return self.respond(200,dict(EnableGroupingMoviesIntoCollections=self.group_movies))
+        if local == "/Branding/Configuration":return self.respond(200,dict(CustomCss=self.custom_css))
         if local.startswith("/LiveTv/") and self.live_forbidden:
             return self.respond(403, {})
         if local == "/LiveTv/Channels":
@@ -134,10 +144,11 @@ class Fixture(BaseHTTPRequestHandler):
                     source = dict(Id="native-source", RequiresOpening=True, RequiresClosing=True, LiveStreamId=stream, TranscodingUrl=self.transcode_url, MediaStreams=[dict(Type="Video", AverageFrameRate=59.94)])
                 return self.respond(200, dict(PlaySessionId=session, MediaSources=[source]))
             return self.respond(200, dict(PlaySessionId=f"session-{self.counter}",
-                MediaSources=[dict(Id="source-movie", TranscodingUrl=self.transcode_url)]))
+                MediaSources=[self.vod_source or dict(Id="source-movie", TranscodingUrl=self.transcode_url)]))
         if local.startswith("/Sessions/") or local == "/Videos/ActiveEncodings":
             return self.respond(204, None)
         if "/Subtitles/" in local:
+            if self.subtitle_delay:time.sleep(self.subtitle_delay)
             return self.respond(200, "1\r\n00:00:01,000 --> 00:00:03,000\r\n<i>Hello & goodbye</i>\r\n\r\n2\r\n00:00:05,000 --> 00:00:06,500\r\nSecond line\r\n\r\n")
         if local.endswith("/Similar"):
             return self.respond(200, dict(Items=self.similar))
@@ -164,7 +175,7 @@ class Fixture(BaseHTTPRequestHandler):
         prefix = f"/Users/{USER}/Items/"
         if local.startswith(prefix):
             identifier = local[len(prefix):]
-            values = self.channels + self.movies + [self.series, self.music, self.album, self.artist, self.playlist] + self.episodes + self.seasons + self.songs
+            values = self.channels + self.movies + [self.series, self.music, self.album, self.artist, self.playlist,self.books,self.book,self.movie_library] + self.episodes + self.seasons + self.songs
             found = next((i for i in values if i["Id"] == identifier), None)
             return self.respond(200, found) if found else self.respond(404, {})
         if local == "/Artists":
@@ -173,7 +184,7 @@ class Fixture(BaseHTTPRequestHandler):
             if self.query.get("PersonIds"):
                 return self.respond(200,dict(Items=[self.movies[0]],TotalRecordCount=1))
             kind = self.query.get("IncludeItemTypes")
-            entries = dict(Movie=self.movies, Series=[self.series], MusicAlbum=[self.album], Audio=self.songs, Playlist=[self.playlist]).get(kind, [])
+            entries = dict(Movie=self.movies, Series=[self.series], MusicAlbum=[self.album], **{"AudioBook,Audio":[self.book]}, Audio=self.songs, Playlist=[self.playlist]).get(kind, [])
             return self.respond(200, dict(Items=entries, TotalRecordCount=len(entries)))
         return self.respond(404, {})
 
@@ -254,6 +265,7 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
 
     def setUp(self):
         Fixture.records = []
+        Fixture.group_movies=False;Fixture.custom_css="";Fixture.subtitle_delay=0;Fixture.vod_source=None
         Fixture.camel = False
         Fixture.unauthorized = False
         Fixture.failure = ""
@@ -685,3 +697,67 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+    def test_movie_grouping_follows_server_disabled_preference(self):
+        self.listing("jellyfin://folder/movie-library/")
+        q=next(r[2] for r in reversed(Fixture.records) if r[1].endswith("/Items"))
+        self.assertEqual(q["CollapseBoxSetItems"],"false");self.assertEqual(q["IncludeItemTypes"],"Movie")
+        self.assertEqual(q["Recursive"],"true");self.assertEqual(q["SortBy"],"SortName")
+
+    def test_movie_grouping_follows_server_enabled_preference(self):
+        Fixture.group_movies=True;self.listing("jellyfin://movies/")
+        q=next(r[2] for r in reversed(Fixture.records) if r[1].endswith("/Items"))
+        self.assertEqual(q["CollapseBoxSetItems"],"true")
+
+    def test_movie_alphabet_reaches_letter_and_preserves_library_scope(self):
+        page=self.listing("jellyfin://folder/movie-library/?alpha=M")
+        self.assertEqual(page.get("content"),"movies")
+        q=next(r[2] for r in reversed(Fixture.records) if r[1].endswith("/Items"))
+        self.assertEqual(q["NameStartsWithOrGreater"],"M");self.assertEqual(q["ParentId"],"movie-library")
+        self.assertEqual(q["SortOrder"],"Ascending")
+        self.listing("jellyfin://movies/?alpha=%23")
+        q=next(r[2] for r in reversed(Fixture.records) if r[1].endswith("/Items"))
+        self.assertEqual(q["NameLessThan"],"A")
+        result=self.command(op="request",route="/v1/list.xml?path="+quote("jellyfin://movies/?alpha=bad",safe=""));self.assertFalse(result["ok"])
+
+    def test_audiobook_library_chapters_resume_and_audio_transcode(self):
+        rows=self.listing("jellyfin://folder/books/")
+        self.assertEqual(rows.get("content"),"books");self.assertEqual(rows.findtext("item/id"),"book")
+        detail=self.request("/v1/details.xml?id=book")
+        self.assertEqual(detail.findtext("audiobook"),"true");self.assertEqual(detail.findtext("resume"),"1230000000")
+        self.assertEqual(len(detail.findall("chapters/chapter")),2)
+        p=self.prepare("audio",start=1230000000,identifier="book")
+        self.assertIn("/Audio/",p.findtext("url"));self.assertEqual(p.findtext("quality"),"audio")
+        body=next(r[3] for r in reversed(Fixture.records) if r[1].endswith("/PlaybackInfo"))
+        self.assertEqual(body["StartTimeTicks"],1230000000)
+        queue=self.request("/v1/music-queue.xml?id=book")
+        self.assertEqual(queue.get("total"),"1");self.assertEqual(queue.find("track").get("id"),"book")
+
+    def test_selected_audio_track_zero_is_valid_and_reported(self):
+        before=copy.deepcopy(Fixture.movies[0])
+        try:
+            source=Fixture.movies[0]["MediaSources"][0];source["DefaultAudioStreamIndex"]=1
+            source["MediaStreams"] += [dict(Type="Audio",Index=0,Language="eng",Codec="aac"),dict(Type="Audio",Index=1,Language="spa",Codec="aac")]
+            Fixture.vod_source=copy.deepcopy(source);Fixture.vod_source["TranscodingUrl"]=Fixture.transcode_url
+            detail=self.request("/v1/details.xml?id=movie");self.assertEqual([x.get("index") for x in detail.findall("audios/track")],["0","1"])
+            p=self.request("/v1/prepare.xml?id=movie&quality=720p&start=6000000000&subtitle=-1&audio=0")
+            self.assertEqual(p.findtext("audioindex"),"0");self.assertIn("AudioStreamIndex=0",p.findtext("url"))
+            body=next(r[3] for r in reversed(Fixture.records) if r[1].endswith("/PlaybackInfo"));self.assertEqual(body["AudioStreamIndex"],0);self.assertEqual(body["StartTimeTicks"],6000000000)
+            self.request("/v1/event?session="+p.findtext("session")+"&event=progress&seconds=630&paused=true")
+            event=next(r[3] for r in reversed(Fixture.records) if r[1].endswith("/Progress"));self.assertEqual(event["AudioStreamIndex"],0);self.assertTrue(event["IsPaused"])
+            for value in ["2","bogus","0x1","-2"]:
+                bad=self.command(op="request",route="/v1/prepare.xml?id=movie&quality=480p&audio="+value);self.assertFalse(bad["ok"],value)
+        finally:Fixture.movies[0]=before
+
+    def test_server_custom_logo_is_same_server_png_only(self):
+        for css,expected in [(".pageTitleWithLogo {background-image:url('/jellyfin/Brand/logo.png');}",self.url+"/Brand/logo.png"),(".splashLogo {background:url(logo.png);}",self.url+"/web/logo.png"),(".pageTitleWithLogo {background:url(https://elsewhere.invalid/logo.png);}",""),(".pageTitleWithLogo {background:url(//evil.invalid/logo.png);}",""),(".pageTitleWithLogo {background:url(../logo.png);}",""),(".pageTitleWithLogo {background:url(/jellyfin/logo.svg);}","")]:
+            Fixture.custom_css=css;self.assertEqual(self.request("/v1/branding.xml").findtext("logo") or "",expected)
+
+    def test_subtitle_extraction_does_not_hold_playback_request_lock(self):
+        Fixture.subtitle_delay=1.0
+        result=self.command(op="concurrent-captions")
+        self.assertTrue(result["ok"],result);self.assertTrue(result["captions_ok"],result)
+        self.assertLess(result["control_ms"],500,result)
+        subtitle=next(n for n,r in enumerate(Fixture.records) if "/Subtitles/" in r[1])
+        prepare=next(n for n,r in enumerate(Fixture.records) if r[1].endswith("/PlaybackInfo"))
+        self.assertLess(subtitle,prepare)

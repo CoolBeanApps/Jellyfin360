@@ -15,6 +15,8 @@ public:
 	static void FreeShared();
     static bool CaptureLoadingBackdrop();
     static bool RenderLoadingBackdrop();
+    static bool CaptureSeasonBackdrop();
+    static bool RenderSeasonBackdrop();
 
 protected:
 	void Begin();
@@ -25,6 +27,8 @@ protected:
 	virtual void Free();
 
 private:
+    static bool CaptureBackdrop(bool season);
+    static bool RenderBackdrop(bool season);
 	struct D3DCUSTOMVERTEX
 	{
 		float   Position[3];

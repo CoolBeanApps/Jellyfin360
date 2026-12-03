@@ -1,0 +1,22 @@
+{
+  "jellyfin_version": "12.4.0",
+  "physical_xbox_tested": false,
+  "alphabet_and_flat_movies": true,
+  "movie_chapters": 2,
+  "audio_tracks": [
+    "English - AAC - Mono - Default",
+    "Spanish - AAC - Mono"
+  ],
+  "embedded_text_subtitles": true,
+  "selected_audio_transcode": {
+    "index": 2,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "frame_rate": "24000/1001",
+    "sha256": "fdaca0d28048d38f012176a377dc4ca230f326cf5e15f43c7bcede60ed77febc",
+    "selected_tone_hz": 880
+  },
+  "audiobook_mp3_transcode": true,
+  "audiobook_chapters": 2,
+  "passed": true
+}

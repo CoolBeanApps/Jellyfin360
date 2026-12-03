@@ -164,7 +164,7 @@
       <posy>630</posy>
       <width>44</width>
       <height>44</height>
-      <texture>jf-mark.png</texture>
+      <texture>$INFO[Window(Home).Property(jf.applogo)]</texture>
     </control>
   </controls>
   <animation effect="fade" start="0" end="100" time="900">WindowOpen</animation>

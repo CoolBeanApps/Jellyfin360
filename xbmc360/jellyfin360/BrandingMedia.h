@@ -22,13 +22,14 @@ inline bool LogoPng(const unsigned char* p,size_t n){
   at+=12+count;
  }return false;
 }
+inline int LogoMode(){FILE* flag=std::fopen("D:\\theme\\logo.enabled","rb");if(!flag)return '2';int value=std::fgetc(flag);std::fclose(flag);return value=='1'||value=='3'?value:'2';}
 inline const char* StartupLogo(){
- FILE* flag=std::fopen("D:\\theme\\logo.enabled","rb");if(!flag)return "D:\\media\\splash.png";
- int enabled=std::fgetc(flag);std::fclose(flag);if(enabled!='1')return "D:\\media\\splash.png";
- FILE* f=std::fopen("D:\\theme\\logo.png","rb");if(!f)return "D:\\media\\splash.png";
+ int mode=LogoMode();if(mode=='3')return "";
+ const char* path=mode=='1'?"D:\\theme\\logo.png":"D:\\theme\\server-logo.png";
+ FILE* f=std::fopen(path,"rb");if(!f)return "";
  std::fseek(f,0,SEEK_END);long size=std::ftell(f);std::rewind(f);bool ok=false;
  if(size>0&&size<=2*1024*1024){std::vector<unsigned char> bytes(size);ok=std::fread(&bytes[0],1,size,f)==(size_t)size&&LogoPng(&bytes[0],bytes.size());}
- std::fclose(f);return ok?"D:\\theme\\logo.png":"D:\\media\\splash.png";
+ std::fclose(f);return ok?path:"";
 }
 inline unsigned Media16(const unsigned char* p){return p[0]|(unsigned(p[1])<<8);}
 inline unsigned Media32(const unsigned char* p){return Media16(p)|(Media16(p+2)<<16);}

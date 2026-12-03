@@ -1,3 +1,43 @@
+# Validation for 0.21.0-dev.1
+
+The native PowerPC client (1,847 source units) and standalone installer (13 units)
+compile with the external XDK. No physical Xbox is attached.
+
+Host regressions execute the actual chapter picker, audio selector, subtitle worker,
+episode selection and metadata/resume handlers. Checks cover audio index 0, retained
+position/pause/quality/subtitles, VOD/audiobook chapter seeking, missing chapter metadata,
+quiet preferred-text preload after first-frame startup, adopting an in-flight preload,
+cache reuse, switching/off/account changes and failures. A delayed real HTTP subtitle
+extraction runs concurrently with playback preparation to verify lock independence.
+
+Layout checks verify no season scrollbars/footer, a separate captured blur background,
+inline scrollable cast/recommendations, selected-category-only settings, all alphabet
+controls, and absence of built-in logo references. These are layout/control checks,
+not screenshots rendered by an Xbox GPU. Existing player/music/focus/font/diagnostic,
+TLS and updater recovery tests are retained.
+
+docs/MEDIA-VALIDATION-0.21.0-dev.1.json records an isolated real Jellyfin 12.4.0 server
+with generated two-audio-track MKV, embedded SRT, chapters and an M4B audiobook. The
+production client listed a flat movie library with an alphabet query, retrieved chapter
+and caption metadata, selected Spanish audio and downloaded/decoded H264/AAC output.
+The selected 880 Hz test tone was confirmed over the alternate 440 Hz track. Output
+preserved 24000/1001 FPS. Audiobook MP3 transcoding and two chapters were verified.
+
+docs/LIVE-TV-VALIDATION-0.21.0-dev.1.json repeats real-server favorites, TV-only search,
+XMLTV guide, transparent channel-logo data and three single-tuner changes. Host FFmpeg
+decoded H264/AAC output at 24 FPS. Both integration servers used ephemeral accounts
+and synthetic media. No saved user credentials, libraries or diagnostics were accessed.
+
+The actual package is checked against every manifest size/hash and ZIP CRC, then
+installed over the previous 0.20 package through the queued restart/install path.
+Private login, preferences, update settings and theme files are preserved. Package
+facts are recorded in docs/PACKAGE-VALIDATION-0.21.0-dev.1.json. These host checks do
+not prove Xbox USB/FATX durability or on-console installer relaunch.
+
+Physical-console checks remain: blur/focus/text rendering, controller navigation,
+console video/audio/FPS, subtitle startup timing, Xbox GitHub HTTPS and relaunch.
+No hardware playback guarantee or measured Xbox speedup is claimed.
+
 # Validation for 0.20.0-dev.1
 
 Both the native PowerPC client (1,847 source units) and standalone installer (13 units)

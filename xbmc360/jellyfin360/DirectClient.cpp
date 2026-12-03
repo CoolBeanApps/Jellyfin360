@@ -281,6 +281,30 @@ bool SameServer(const std::string &server, const std::string &url) {
          url.compare(0, server.size(), server) == 0 && url[server.size()] == '/' &&
          url.find_first_of("\r\n\\|#") == std::string::npos;
 }
+// Read a logo reference only. Web CSS is never executed by the console.
+std::string ServerLogo(const std::string& server,const std::string& css){
+  if(css.size()>256*1024)return "";
+  size_t at=0;
+  while(at<css.size()){
+    size_t open=css.find('{',at),close=open==std::string::npos?open:css.find('}',open);
+    if(close==std::string::npos)break;
+    std::string selector=Lower(css.substr(at,open-at));at=close+1;
+    if(selector.find("pagetitlewithlogo")==std::string::npos&&selector.find("pagetitlewithdefaultlogo")==std::string::npos&&selector.find("splashlogo")==std::string::npos&&selector.find("headerlogo")==std::string::npos)continue;
+    std::string body=css.substr(open+1,close-open-1),lower=Lower(body);size_t url=lower.find("url(");
+    if(url==std::string::npos)continue;size_t end=body.find(')',url+4);if(end==std::string::npos)continue;
+    std::string value=body.substr(url+4,end-url-4);size_t first=value.find_first_not_of(" \t\r\n\"'"),last=value.find_last_not_of(" \t\r\n\"'");
+    if(first==std::string::npos)continue;value=value.substr(first,last-first+1);
+    if(value.size()>2048||value.find("..")!=std::string::npos||value.find_first_of("\r\n\t\\|#\"'")!=std::string::npos)continue;
+    if(value.find("://")==std::string::npos){
+      if(value.compare(0,2,"//")==0)continue;
+      if(value[0]=='/'){size_t root=server.find('/',server.find("://")+3);value=server.substr(0,root)+value;}
+      else value=server+"/web/"+value;
+    }
+    size_t query=value.find('?');std::string path=Lower(value.substr(0,query));
+    if(SameServer(server,value)&&path.size()>=4&&path.substr(path.size()-4)==".png")return value;
+  }
+  return "";
+}
 std::string DirectAuthorization(const DirectConfig &c) {
   Id(c.deviceId);
   std::string a = "MediaBrowser Client=\"Jellyfin360 Direct\", Device=\"Xbox 360\", DeviceId=\"" +
@@ -299,7 +323,7 @@ void DirectClient::Configure(const DirectConfig &c) {
     itemCache.clear();
     latestEpisodes.clear();
     homeCache.clear();
-    homeTime = 0;
+    homeTime = 0;displayConfigTime=0;groupMovies=-1;audiobookIds.clear();
   }
   config = next;
 }
@@ -362,6 +386,16 @@ Json DirectClient::Item(const std::string &id, bool fresh) {
   return j;
 }
 
+// Explicitly mirror the server preference. An omitted collapse flag can group
+// movies even when the server has grouping disabled on recent server versions.
+void DirectClient::MovieDisplay(Params& query){
+ time_t now=time(NULL);if(!displayConfigTime||now-displayConfigTime>=60){
+  displayConfigTime=now;groupMovies=-1;
+  try{Json display=Call("/System/Configuration");if(display["EnableGroupingMoviesIntoCollections"].kind==Json::Boolean)groupMovies=display["EnableGroupingMoviesIntoCollections"].True()?1:0;}catch(const std::exception&){}
+ }
+ // Older servers may restrict configuration reads. A flat list remains usable.
+ query["CollapseBoxSetItems"]=groupMovies==1?"true":"false";
+}
 Json DirectClient::Listing(const std::string &path, int limit) {
   std::string kind, parent;
   int start;
@@ -378,7 +412,7 @@ Json DirectClient::Listing(const std::string &path, int limit) {
   q["SortBy"] = "SortName";
   q["Recursive"] = "true";
   std::string route = "/Users/" + Id(config.userId) + "/Items", title = "Library",
-              content = "videos", layout = "portrait", seriesId, seasonId;
+              content = "videos", layout = "portrait", seriesId, seasonId;bool movieLibrary=false,bookLibrary=false;
   Json result;
   if (kind == "views") {
     route = "/Users/" + Id(config.userId) + "/Views";
@@ -419,8 +453,9 @@ Json DirectClient::Listing(const std::string &path, int limit) {
     q["IncludeItemTypes"] = kind == "shows"    ? "Series"
                             : kind == "movies" ? "Movie"
                                                : "Movie,Series";
-    q["SortBy"] = "DateCreated";
-    q["SortOrder"] = "Descending";
+    movieLibrary=kind=="movies";
+    q["SortBy"] = movieLibrary&&DirectQuery(path,"sort")!="recent"?"SortName":"DateCreated";
+    q["SortOrder"] = movieLibrary&&DirectQuery(path,"sort")!="recent"?"Ascending":"Descending";
     title = kind == "shows" ? "Series" : "Movies";
   } else if (kind == "search") {
     q["SearchTerm"] = parent;
@@ -463,6 +498,10 @@ Json DirectClient::Listing(const std::string &path, int limit) {
       q["Recursive"] = "true";
       content = "music";
       layout = "square";
+    } else if(p["CollectionType"].Text()=="movies"||type=="BoxSet"){
+      movieLibrary=true;q["IncludeItemTypes"]="Movie";q["Recursive"]=type=="BoxSet"?"false":"true";q["SortBy"]="SortName";
+    } else if(p["CollectionType"].Text()=="books"||p["CollectionType"].Text()=="audiobooks"){
+      bookLibrary=true;content="books";layout="square";q["IncludeItemTypes"]="AudioBook,Audio";q["Recursive"]="true";q["SortBy"]="SortName";
     } else if (p["CollectionType"].Text() == "music") {
       kind = "music";
       q["IncludeItemTypes"] = "MusicAlbum";
@@ -505,12 +544,21 @@ Json DirectClient::Listing(const std::string &path, int limit) {
     }
   } else
     throw std::runtime_error("This library type is not supported.");
+  if(movieLibrary){
+    content="movies";MovieDisplay(q);std::string letter=DirectQuery(path,"alpha");
+    if(!letter.empty()&&letter!="all"){
+      if(letter.size()!=1||(letter!="#"&&(letter[0]<'A'||letter[0]>'Z')))throw std::runtime_error("Choose a movie letter from A to Z.");
+      q[letter=="#"?"NameLessThan":"NameStartsWithOrGreater"]=letter=="#"?"A":letter;
+      q["SortBy"]="SortName";q["SortOrder"]="Ascending";
+    }
+  }
   result = Call(route, q);
   if (kind == "music" && Items(result).empty()) {
     q["IncludeItemTypes"] = "Audio";
     result = Call(route, q);
   }
   std::vector<Json> raw = Items(result), values = raw;
+  if(bookLibrary)for(size_t n=0;n<values.size();++n){if(audiobookIds.size()>=2048)audiobookIds.erase(audiobookIds.begin());audiobookIds.insert(values[n]["Id"].Text());}
   if (kind == "views" && start == 0) {
     bool found = false;
     for (size_t n = 0; n < values.size(); ++n)
@@ -583,7 +631,7 @@ Json DirectClient::Listing(const std::string &path, int limit) {
 
 std::string DirectClient::Artwork(const Json &item, const std::string &shape) {
   std::string id = item["Id"].Text(), type = "Primary", kind = item["Type"].Text();
-  bool music = kind == "Audio" || kind == "MusicAlbum" || kind == "MusicArtist";
+  bool music = kind == "Audio" || kind == "AudioBook" || kind == "MusicAlbum" || kind == "MusicArtist";
   if (item["CollectionType"].Text() == "livetv") return "";
   if (music && item["ImageTags"]["Primary"].kind == Json::Null && !item["AlbumId"].Text().empty())
     id = item["AlbumId"].Text();
@@ -619,7 +667,7 @@ std::string DirectClient::Entry(const Json &i, bool wide) {
   if (type == "Season" && Index(i, true) >= 0)
     label = Index(i, true) == 0 ? "Specials" : "Season " + Number(Index(i, true));
   bool detail = type == "Movie" || type == "Series" || type == "Episode" || type == "Audio" ||
-                type == "Video" || type == "MusicVideo";
+                type == "Video" || type == "MusicVideo" || type=="AudioBook";
   std::string out = "<item folder=\"true\">";
   std::string path = type == "TvChannel" ? "jellyfin://channel/" + id + "/"
                      : i["CollectionType"].Text() == "livetv" ? "jellyfin://livetv/" : "";
@@ -667,7 +715,7 @@ std::string DirectClient::Directory(const std::string &path, int limit) {
   if (consumed > 0 && start + consumed < data["TotalRecordCount"].Numeric())
     out += "<item folder=\"true\">" + Tag("label", data["Content"].Text()=="episodes"?"More episodes":data["Content"].Text()=="seasons"?"More seasons":"More titles") +
            Tag("path", "jellyfin://" + kind + "/" + DirectEncode(parent) +
-                           "/?start=" + Number(start + consumed)+(kind=="livetv"?"&favorites="+DirectQuery(path,"favorites")+"&view="+DirectQuery(path,"view")+"&term="+DirectEncode(DirectQuery(path,"term")):"")) +
+                           "/?start=" + Number(start + consumed)+(kind=="livetv"?"&favorites="+DirectQuery(path,"favorites")+"&view="+DirectQuery(path,"view")+"&term="+DirectEncode(DirectQuery(path,"term")):data["Content"].Text()=="movies"?"&alpha="+DirectEncode(DirectQuery(path,"alpha"))+"&sort="+DirectEncode(DirectQuery(path,"sort")):"")) +
            "</item>";
   return out + "</directory>";
 }
@@ -680,7 +728,7 @@ std::string DirectClient::Home() {
   std::string slides;
   std::set<std::string> seen;
   for (int k = 0; k < 5; ++k) {
-    Json data = Listing(std::string("jellyfin://") + kinds[k] + "/", 12);
+    Json data = Listing(std::string("jellyfin://") + kinds[k] + (std::string(kinds[k])=="movies"?"/?sort=recent":"/"), 12);
     std::string list = "<directory version=\"1\" layout=\"" + data["Layout"].Text() + "\">";
     const std::vector<Json> &items = Items(data);
     for (size_t i = 0; i < items.size() && i < 12; ++i) {
@@ -776,6 +824,24 @@ std::string DirectClient::Related(const std::string &id) {
     "<cast>"+cast+"</directory></cast><similar>"+similar+"</directory></similar></related>";
 }
 
+namespace {
+std::vector<Json> ChapterList(const Json& item,const Json& source){std::vector<Json> chapters=item["Chapters"].array;if(chapters.empty())chapters=source["Chapters"].array;return chapters;}
+std::string ChapterXml(const Json& item,const Json& source){
+ std::string out="<chapters>";std::vector<Json> chapters=ChapterList(item,source);double duration=item["RunTimeTicks"].Numeric()/10000000.0;double previous=-1;
+ for(size_t n=0;n<chapters.size()&&n<256;++n){double at=chapters[n]["StartPositionTicks"].Numeric(-1)/10000000.0;if(at<0||at<=previous||(duration>0&&at>=duration))continue;previous=at;out+="<chapter start=\""+Decimal(at)+"\" name=\""+Xml(chapters[n]["Name"].Text("Chapter "+Number(n+1)))+"\"/>";}
+ return out+"</chapters>";
+}
+std::string TrackXml(const Json& source){
+ std::string out=Tag("sourceid",source["Id"].Text())+Tag("preferredsubtitle",source["DefaultSubtitleStreamIndex"].Text("-1"))+"<audios known=\""+(source["MediaStreams"].array.empty()?"false":"true")+"\">";
+ const std::vector<Json>& streams=source["MediaStreams"].array;
+ for(size_t n=0;n<streams.size()&&n<128;++n){const Json& stream=streams[n];int index=(int)stream["Index"].Numeric(-1);if(stream["Type"].Text()!="Audio"||index<0||index>1024)continue;std::string label=stream["DisplayTitle"].Text();if(label.empty()){label=stream["Language"].Text("Audio")+"  "+stream["Codec"].Text();if(stream["Channels"].Numeric()>0)label+="  "+stream["Channels"].Text()+" ch";}out+="<track index=\""+Number(index)+"\">"+Xml(label)+"</track>";}
+ out+="</audios><subtitles known=\""+std::string(source["MediaStreams"].array.empty()?"false":"true")+"\"><track index=\"-1\">Off</track>";
+ for(size_t n=0;n<streams.size()&&n<128;++n){const Json& stream=streams[n];int index=(int)stream["Index"].Numeric(-1);if(stream["Type"].Text()!="Subtitle"||index<0||index>1024)continue;out+="<track index=\""+Number(index)+"\" text=\""+(TextTrack(stream)?"true":"false")+"\">"+Xml(stream["DisplayTitle"].Text(stream["Language"].Text("Subtitle")))+"</track>";}
+ return out+"</subtitles>";
+}
+int AudioIndex(const std::string& text){if(text.empty()||text=="-1")return -1;char* end=NULL;long value=std::strtol(text.c_str(),&end,10);if(!end||*end||value<0||value>1024)throw std::runtime_error("Invalid audio track.");return (int)value;}
+bool HasAudio(const Json& source,int index){for(size_t n=0;n<source["MediaStreams"].array.size();++n){const Json& stream=source["MediaStreams"].array[n];if(stream["Type"].Text()=="Audio"&&(int)stream["Index"].Numeric(-1)==index)return true;}return false;}
+}
 std::string DirectClient::Details(const std::string &id, bool channel) {
   Json i;
   if (channel) {
@@ -795,7 +861,7 @@ std::string DirectClient::Details(const std::string &id, bool channel) {
            "<subtitles><track index=\"-1\">Off</track></subtitles></details>";
   }
   std::string type = i["Type"].Text(), title = i["Name"].Text(), out = "<details version=\"3\">";
-  out += Tag("id", id) + Tag("type", type) + Tag("title", title) +
+  out += Tag("id", id) + Tag("type", type) + Tag("audiobook",type=="AudioBook"||audiobookIds.count(id)?"true":"false") + Tag("title", title) +
          Tag("plot", Plain(i["Overview"].Text("No description available."))) +
          Tag("poster", Artwork(i, type == "Episode" ? "wide" : "poster")) +
          Tag("backdrop", Artwork(i, "backdrop"));
@@ -820,17 +886,8 @@ std::string DirectClient::Details(const std::string &id, bool channel) {
     out += Tag("continueid", current["Id"].Text()) + Tag("continuetitle", current["Name"].Text()) +
            Tag("continueresume", current["UserData"]["PlaybackPositionTicks"].Text("0"));
   }
-  out += "<chapters>";
-  std::vector<Json> chapters = i["Chapters"].array;
-  if(chapters.empty()&&!i["MediaSources"].array.empty())chapters=i["MediaSources"].array[0]["Chapters"].array;
-
-  for (size_t n = 0; n < chapters.size() && n < 64; ++n) {
-    double at = chapters[n]["StartPositionTicks"].Numeric(-1) / 10000000.0;
-    if (at >= 0 && (i["RunTimeTicks"].Numeric()<=0 || at < i["RunTimeTicks"].Numeric() / 10000000.0))
-      out += "<chapter start=\"" + Decimal(at) + "\" name=\"" +
-             Xml(chapters[n]["Name"].Text("Chapter")) + "\"/>";
-  }
-  out += "</chapters><segments>";
+  const Json& metadataSource=i["MediaSources"].array.empty()?i:i["MediaSources"].array[0];
+  std::vector<Json> chapters=ChapterList(i,metadataSource);out+=ChapterXml(i,metadataSource)+"<segments>";
   Json markers;
   try {
     markers = Call("/MediaSegments/" + Id(id));
@@ -857,17 +914,7 @@ std::string DirectClient::Details(const std::string &id, bool channel) {
     if(runtime>0&&end>runtime)end=runtime;
     if(begin>=0&&end>begin){marked.insert(type);out+="<segment type=\""+type+"\" start=\""+Decimal(begin)+"\" end=\""+Decimal(end)+"\"/>";}
   }
-  out += "</segments><subtitles><track index=\"-1\">Off</track>";
-  const std::vector<Json> &sources = i["MediaSources"].array;
-  if (!sources.empty())
-    for (size_t n = 0; n < sources[0]["MediaStreams"].array.size(); ++n) {
-      const Json &s = sources[0]["MediaStreams"].array[n];
-      if (s["Type"].Text() == "Subtitle")
-        out += "<track index=\"" + s["Index"].Text() + "\" text=\"" +
-               (TextTrack(s) ? "true" : "false") + "\">" +
-               Xml(s["DisplayTitle"].Text(s["Language"].Text("Subtitle"))) + "</track>";
-    }
-  return out + "</subtitles></details>";
+  return out+"</segments>"+TrackXml(metadataSource)+"</details>";
 }
 
 std::string DirectClient::Prepare(const std::string &route) {
@@ -877,7 +924,7 @@ std::string DirectClient::Prepare(const std::string &route) {
   int sub = subtitle.empty() ? -1 : atoi(subtitle.c_str());
   if (!(start >= 0) || start > 604800.0 * 10000000 || sub < -1 || sub > 1024)
     throw std::runtime_error("Invalid playback position or subtitle track.");
-  bool audio = quality == "audio";
+  bool audio = quality == "audio";int requestedAudio=AudioIndex(DirectQuery(route,"audio"));
   const QualityPreset* preset = FindVideoQuality(quality);
   if (!audio && !preset) throw std::runtime_error("Choose a server-conversion quality from 360p to 4K.");
   bool original = false;
@@ -888,7 +935,7 @@ std::string DirectClient::Prepare(const std::string &route) {
   // Old asynchronous stop reports become harmless after this removes the session.
   ReleaseLiveSessions();
   if (live) start = 0;
-  audio = audio || item["Type"].Text() == "Audio";
+  audio = audio || item["Type"].Text() == "Audio" || item["Type"].Text()=="AudioBook";
   const std::vector<Json> &sources = item["MediaSources"].array;
   double sourceFps=0;
   if(!sources.empty())for(size_t n=0;n<sources[0]["MediaStreams"].array.size();++n){
@@ -901,6 +948,7 @@ std::string DirectClient::Prepare(const std::string &route) {
   // Live sources are allocated at tune time. The item's stored source ID can
   // differ from the dynamic tuner source returned by PlaybackInfo.
   std::string source = live || sources.empty() ? "" : Id(sources[0]["Id"].Text());
+  if(requestedAudio>=0&&!sources.empty()&&!HasAudio(sources[0],requestedAudio))throw std::runtime_error("Audio track is not available.");
   if (sub >= 0) {
     if (sources.empty()) throw std::runtime_error("This live source does not expose subtitle tracks before tuning.");
     bool found = false;
@@ -973,6 +1021,7 @@ std::string DirectClient::Prepare(const std::string &route) {
   body["DeviceProfile"] = profile;
   body["StartTimeTicks"] = Json::Num(Number(start));
   body["SubtitleStreamIndex"] = Json::Num(Number(sub));
+  if(requestedAudio>=0)body["AudioStreamIndex"]=Json::Num(Number(requestedAudio));
   body["IsPlayback"] = Json::Bool(true);
   body["AutoOpenLiveStream"] = Json::Bool(true);
   body["EnableDirectPlay"] = Json::Bool(original);
@@ -1002,6 +1051,8 @@ std::string DirectClient::Prepare(const std::string &route) {
     openedLive = chosen["LiveStreamId"].Text();
     if (openedLive.empty()) throw std::runtime_error("Jellyfin did not open a live stream. Check the tuner and Live TV permissions.");
   }
+  if(requestedAudio>=0&&!chosen["MediaStreams"].array.empty()&&!HasAudio(chosen,requestedAudio))throw std::runtime_error("Jellyfin did not expose the requested audio track.");
+  int actualAudio=requestedAudio>=0?requestedAudio:(int)chosen["DefaultAudioStreamIndex"].Numeric(-1);
   source = Id(chosen["Id"].Text(source));
   std::string session = Id(info["PlaySessionId"].Text());
   if (openedLive.size() > 2048 || openedLive.find_first_of("\r\n") != std::string::npos)
@@ -1020,6 +1071,7 @@ std::string DirectClient::Prepare(const std::string &route) {
   q["PlaySessionId"] = session;
   q["jf360_session"] = session;
   q["jf360_kind"] = audio ? "audio" : "video";
+  if(actualAudio>=0)q["AudioStreamIndex"]=Number(actualAudio);
   if (!openedLive.empty()) q["LiveStreamId"] = openedLive;
   if (live) q["jf360_live"] = "1";
   std::string stream;
@@ -1067,7 +1119,7 @@ std::string DirectClient::Prepare(const std::string &route) {
   }
   if (sessions.size() >= 32)
     sessions.erase(sessions.begin());
-  Session s;
+  Session s;s.audioIndex=actualAudio;s.subtitleIndex=sub;
   s.item = id;
   s.source = source;
   s.playSession = session;
@@ -1077,7 +1129,7 @@ std::string DirectClient::Prepare(const std::string &route) {
   s.base = original ? 0 : start;
   sessions[session] = s;
   return "<playback version=\"2\">" + Tag("url", stream) + Tag("session", session) +
-         Tag("method", s.method) + Tag("sourcefps", Decimal(sourceFps)) + "</playback>";
+         Tag("method", s.method) + Tag("sourcefps", Decimal(sourceFps)) + Tag("audioindex",Number(actualAudio)) + ChapterXml(item,chosen) + TrackXml(chosen) + "</playback>";
   } catch (...) {
     // AutoOpenLiveStream already acquired a tuner, even if URL/profile validation failed.
     if (!openedLive.empty()) { Session failed; failed.liveStream = openedLive; failed.playSession = info["PlaySessionId"].Text(); failed.method = "Transcode"; try { Release(failed); } catch (...) {} }
@@ -1126,6 +1178,7 @@ void DirectClient::ReleaseLiveSessions(const std::string& session) {
 
 std::string DirectClient::Queue(const std::string &route) {
   Json selected = Item(Id(DirectQuery(route, "id")));
+  if(selected["Type"].Text()=="AudioBook"||audiobookIds.count(selected["Id"].Text()))return "<queue version=\"1\" title=\""+Xml(selected["Name"].Text("Audiobook"))+"\" offset=\"0\" total=\"1\" next=\"\"><track id=\""+Id(selected["Id"].Text())+"\" index=\"0\">"+Tag("title",selected["Name"].Text())+Tag("artist",Join(selected["Artists"]," / "))+"</track></queue>";
   std::string context = DirectQuery(route, "context"), kind, parent;
   int ignored, start = atoi(DirectQuery(route, "start").c_str());
   if (start < 0 || start > 1000000)
@@ -1256,7 +1309,7 @@ std::string DirectClient::Event(const std::string &route) {
   body["PositionTicks"] = Json::Num(Number(ticks));
   body["IsPaused"] = Json::Bool(DirectQuery(route, "paused") == "1");
   body["CanSeek"] = Json::Bool(s.type != "TvChannel");
-  body["PlayMethod"] = Json(s.method);
+  body["PlayMethod"] = Json(s.method);if(s.audioIndex>=0)body["AudioStreamIndex"]=Json::Num(Number(s.audioIndex));body["SubtitleStreamIndex"]=Json::Num(Number(s.subtitleIndex));
   if (!s.liveStream.empty()) body["LiveStreamId"] = Json(s.liveStream);
   if (state != "start" && state != "progress" && state != "stop")
     throw std::runtime_error("Invalid playback event.");
@@ -1333,8 +1386,9 @@ bool DirectClient::Request(const std::string &route, std::string &output, std::s
       output = "<session>" + Tag("error", "") + "</session>";
     else if (route.compare(0, 16, "/v1/branding.xml") == 0) {
       Json info = Call("/System/Info/Public");
+      std::string logo;try{Json branding=Call("/Branding/Configuration");logo=ServerLogo(config.server,branding["CustomCss"].Text());}catch(const std::exception&){}
       output = "<branding>" + Tag("server", info["ServerName"].Text("Jellyfin")) +
-               Tag("backdrop", "") + "</branding>";
+               Tag("backdrop", "") + Tag("logo",logo) + "</branding>";
     } else
       throw std::runtime_error("Unsupported local view request.");
     if (output.size() > 2 * 1024 * 1024)

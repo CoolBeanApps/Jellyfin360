@@ -44,7 +44,7 @@ def package(source, build, output):
             root = source / folder
             if root.exists():
                 for path in sorted(root.rglob("*")):
-                    if path.is_file() and path.suffix.lower() not in {".xex", ".log"} and path.relative_to(source).as_posix() not in {"system/mediasources.xml", "system/jf360-installer.bin"}:
+                    if path.is_file() and path.suffix.lower() not in {".xex", ".log"} and path.relative_to(source).as_posix() not in {"system/mediasources.xml", "system/jf360-installer.bin", "media/splash.png", "skins/PM3.HD/media/jf-mark.png"}:
                         archive.write(path, prefix + path.relative_to(source).as_posix())
         for name in ["cacert.pem", "CERTIFICATES-LICENSE.txt", "COPYING", "README.md", "VALIDATION.md", "INSTALL.txt", "VERIFICATION.json"]:
             path = source / name

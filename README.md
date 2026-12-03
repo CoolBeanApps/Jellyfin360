@@ -1,8 +1,41 @@
-# Jellyfin360 Direct 0.20.0-dev.1
+# Jellyfin360 Direct 0.21.0-dev.1
 
 Unofficial native Xbox 360 Jellyfin client. It connects directly to Jellyfin and checks GitHub directly for app updates. No bridge or companion service is required on ZimaOS.
 
 This is a Developer build. Both the client and standalone Xbox updater have been compiled with the Xbox 360 XDK. Physical console playback, GitHub TLS and installer/restart testing remain unverified. See VALIDATION.md.
+
+## 0.21 developer update
+
+Browse episodes uses a dark, blurred backdrop, text seasons and vertical episode rows.
+Scrollbars and the instruction footer are removed. Selecting an episode starts it at
+its current resume position. Cast portraits and More like this appear inline below
+the detail page's playback actions; the redundant section-tab buttons are removed.
+
+Chapters remain available from the player and now also work for audiobooks. Chapter
+metadata is read from the item and its media source. Audiobook items open as audio,
+keep their resume position, and do not queue the entire music library.
+
+The player has an Audio menu for titles with multiple audio tracks. Switching keeps
+the absolute position, paused state, video quality and subtitle selection. One preferred
+text subtitle track preloads quietly after video starts; selecting it reuses the cache
+or in-flight extraction. Other tracks load on demand. Image subtitles still require
+server rendering. Subtitle extraction no longer shares the playback-command lock.
+
+Movie libraries read the server collection-grouping preference and offer All, # and
+A–Z navigation. Settings show only the selected category's options, with distinct
+category and option font sizes. The redundant settings heading/instructions are gone.
+
+No built-in Jellyfin startup or navigation logo is displayed. Appearance > App logo
+can use a server logo, import a USB/local PNG, or hide it. Jellyfin's standard branding
+API exposes web CSS rather than a logo field: this client reads same-server PNG URL
+references for pageTitleWithLogo/pageTitleWithDefaultLogo/splashLogo/headerLogo. It
+never executes CSS or downloads a logo from another origin. PNG limits remain 1024 x
+1024, 2 MB, RGB/RGBA, non-interlaced. Servers without a usable logo show no logo.
+
+The existing anonymous GitHub updater, separate Official/Developer channels,
+confirmation before downloads, and restart installer are retained. No intro plugin is
+required for existing Jellyfin media segments or named intro chapters; no additional
+plugin-specific API is added in this version.
 
 ## 0.20 developer update
 

@@ -51,7 +51,7 @@
           <width>216</width>
           <height>120</height>
           <aspectratio>keep</aspectratio>
-          <texture background="true" fallback="jf-mark.png" diffuse="jf-card-mask-216x120.png">$INFO[ListItem.Thumb]</texture>
+          <texture background="true" fallback="jf-wide-fallback.png" diffuse="jf-card-mask-216x120.png">$INFO[ListItem.Thumb]</texture>
         </control>
         <control type="label">
           <posx>10</posx>
@@ -82,7 +82,7 @@
           <width>216</width>
           <height>120</height>
           <aspectratio>keep</aspectratio>
-          <texture background="true" fallback="jf-mark.png" diffuse="jf-card-mask-216x120.png">$INFO[ListItem.Thumb]</texture>
+          <texture background="true" fallback="jf-wide-fallback.png" diffuse="jf-card-mask-216x120.png">$INFO[ListItem.Thumb]</texture>
         </control>
         <control type="label">
           <posx>10</posx>
