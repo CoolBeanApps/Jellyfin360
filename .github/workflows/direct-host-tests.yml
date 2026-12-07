@@ -1,7 +1,7 @@
 name: Direct client host tests
 on:
   push:
-    branches: [direct-jellyfin]
+    branches: [main, direct-jellyfin]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -23,6 +23,7 @@ jobs:
       - name: Direct API, native HTTP adapter, UI fetch, and saved-login tests
         run: |
           python3 scripts/generate_embedded_skin.py --check
+          python3 scripts/dashboard_branding.py --check
           python3 scripts/validate_skin.py work/native
           python3 scripts/test_ui_layout.py work/native
           python3 scripts/test_music_layout.py work/native

@@ -44,6 +44,17 @@ def verify(package, manifest, probe=None, previous=None, queued=False):
                   all_file_hashes_verified=True, zip_crc_verified=True,
                   xex_sha256=build['xex_sha256'], helper_sha256=build['helper_sha256'],
                   actual_package_host_install=False, console_tested=False)
+    if build.get('dashboard_resource_sha256'):
+        from dashboard_branding import resource_from_xex, entries as spa_entries, title_from_spa
+        spa = resource_from_xex(entries['default.xex'])
+        assert spa == entries['media/branding/dashboard.spa']
+        icon = spa_entries(spa)[2, 0x8000]
+        assert icon == entries['media/branding/dashboard-64.png']
+        assert sha(spa) == build['dashboard_resource_sha256']
+        assert sha(icon) == build['dashboard_icon_sha256']
+        assert title_from_spa(spa) == build['dashboard_title']
+        result.update(dashboard_resource_verified=True, dashboard_title=build['dashboard_title'],
+                      dashboard_icon_sha256=build['dashboard_icon_sha256'])
     if probe:
         with tempfile.TemporaryDirectory(prefix='jf360-real-package-') as temp:
             root = Path(temp)

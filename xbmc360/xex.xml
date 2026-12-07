@@ -5,4 +5,6 @@
   
   <privilege id="0" /> 
   <privilege id="6" /> 
-<titleid id="0x4A463336" /></xex>
+<titleid id="0x4A463336" />
+<section file="..\media\branding\dashboard.spa" name="4A463336" memory="RW" />
+</xex>

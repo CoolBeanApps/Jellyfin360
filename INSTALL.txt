@@ -1,4 +1,4 @@
-Unofficial Jellyfin 360 0.22.0-dev.1 (Developer)
+Unofficial Jellyfin 360 0.22.0-dev.2 (Developer)
 
 INSTALL
 Extract the ZIP and copy the complete Jellyfin360-Direct folder to your Xbox storage.
@@ -8,6 +8,10 @@ is needed. For an in-app update, select Developer in Settings > Connection & upd
 check for updates, then confirm the download. The installer restarts the app.
 
 THIS UPDATE
+- New circular JFIN 360 logo embedded as the homebrew/dashboard title icon.
+- Dashboard name: Unofficial JFIN 360. Full PNG in media/branding/jfin360-logo.png.
+- If an old cached icon remains, refresh/rescan this app entry in your dashboard.
+- Source and release now come from main. Update channel remains Developer.
 - Episode detail artwork in the upper right, faded at the left and bottom.
 - Jellyfin title logos on home, details, player and artwork screensaver; text fallback.
 - Episode name below the player logo. Live TV station headers remain separate.

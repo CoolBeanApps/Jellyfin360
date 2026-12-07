@@ -18,6 +18,11 @@ def package(source, build, output):
     if not report_path.is_file() or not executable.is_file():
         raise ValueError("Native build is missing. No install package can be created.")
     report = json.loads(report_path.read_text())
+    if report.get("dashboard_resource_sha256") or (source / "media/branding/dashboard.spa").exists():
+        from dashboard_branding import verify
+        for key, value in verify(source, executable).items():
+            if report.get(key) != value:
+                raise ValueError("Dashboard artwork does not match the native build report")
     data = executable.read_bytes()
     if report.get("variant") != "direct-jellyfin" or data[:4] != b"XEX2":
         raise ValueError("Expected this variant's native XEX build.")

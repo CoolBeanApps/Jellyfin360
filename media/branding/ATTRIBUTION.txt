@@ -4,3 +4,8 @@ License: Creative Commons Attribution-ShareAlike 4.0 International.
 The banner-dark.svg was rasterized to media/splash.png, preserving its design.
 The icon-transparent.svg is included for attribution and reproducibility.
 Jellyfin360 is an independent client and is not endorsed by Jellyfin.
+
+The jfin360-logo.png circular power emblem and its dashboard PNG/SPA derivatives
+are the unofficial project artwork approved by Christian Horner on 2026-12-07.
+The original was generated with AI assistance from the user-provided visual references.
+It is not the official Jellyfin logo or an endorsement by Jellyfin or Microsoft.

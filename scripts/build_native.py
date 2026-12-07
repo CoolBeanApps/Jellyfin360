@@ -22,6 +22,8 @@ def source_fingerprint(source):
 
 
 def complete_report(source, xdk, output, report, wibo=None, linker=None):
+    from dashboard_branding import verify
+    report.update(verify(source, output / "Jellyfin360-Direct.xex"))
     from build_update_helper import build
     helper, details = build(source, xdk, output / "helper", wibo, linker)
     target = output / "Jellyfin360-Updater.xex"
@@ -89,7 +91,8 @@ def main():
         result=subprocess.run(command,env=env)
         if result.returncode:return result.returncode
         final=output/"Jellyfin360-Direct.xex"
-        report=configure(raw,final)
+        from dashboard_branding import pe_resource_info
+        report=configure(raw,final,dashboard_resource=pe_resource_info(output/"link/Jellyfin360.exe"))
         report["xex_sha256"]=hashlib.sha256(final.read_bytes()).hexdigest()
         report["console_tested"]=False
         report["variant"]="direct-jellyfin"

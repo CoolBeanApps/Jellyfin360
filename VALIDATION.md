@@ -1,3 +1,25 @@
+# Dashboard artwork validation for 0.22.0-dev.2
+
+The release adds the approved circular power emblem as an SDK-embedded SPA/XDBF
+resource named 4A463336, matching the executable's existing title ID. The database
+contains the exact 64/128 PNG assets, a default-language record and the brand name
+in all twelve dashboard language tables. Format references are the primary readers
+in FreeStyle Dash's Freestyle/Tools/XEX/SPA.{h,cpp} and Xenia's kernel/util/xdbf_utils.
+
+Host tests cover PNG dimensions, complete-lockup downscaling without cropping,
+language tables, resource addressing in raw/basic XEX images, zero-fill holes,
+truncation and malformed-entry rejection. A real SDK image-conversion probe checks
+the embedded resource before compiling the full client. Build/package verification
+then extracts the resource from the final native executable and checks its bytes.
+
+The existing playback/UI/updater regression suite remains required. Results and
+binary/source fingerprints are recorded in VERIFICATION.json, build.json and the
+release package report. Source updates go to main and trigger the full CI workflow.
+
+Physical FSD3/Aurora/XeXMenu rendering and their artwork-cache refresh behavior are
+not tested here. No console is attached. A dashboard with old or manually assigned
+artwork may need its app entry refreshed. No playback performance claim is made.
+
 # Validation for 0.22.0-dev.1
 
 This release changes presentation and branding. It does not claim improved decoder

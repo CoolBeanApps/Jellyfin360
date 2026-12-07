@@ -1,8 +1,31 @@
-# Unofficial Jellyfin 360 0.22.0-dev.1
+# Unofficial Jellyfin 360 0.22.0-dev.2
 
 Unofficial native Xbox 360 Jellyfin client. It connects directly to Jellyfin and checks GitHub directly for app updates. No bridge or companion service is required on ZimaOS.
 
 This is a Developer build. Both the client and standalone Xbox updater have been compiled with the Xbox 360 XDK. Physical console playback, GitHub TLS and installer/restart testing remain unverified. See VALIDATION.md.
+
+## Dashboard logo update in 0.22.0-dev.2
+
+The new circular JFIN 360 power logo is embedded inside default.xex as the title's
+SPA/XDBF dashboard resource, with 64 x 64 and 128 x 128 PNGs and the display name
+Unofficial JFIN 360. The database uses the existing title ID, 4A463336, and supplies
+the same brand name for all twelve dashboard language IDs. The complete approved
+artwork is also included in media/branding/jfin360-logo.png.
+
+The SDK's image converter embeds the resource in the native image. Build and package
+checks extract it through the XEX resource table and verify both PNGs and the title
+against the source assets. This is dashboard artwork, separate from the app's custom
+startup-logo preference. Existing server settings and custom in-app branding remain.
+
+Source and release development now use main, brought forward from direct-jellyfin
+without discarding its history. Main has the same complete CI checks. The release
+remains on the Developer update channel; moving source branches does not change
+Official/Developer update selection.
+
+If your dashboard still shows an old cached icon, refresh/rescan this app entry after
+updating. Dashboards can keep their own artwork cache or manually assigned covers.
+The embedded artwork is verified in the release XEX; physical dashboard rendering
+has not been tested on an attached Xbox.
 
 ## 0.22 developer update
 

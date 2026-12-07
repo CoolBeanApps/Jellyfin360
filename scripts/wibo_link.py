@@ -21,6 +21,8 @@ def main():
   if r.returncode:print(name,r.returncode,r.stdout,r.stderr,flush=True);return r.returncode
   archives.append(outfile);print('Archived',name,len(objects),'objects',flush=True)
  main=projects['xbmc360'];rows=[win(Path(x)) for x in main['objects']]
+ from dashboard_branding import write_object
+ rows.append(win(write_object(a.source,a.out/'dashboard-resource.obj')))
  rows+=['/NOLOGO','/MACHINE:PPCBE','/SUBSYSTEM:XBOX','/XEX:NO','/INCREMENTAL:NO','/PDB:NONE','/OPT:REF','/OPT:ICF','/STACK:2097152,2097152','/OUT:'+win(a.out/'Jellyfin360.exe')]
  ns={'m':'http://schemas.microsoft.com/developer/msbuild/2003'}
  import xml.etree.ElementTree as E

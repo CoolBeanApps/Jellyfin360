@@ -1,15 +1,15 @@
 {
-  "version": "0.22.0-dev.1",
+  "version": "0.22.0-dev.2",
   "channel": "developer",
   "native_compile": true,
   "native_units": 1847,
   "helper_native_units": 13,
-  "host_tests_passed": 162,
+  "host_tests_passed": 169,
   "player_regression_scripts_passed": 13,
   "ui_layout_checks": true,
-  "source_sha256": "1d3a9b3b3b4ff1f4ce6dac0c9ae4d91ee11dc6bb0230710a9dfecbcd2a2504ae",
-  "xex_sha256": "5f12c3ececd737530892676e7a5e8000018f17645f5f4e22cda06e8793143fc1",
-  "helper_sha256": "dda450dd2d0051bc5a249b7163036e20edc21fc67cf5bc1f1ef02a2c1e87f0cf",
+  "source_sha256": "fbcc5b3193840ee0d25883e0e0b1b4bbfe5bdcff771f3a0f31c10522c1d84607",
+  "xex_sha256": "dd193c0ebc481b166e45aaf78606fb79751b150ff9e6d38825bd8f4881b6a009",
+  "helper_sha256": "d8595e4dab7db7b66bc9790082bfe4f57cb86291006a0597e4969df48432be84",
   "physical_xbox_tested": false,
   "tests_include": [
     "same-device repeated diagnostics",
@@ -68,10 +68,21 @@
     "recommendation posters match home movie shelf",
     "compiled footer version and legacy settings route removed",
     "screensaver overrides applied after existing profile load",
-    "embedded player skin mismatch rejected by build and packaging"
+    "embedded player skin mismatch rejected by build and packaging",
+    "approved circular dashboard logo embedded in title XDBF",
+    "64 and 128 pixel complete-lockup thumbnails and all twelve language tables",
+    "PowerPC COFF section retained by actual SDK linker and converter",
+    "raw and basic XEX resource-address extraction with zero-fill holes",
+    "malformed resource tables and truncated image rejection",
+    "resource registration preserves executable payload and unrelated resources",
+    "main branch enables complete GitHub CI"
   ],
-  "package_validation": "docs/PACKAGE-VALIDATION-0.22.0-dev.1.json",
+  "package_validation": "docs/PACKAGE-VALIDATION-0.22.0-dev.2.json",
   "real_jellyfin_media_validation": "docs/MEDIA-VALIDATION-0.21.0-dev.1.json",
   "real_jellyfin_live_validation": "docs/LIVE-TV-VALIDATION-0.21.0-dev.1.json",
-  "fatx_filesystem_enforced_on_host": true
+  "fatx_filesystem_enforced_on_host": true,
+  "source_branch": "main",
+  "dashboard_resource_sha256": "1426b016b52d2c10dc8f04b1ef5c62078002aefb1cd1078c2891d03b63a489ca",
+  "dashboard_icon_sha256": "f0bfc0eb9628997252b85481f5f94614f42b0d492e998c88c00cd5652bd87290",
+  "dashboard_title": "Unofficial JFIN 360"
 }

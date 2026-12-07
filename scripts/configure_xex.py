@@ -14,6 +14,7 @@ import struct
 SYSTEM_FLAGS = 0x00030000
 EXECUTION_INFO = 0x00040006
 FILE_FORMAT = 0x000003FF
+RESOURCE_INFO = 0x000002FF
 
 def u32(data, at):
     return struct.unpack_from('>I', data, at)[0]
@@ -21,7 +22,7 @@ def u32(data, at):
 def digest(data, security, payload):
     return hashlib.sha1(data[security + 0x17c:payload] + data[:security + 8]).digest()
 
-def configure(source, destination, title_id=0x4A463336):
+def configure(source, destination, title_id=0x4A463336, dashboard_resource=None):
     data = bytearray(source.read_bytes())
     if len(data) < 24 or data[:4] != b'XEX2':
         raise ValueError('Expected a newly built XEX2 file')
@@ -71,10 +72,28 @@ def configure(source, destination, title_id=0x4A463336):
         raise ValueError('Expected an Xbox 360 PowerPC executable')
     entries[SYSTEM_FLAGS] = entries.get(SYSTEM_FLAGS, 0) | 0x41
     # NoForceReboot (0) and InsecureSockets (6) match the project's xex.xml.
-    new_count = len(entries) + (EXECUTION_INFO not in entries)
+    resources = []
+    if dashboard_resource:
+        if dashboard_resource['name'] != '%08X' % title_id or dashboard_resource['address'] < u32(data, security + 0x110) or dashboard_resource['size'] <= 0:
+            raise ValueError('Invalid linked dashboard resource')
+        old_resources = entries.get(RESOURCE_INFO)
+        if old_resources is not None:
+            if old_resources + 4 > payload:
+                raise ValueError('Invalid existing resource table')
+            length = u32(data, old_resources)
+            if length < 4 or (length - 4) % 16 or old_resources + length > payload:
+                raise ValueError('Invalid existing resource table size')
+            for at in range(old_resources + 4, old_resources + length, 16):
+                record = bytes(data[at:at + 16])
+                if record[:8] != dashboard_resource['name'].encode('ascii'):
+                    resources.append(record)
+        resources.append(struct.pack('>8sII', dashboard_resource['name'].encode('ascii'),
+                                     dashboard_resource['address'], dashboard_resource['size']))
+    new_count = len(entries) + (EXECUTION_INFO not in entries) + bool(dashboard_resource and RESOURCE_INFO not in entries)
     new_end = 24 + new_count * 8
     execution = (new_end + 3) & ~3
-    if execution + 24 > security:
+    needed = (0 if EXECUTION_INFO in entries else 24) + (4 + 16 * len(resources) if dashboard_resource else 0)
+    if execution + needed > security:
         raise ValueError('Insufficient XEX header padding')
     if EXECUTION_INFO in entries:
         execution = entries[EXECUTION_INFO]
@@ -84,10 +103,22 @@ def configure(source, destination, title_id=0x4A463336):
     else:
         entries[EXECUTION_INFO] = execution
         struct.pack_into('>IIII4BI', data, execution, 0, 0, 0, title_id, 0, 0, 0, 0, 0)
+    if dashboard_resource:
+        location = (new_end + 3) & ~3
+        if not security + 0x184 <= execution:
+            location = execution + 24
+        entries[RESOURCE_INFO] = location
+        struct.pack_into('>I', data, location, 4 + len(resources) * 16)
+        data[location + 4:location + 4 + len(resources) * 16] = b''.join(resources)
     struct.pack_into('>I', data, 20, len(entries))
     for i, (key, value) in enumerate(sorted(entries.items())):
         struct.pack_into('>II', data, 24 + i * 8, key, value)
     data[security + 0x164:security + 0x178] = digest(data, security, payload)
+    if dashboard_resource:
+        from dashboard_branding import resource_from_xex
+        resource = resource_from_xex(data, title_id)
+        if hashlib.sha256(resource).hexdigest() != dashboard_resource['sha256']:
+            raise ValueError('SDK-mapped dashboard section differs from the linked resource')
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(data)
     return {'title_id': hex(title_id), 'system_flags': hex(entries[SYSTEM_FLAGS]),

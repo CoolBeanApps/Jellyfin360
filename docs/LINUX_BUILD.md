@@ -79,3 +79,12 @@ binding rather than creating a per-script virtual environment. Set
 `-DLIBCLANG_LIBRARY=/absolute/path/libclang.so` when it is outside system paths.
 The PDB shim was built using i686-w64-mingw32-g++ 14 and copied under both names
 listed above. See VALIDATION.md and VERIFICATION.json for the resulting build.
+
+## Dashboard title artwork
+
+`python3 scripts/dashboard_branding.py` builds the title SPA from the approved PNGs.
+`--check` detects stale generated metadata. The native Linux driver links a PowerPC COFF data section containing that resource
+and records its SDK-assigned address in the XEX resource table. The Windows project
+configuration references the same resource relative to xbmc360/xex.xml. Both paths validate the
+final XEX resource contents before a release package can be produced. The title ID
+stays 4A463336 so the app identity and updater remain compatible.
