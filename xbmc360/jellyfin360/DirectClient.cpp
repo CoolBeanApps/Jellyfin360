@@ -916,14 +916,15 @@ std::string DirectClient::Details(const std::string &id, bool channel) {
     const Json& m=Items(markers)[n];std::string type=Lower(m["Type"].Text());
     double begin=m["StartTicks"].Numeric(-1)/10000000.0,end=m["EndTicks"].Numeric(-1)/10000000.0;
     if(runtime>0&&end>runtime)end=runtime;
-    if((type=="intro"||type=="outro")&&begin>=0&&end>begin){
+    if((type=="intro"||type=="outro"||type=="recap")&&begin>=0&&end>begin){
       marked.insert(type);out+="<segment type=\""+type+"\" start=\""+Decimal(begin)+"\" end=\""+Decimal(end)+"\"/>";
     }
   }
-  // Recap/preview markers must not suppress named intro/credits chapters.
+  // Each marker type has its own chapter fallback. Never guess from an unnamed chapter.
   for(size_t n=0;n<chapters.size()&&n<64;++n){
     std::string name=Lower(chapters[n]["Name"].Text());
-    std::string type=name.find("intro")!=std::string::npos?"intro":
+    std::string type=name.find("recap")!=std::string::npos||name.find("previously on")!=std::string::npos?"recap":
+      name.find("intro")!=std::string::npos?"intro":
       name.find("credit")!=std::string::npos||name.find("outro")!=std::string::npos?"outro":"";
     if(type.empty()||marked.count(type))continue;
     double begin=chapters[n]["StartPositionTicks"].Numeric(-1)/10000000.0;
@@ -1154,6 +1155,36 @@ std::string DirectClient::Prepare(const std::string &route) {
   }
 }
 
+std::string DirectClient::PrepareNext(const std::string& route) {
+  std::string id=Id(DirectQuery(route,"id"));
+  if(Item(id,true)["Type"].Text()!="Episode")throw std::runtime_error("Only episodes can be preloaded.");
+  std::string details=Details(id);
+  std::string playback=Prepare("/v1/prepare.xml?id="+DirectEncode(id)+"&quality="+
+      DirectEncode(DirectQuery(route,"quality"))+"&start=0&subtitle=-1&audio=-1");
+  return "<next>"+details+playback+"</next>";
+}
+bool DirectClient::AcceptPrepared(DirectClient& from) {
+  if(config.server!=from.config.server||config.userId!=from.config.userId||
+     config.token!=from.config.token||config.deviceId!=from.config.deviceId)return false;
+  for(std::map<std::string,Session>::const_iterator i=from.sessions.begin();i!=from.sessions.end();++i)
+    if(i->second.started||i->second.type!="Episode"||sessions.count(i->first)||sessions.size()>=32)return false;
+  for(std::map<std::string,Session>::const_iterator i=from.sessions.begin();i!=from.sessions.end();++i){
+    sessions[i->first]=i->second;
+    std::map<std::string,Json>::const_iterator item=from.itemCache.find(i->second.item);
+    if(item!=from.itemCache.end())itemCache[item->first]=item->second;
+  }
+  from.sessions.clear();return true;
+}
+void DirectClient::DiscardPrepared(const std::string& session) {
+  for(std::map<std::string,Session>::iterator i=sessions.begin();i!=sessions.end();){
+    std::map<std::string,Session>::iterator current=i++;
+    if(current->second.started||(!session.empty()&&current->first!=session))continue;
+    Release(current->second);sessions.erase(current);
+  }
+}
+void DirectClient::DiscardEncoding(const std::string& session) {
+  Session s;s.playSession=Id(session);s.method="Transcode";Release(s);
+}
 std::string DirectClient::LiveChannels(const std::string& route) {
   int start = atoi(DirectQuery(route, "start").c_str());
   if (start < 0 || start > 1000000) throw std::runtime_error("Invalid channel page.");
@@ -1391,6 +1422,8 @@ bool DirectClient::Request(const std::string &route, std::string &output, std::s
     else if (route.compare(0, 18, "/v1/live-close.xml") == 0) {
       ReleaseLiveSessions(DirectQuery(route, "session")); output = "<ok/>";
     }
+    else if (route.compare(0, 15, "/v1/preload.xml") == 0)
+      output = PrepareNext(route);
     else if (route.compare(0, 15, "/v1/prepare.xml") == 0)
       output = Prepare(route);
     else if (route.compare(0, 19, "/v1/music-queue.xml") == 0)

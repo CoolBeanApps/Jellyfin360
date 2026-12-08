@@ -7,4 +7,5 @@ bool DirectFetch(const DirectConfig &config, const std::string &route, std::stri
 bool DirectLogin(const std::string &server, const std::string &user, const std::string &password,
                  const std::string &device, DirectConfig &result, std::string &error);
 std::string MediaAuthorization(const std::string &url);
+void DiscardNextPreparation(const DirectConfig &config,const std::string &session);
 } // namespace JF360

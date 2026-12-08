@@ -21,6 +21,7 @@ extern "C" int xbmc_curl_sockopt_cb(void *, curl_socket_t, curlsocktype) { retur
 JF360::DirectResponse HostFetch(const std::string &);
 struct CaptionProbe{JF360::DirectResponse result;};
 void* CaptionFetch(void* data){CaptionProbe* probe=(CaptionProbe*)data;probe->result=HostFetch(hostConnection.server+"/v1/captions.xml?id=movie&index=2");return NULL;}
+void* NextFetch(void* data){CaptionProbe* probe=(CaptionProbe*)data;probe->result=HostFetch(hostConnection.server+"/v1/preload.xml?id=e2&quality=480p");return NULL;}
 double Millis(){timeval t;gettimeofday(&t,NULL);return t.tv_sec*1000.0+t.tv_usec/1000.0;}
 int main() {
   curl_global_init(CURL_GLOBAL_DEFAULT);
@@ -41,6 +42,14 @@ int main() {
         out["userId"] = JF360::Json(c.userId);
         out["server"] = JF360::Json(c.server);
         out["ok"] = JF360::Json::Bool(true);
+      } else if(op=="discard-preload"){
+        JF360::DiscardNextPreparation(hostConnection,command["session"].Text());
+        out["ok"]=JF360::Json::Bool(true);
+      } else if(op=="concurrent-preload"){
+        CaptionProbe next;pthread_t worker;pthread_create(&worker,NULL,NextFetch,&next);usleep(150000);double at=Millis();
+        JF360::DirectResponse control=HostFetch(hostConnection.server+"/v1/prepare.xml?id=movie&quality=480p&start=0&subtitle=-1");
+        char elapsed[40];sprintf(elapsed,"%.0f",Millis()-at);out["control_ms"]=JF360::Json::Num(elapsed);
+        pthread_join(worker,NULL);out["ok"]=JF360::Json::Bool(control.status==200);out["preload_ok"]=JF360::Json::Bool(next.result.status==200);
       } else if(op=="concurrent-captions"){
         CaptionProbe captions;pthread_t worker;pthread_create(&worker,NULL,CaptionFetch,&captions);usleep(150000);double at=Millis();
         JF360::DirectResponse control=HostFetch(hostConnection.server+"/v1/prepare.xml?id=movie&quality=480p&start=0&subtitle=-1");

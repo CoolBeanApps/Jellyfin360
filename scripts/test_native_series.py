@@ -7,6 +7,7 @@ text=(S/'xbmc360/guilib/windows/GUIWindowHome.cpp').read_text()
 def section(start,end):
     at=text.index(start);return text[at:text.index(end,at)]
 pre=r'''
+void CancelNextPreload(){}
 void CancelRelatedDiscovery(){}void CancelCaptionLoad(){}void CancelLiveMetadata(){}
 #include <cassert>
 #include <cstdlib>
@@ -31,15 +32,16 @@ LONG InterlockedExchange(volatile LONG* p,LONG v){LONG old=*p;*p=v;return old;}
 LONG InterlockedCompareExchange(volatile LONG* p,LONG v,LONG expected){LONG old=*p;if(old==expected)*p=v;return old;}
 struct Lock{}logLock;struct CSingleLock{CSingleLock(Lock&){} };
 struct CGUIWindowHome{std::string returned;void PlaybackReturn(const std::string& id){returned=id;}}home;CGUIWindowHome* HomeWindow(){return &home;}
-struct Player{bool paused;Player():paused(false){}void Pause(){paused=!paused;}};
+struct Player{bool paused;Player():paused(false){}void Pause(){paused=!paused;}bool IsBuffering(){return false;}};
 struct Application{Player player;Player* m_pPlayer;double at;int stops;bool live;Application():m_pPlayer(&player),at(0),stops(0),live(true){}bool IsPlaying(){return live;}double GetTime(){return at;}bool IsPaused(){return player.paused;}void StopPlaying(){stops++;}}g_application;
-struct Preferences{bool liveFavorites;std::string quality;bool autoplayEpisodes;Preferences():liveFavorites(false),quality("480p"),autoplayEpisodes(true){}}prefs;
+struct Preferences{bool autoSkipIntro,autoSkipRecap,autoSkipOutro;bool liveFavorites;std::string quality;bool autoplayEpisodes;Preferences():autoSkipIntro(false),autoSkipRecap(false),autoSkipOutro(false),liveFavorites(false),quality("480p"),autoplayEpisodes(true){}}prefs;
 bool videoStartPending=false,active=false,changing=false,busy=false,musicOpen=false,pauseControlsShown=false,focusTimeline=false,playbackRecoveryUsed=false;
 double playBase=0,recoveryPosition=0,failedReplayAt=0;DWORD ratingUntil=0,lastErrorTime=0,playOpenedAt=0;
 std::string playSession,lastPlayerError,playQuality="480p",failedReplayPath,pendingEpisodeItem;int playSubtitle=-1,opened=0,controls=0;double sought=-1;
 volatile LONG pendingNext=0,pendingFailure=0,failedReplay=0,pendingEpisodeNext=0,pendingEpisodeReturn=0;
+bool PreparedNextDetails(const std::string&,TiXmlDocument&){return false;}
 const int WINDOW_HOME=10000,WINDOW_FULLSCREEN_VIDEO=12005;struct Windows{int window;Windows():window(WINDOW_FULLSCREEN_VIDEO){}int GetActiveWindow(){return window;}void ActivateWindow(int id){window=id;}}g_windowManager;
-JF360::EpisodeAutoplay episodeAutoplay;JF360::SeekFeedback seekFeedback;
+JF360::EpisodeAutoplay episodeAutoplay;JF360::SegmentSkipper segmentSkipper;volatile LONG pendingSegmentSkip=0;double pendingSegmentEnd=0;std::string pendingSegmentSession,pendingSegmentType;JF360::SeekFeedback seekFeedback;
 std::map<std::string,std::string> props,xml;
 void Prop(const char* k,const std::string& v){props[k]=v;}
 std::string T(const TiXmlElement* e,const char* n){const TiXmlElement* v=e?e->FirstChildElement(n):NULL;return v&&v->GetText()?v->GetText():"";}
@@ -84,7 +86,9 @@ int main(){
  Next();assert(playing.id=="two"&&playBase==0);g_application.at=37;StopPlayback();assert(!active&&home.returned=="two"&&g_application.stops==1);
  Detail series;assert(ReadDetail("show",series)&&series.continueId=="two"&&series.resume==37);Detail second;assert(ReadDetail("two",second)&&second.resume==37);
  now+=60001;assert(ReadDetail("show",series)&&series.continueId=="one"); // remote-device updates can supersede short local race protection
- Play(second,0,prefs.quality,-1);sought=-1;g_application.at=30;assert(JF360::PlaybackButton(KEY_BUTTON_X)&&sought==80);
+ JF360::MediaSegment recap;recap.type="recap";recap.start=0;recap.end=20;second.segments.push_back(recap);
+ Play(second,0,prefs.quality,-1);sought=-1;g_application.at=5;assert(JF360::PlaybackButton(KEY_BUTTON_X)&&sought==20);
+ sought=-1;g_application.at=30;assert(JF360::PlaybackButton(KEY_BUTTON_X)&&sought==80);
  assert(JF360::PlaybackAction(ACTION_PAUSE)&&g_application.IsPaused()&&controls==1);assert(JF360::PlaybackAction(ACTION_PAUSE)&&!g_application.IsPaused());
  g_application.at=1200;episodeAutoplay.Update(1200,false,true,now);assert(JF360::PlaybackButton(KEY_BUTTON_Y)&&episodeAutoplay.Cancelled());
  recoveryPosition=1234;g_application.live=false;g_application.at=0;RememberEpisode();assert(watchedEpisodes["show"].resume==1234);g_application.live=true;

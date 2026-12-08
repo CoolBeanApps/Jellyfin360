@@ -1,8 +1,42 @@
-# Unofficial Jellyfin 360 0.22.0-dev.2
+# Unofficial Jellyfin 360 0.23.0-dev.1
 
 Unofficial native Xbox 360 Jellyfin client. It connects directly to Jellyfin and checks GitHub directly for app updates. No bridge or companion service is required on ZimaOS.
 
-This is a Developer build. Both the client and standalone Xbox updater have been compiled with the Xbox 360 XDK. Physical console playback, GitHub TLS and installer/restart testing remain unverified. See VALIDATION.md.
+This is the source for Developer 0.23.0-dev.1. Its native Xbox build is pending
+restoration of the external Xbox 360 XDK build tools. The latest compiled public
+release is 0.22.0-dev.2; its build results remain in VALIDATION.md and VERIFICATION.json.
+No 0.23 Xbox executable or release package has been produced yet.
+
+## Recap skipping and next-episode preparation in 0.23
+
+Playback settings have independent switches for automatically skipping intros,
+recaps and outros. All three default off, so an upgrade keeps the manual skip
+buttons. A recap is read from Jellyfin's MediaSegments API, or a chapter explicitly
+named Recap/Previously on. Intros and credits retain their own metadata/chapter
+fallbacks. The client does not analyze the video or guess missing segment times.
+See [Jellyfin media segments](https://jellyfin.org/docs/general/server/metadata/media-segments/).
+
+Intro/recap skips wait for video playback and do not fire while paused or buffering.
+Each visit to a segment causes one seek. A nonterminal outro seeks to its end so
+post-credit scenes can play. A terminal outro offers a ten-second next-episode
+countdown when both automatic outro skipping and episode autoplay are on. Y keeps
+watching and cancels that episode's automatic transition. With automatic outro
+skipping off, the manual button remains and ordinary autoplay waits until EOF.
+
+Prepare next episode defaults on and can be disabled separately. Up to 45 seconds
+before a terminal credit transition, or before EOF when early credit skipping is off,
+the client fetches next-episode metadata and negotiates its playback session using
+an independent worker. It starts the Jellyfin conversion and buffers at least 512
+KiB when available, with a 1.5 MiB ring and a paused connection to bound storage.
+The player adopts that same HTTP connection and opening buffer instead of making
+another request. Preloading does not report the episode as watched.
+
+Prepared data is bound to the account, current playback session, next item and
+quality. Stopping, seeking back, account/quality changes, cancellation and expiry
+release unused preparation. Failures fall back to normal playback. Metadata and
+buffer preparation have time limits; ready data expires after 60 seconds. Only one
+next episode is prepared at a time. The Xbox decoder still has to reopen, so this
+reduces startup work without promising a zero-time transition on hardware.
 
 ## Dashboard logo update in 0.22.0-dev.2
 

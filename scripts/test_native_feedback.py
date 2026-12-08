@@ -63,7 +63,9 @@ int main(){
  assert(JF360::SelectorColor("")=="ffffffff");assert(JF360::SelectorColor("bad")=="ffffffff");assert(JF360::SelectorColor("ffZ00000")=="ffffffff");
  write("D:\\jellyfin360-settings.xml","<settings><accent>ffe50914</accent><quality>720p</quality><musicView>backdrop</musicView><savedBridge>http://bridge.invalid:8098</savedBridge><savedName>Fixture &amp; Server</savedName><savedArtwork>http://bridge.invalid/cover</savedArtwork><captionSize>large</captionSize><captionStyle>box</captionStyle><pauseMinutes>10</pauseMinutes><introEnabled>false</introEnabled></settings>");
  Preferences first;first.Load();assert(first.stickDeadzone==55&&first.autoplayEpisodes);assert(first.selector=="ffffffff"&&first.accent=="ffe50914");
- first.selector="ffaa5cc3";first.musicRepeat=2;first.musicShuffle=true;first.stickDeadzone=75;first.autoplayEpisodes=false;first.Save();Preferences second;second.Load();
+ assert(!first.autoSkipIntro&&!first.autoSkipRecap&&!first.autoSkipOutro&&first.preloadEpisodes);
+ first.autoSkipIntro=true;first.autoSkipRecap=true;first.autoSkipOutro=true;first.preloadEpisodes=false;first.selector="ffaa5cc3";first.musicRepeat=2;first.musicShuffle=true;first.stickDeadzone=75;first.autoplayEpisodes=false;first.Save();Preferences second;second.Load();
+ assert(second.autoSkipIntro&&second.autoSkipRecap&&second.autoSkipOutro&&!second.preloadEpisodes);
  assert(second.selector=="ffaa5cc3"&&second.accent=="ffe50914"&&second.quality=="720p"&&second.musicView=="backdrop"&&second.musicRepeat==2&&second.musicShuffle&&second.stickDeadzone==75&&!second.autoplayEpisodes);
  assert(second.savedBridge==first.savedBridge&&second.savedName==first.savedName&&second.savedArtwork==first.savedArtwork&&second.captionSize=="large"&&second.captionStyle=="box"&&second.pauseMinutes==10&&!second.introEnabled);
  second.accent="ff43d69a";second.Save();Preferences third;third.Load();assert(third.selector=="ffaa5cc3"&&properties["jf.selector"]==third.selector);

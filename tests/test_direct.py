@@ -153,6 +153,7 @@ class Fixture(BaseHTTPRequestHandler):
         if local.endswith("/Similar"):
             return self.respond(200, dict(Items=self.similar))
         if local.startswith("/MediaSegments/"):
+            if getattr(self,'marker_delay',0):time.sleep(self.marker_delay)
             if self.markers is not None:return self.respond(200, dict(Items=self.markers))
             return self.respond(200, dict(Items=[dict(Type="Intro", StartTicks=10000000, EndTicks=900000000),
                                                   dict(Type="Outro", StartTicks=35000000000, EndTicks=36000000000)]))
@@ -265,6 +266,7 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
 
     def setUp(self):
         Fixture.records = []
+        Fixture.marker_delay=0
         Fixture.group_movies=False;Fixture.custom_css="";Fixture.subtitle_delay=0;Fixture.vod_source=None
         Fixture.camel = False
         Fixture.unauthorized = False
@@ -502,8 +504,65 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
             Fixture.markers=[dict(Type="Recap",StartTicks=0,EndTicks=10000000),dict(Type="Intro",StartTicks=-1,EndTicks=20000000)]
             Fixture.episodes[0]["Chapters"]=[dict(Name="Opening",StartPositionTicks=0),dict(Name="Intro",StartPositionTicks=100000000),dict(Name="Episode",StartPositionTicks=400000000)]
             segments=self.request("/v1/details.xml?id=e1").findall("segments/segment")
-            self.assertEqual([(m.get("type"),float(m.get("start")),float(m.get("end"))) for m in segments],[("intro",10.0,40.0)])
+            self.assertEqual([(m.get("type"),float(m.get("start")),float(m.get("end"))) for m in segments],[("recap",0.0,1.0),("intro",10.0,40.0)])
         finally:Fixture.episodes[0].clear();Fixture.episodes[0].update(original)
+
+    def test_recap_metadata_and_named_chapter_fallback(self):
+        original=copy.deepcopy(Fixture.episodes[0])
+        try:
+            Fixture.markers=[dict(Type="Recap",StartTicks=0,EndTicks=300000000),
+                             dict(Type="Preview",StartTicks=300000000,EndTicks=400000000)]
+            detail=self.request("/v1/details.xml?id=e1")
+            self.assertEqual([(s.get("type"),float(s.get("end"))) for s in detail.findall("segments/segment")],[("recap",30.0)])
+            Fixture.markers=[]
+            Fixture.episodes[0]["Chapters"]=[dict(Name="Previously on",StartPositionTicks=0),
+                dict(Name="Intro",StartPositionTicks=300000000),dict(Name="Episode",StartPositionTicks=600000000)]
+            segments=self.request("/v1/details.xml?id=e1").findall("segments/segment")
+            self.assertEqual([(s.get("type"),float(s.get("start")),float(s.get("end"))) for s in segments],[("recap",0.0,30.0),("intro",30.0,60.0)])
+        finally:Fixture.episodes[0].clear();Fixture.episodes[0].update(original)
+
+    def test_next_preparation_is_not_reported_as_watching(self):
+        prepared=self.request("/v1/preload.xml?id=e2&quality=720p")
+        self.assertEqual(prepared.findtext("details/id"),"e2")
+        playback=prepared.find("playback")
+        self.assertTrue(playback.findtext("session"))
+        query=parse_qs(urlsplit(playback.findtext("url")).query)
+        self.assertEqual(query["StartTimeTicks"],["0"])
+        self.assertEqual(query["MaxHeight"],["720"])
+        self.assertFalse(any("/Sessions/Playing" in r[1] for r in Fixture.records))
+        self.assertNotIn(TOKEN,playback.findtext("url"))
+        self.request("/v1/event?session="+playback.findtext("session")+"&state=start&seconds=0")
+        started=[r for r in Fixture.records if r[1].endswith("/Sessions/Playing")]
+        self.assertEqual(len(started),1)
+        self.assertEqual(started[0][3]["ItemId"],"e2")
+
+    def test_next_preparation_rejects_movies_and_live_tv(self):
+        for identifier in ["movie","channel1"]:
+            result=self.command(op="request",route=f"/v1/preload.xml?id={identifier}&quality=480p")
+            self.assertFalse(result["ok"])
+
+    def test_cancelling_next_preparation_releases_only_unused_encoding(self):
+        current=self.prepare()
+        self.request("/v1/event?session="+current.findtext("session")+"&state=start&seconds=0")
+        next=self.request("/v1/preload.xml?id=e2&quality=480p").find("playback")
+        before=len(Fixture.records)
+        self.assertTrue(self.command(op="discard-preload",session=next.findtext("session"))["ok"])
+        deleted=[r for r in Fixture.records[before:] if r[0]=="DELETE"]
+        self.assertEqual([r[2]["PlaySessionId"] for r in deleted],[next.findtext("session")])
+        self.assertFalse(any("/Sessions/Playing" in r[1] for r in Fixture.records[before:]))
+
+    def test_cancellation_cannot_release_next_after_it_started(self):
+        next=self.request("/v1/preload.xml?id=e2&quality=480p").find("playback")
+        self.request("/v1/event?session="+next.findtext("session")+"&state=start&seconds=0")
+        before=len(Fixture.records)
+        self.command(op="discard-preload",session=next.findtext("session"))
+        self.assertFalse(any(r[0]=="DELETE" for r in Fixture.records[before:]))
+
+    def test_next_preparation_does_not_block_foreground_playback_commands(self):
+        Fixture.marker_delay=1.5
+        result=self.command(op="concurrent-preload")
+        self.assertTrue(result["ok"] and result["preload_ok"],result)
+        self.assertLess(result["control_ms"],800,result)
 
     def test_channel_artwork_preserves_alpha_and_has_cache_revision(self):
         logo=self.request("/v1/channel.xml?id=channel1").findtext("channellogo")

@@ -62,6 +62,7 @@ class DirectClient {
   void Release(Session &session);
   void ReleaseLiveSessions(const std::string &session = "");
   std::string Prepare(const std::string &route);
+  std::string PrepareNext(const std::string &route);
   std::string Queue(const std::string &route);
   std::string Captions(const std::string &route);
   std::string Event(const std::string &route);
@@ -75,5 +76,8 @@ public:
                      const std::string &password, const std::string &deviceId);
   bool Request(const std::string &route, std::string &output, std::string &error, long &status);
   const DirectConfig &Configuration() const { return config; }
+  bool AcceptPrepared(DirectClient &from);
+  void DiscardPrepared(const std::string &session = "");
+  void DiscardEncoding(const std::string &session);
 };
 } // namespace JF360

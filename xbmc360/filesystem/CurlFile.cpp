@@ -39,8 +39,16 @@
 #include "..\Application.h"
 #include "..\AdvancedSettings.h"
 #include "jellyfin360/JellyfinUI.h"
+#include "utils/CriticalSection.h"
+#include "utils/SingleLock.h"
 
 using namespace XFILE;
+namespace {
+CCriticalSection preloadLock;
+CCurlFile* preloadedFile=NULL;
+std::string preloadedUrl,preloadedAuthorization;
+DWORD preloadedAt=0;
+}
 
 #define XMIN(a,b) ((a)<(b)?(a):(b))
 #define FITS_INT(a) (((a) <= INT_MAX) && ((a) >= INT_MIN))
@@ -106,6 +114,8 @@ CCurlFile::CReadState::CReadState()
     m_fileSize = 0;
     m_bufferSize = 0;
     m_cancelled = false;
+    m_backgroundCancel = NULL;
+    m_backgroundDeadline = 0;
     m_bFirstLoop = true;
     m_sendRange = true;
     m_isPaused = false;
@@ -148,6 +158,9 @@ size_t CCurlFile::CReadState::HeaderCallback(void *ptr, size_t size, size_t nmem
 
 size_t CCurlFile::CReadState::WriteCallback(char *buffer, size_t size, size_t nitems)
 {
+    if(m_backgroundCancel&&m_buffer.getMaxReadSize()>=512*1024){
+        m_isPaused=true;return CURL_WRITEFUNC_PAUSE;
+    }
     unsigned int amount = size * nitems;
 
     if (m_overflowSize)
@@ -356,6 +369,9 @@ bool CCurlFile::CReadState::ReadString(char *szLine, int iLineLength)
 
 bool CCurlFile::CReadState::FillBuffer(unsigned int want)
 {
+    if(m_isPaused&&!m_backgroundCancel&&m_buffer.getMaxReadSize()<m_bufferSize){
+        m_isPaused=false;curl_easy_pause(m_easyHandle,CURLPAUSE_CONT);
+    }
     int retry = 0;
     fd_set fdread;
     fd_set fdwrite;
@@ -363,7 +379,8 @@ bool CCurlFile::CReadState::FillBuffer(unsigned int want)
 
     while ((unsigned int)m_buffer.getMaxReadSize() < want && m_buffer.getMaxWriteSize() > 0)
     {
-        if (m_cancelled)
+        if (m_cancelled || (m_backgroundCancel && *m_backgroundCancel) ||
+            (m_backgroundDeadline && (int)(GetTickCount()-m_backgroundDeadline)>=0))
             return false;
 
         /* if there is data in overflow buffer, try to use that first */
@@ -511,6 +528,7 @@ bool CCurlFile::CReadState::FillBuffer(unsigned int want)
 
 CCurlFile::CCurlFile()
 {
+    m_background = false;
     m_opened = false;
     m_seekable = true;
     m_multisession = true;
@@ -599,6 +617,27 @@ bool CCurlFile::Open(const CURL& url)
     if (!g_application.getNetwork().IsAvailable())
         return false;
 
+    if(!m_background){
+        CCurlFile* ready=NULL;
+        {
+            CSingleLock guard(preloadLock);
+            if(preloadedFile&&preloadedUrl==url.Get().c_str()){
+                ready=preloadedFile;preloadedFile=NULL;
+                if((DWORD)(GetTickCount()-preloadedAt)>90000||preloadedAuthorization!=JF360::MediaAuthorization(url.Get().c_str())){
+                    delete ready;ready=NULL;
+                }
+                preloadedUrl.clear();preloadedAuthorization.clear();
+            }
+        }
+        if(ready){
+            CReadState* unused=m_state;m_state=ready->m_state;ready->m_state=unused;
+            m_url=ready->m_url;m_opened=ready->m_opened;m_seekable=ready->m_seekable;
+            m_multisession=ready->m_multisession;m_bufferSize=ready->m_bufferSize;m_httpresponse=ready->m_httpresponse;
+            ready->m_opened=false;delete ready;
+            JF360::CaptureLog(2,"Next episode reused its buffered HTTP connection");
+            return true;
+        }
+    }
     m_opened = true;
 
     // Build the URL string
@@ -688,6 +727,34 @@ bool CCurlFile::Open(const CURL& url)
     return true;
 }
 
+bool CCurlFile::Preload(const std::string& url,volatile long* cancel)
+{
+    if(!cancel||*cancel||JF360::MediaAuthorization(url).empty()||!JF360::IsMediaPath(url))return false;
+    CCurlFile* file=new CCurlFile();file->m_background=true;
+    file->m_bufferSize=512*1024; // Ring storage is 3x this: at most 1.5 MiB plus curl overhead.
+    file->m_state->m_backgroundCancel=cancel;
+    file->m_state->m_backgroundDeadline=GetTickCount()+20000;
+    bool ok=file->Open(::CURL(url.c_str()));
+    if(ok)ok=file->m_state->FillBuffer(512*1024)&&file->m_state->m_buffer.getMaxReadSize()>=32768;
+    file->m_state->m_backgroundCancel=NULL;
+    file->m_state->m_backgroundDeadline=0;
+    if(!ok||*cancel){delete file;return false;}
+    CCurlFile* old=NULL;
+    {
+        CSingleLock guard(preloadLock);old=preloadedFile;preloadedFile=file;
+        preloadedUrl=url;preloadedAuthorization=JF360::MediaAuthorization(url);preloadedAt=GetTickCount();
+    }
+    delete old;return true;
+}
+void CCurlFile::DiscardPreload(const std::string& url)
+{
+    CCurlFile* old=NULL;
+    {
+        CSingleLock guard(preloadLock);
+        if(preloadedFile&&preloadedUrl==url){old=preloadedFile;preloadedFile=NULL;preloadedUrl.clear();preloadedAuthorization.clear();}
+    }
+    delete old;
+}
 unsigned int CCurlFile::Read(void* lpBuf, int64_t uiBufSize)
 {
     if (!m_opened)

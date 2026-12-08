@@ -96,6 +96,24 @@ DirectClient client(transport);
 } // namespace
 bool DirectFetch(const DirectConfig &c, const std::string &route, std::string &response,
                  std::string &error, long &status, long timeout, volatile long *cancel) {
+  if(route.compare(0,15,"/v1/preload.xml")==0){
+    XboxTransport background;background.timeout=timeout;background.cancel=cancel;DirectClient reader(background);
+    bool ok=false;
+    try {
+      reader.Configure(c);ok=reader.Request(route,response,error,status);
+      Config saved;
+      if(ok&&(!cancel||!*cancel)&&Connection(saved)&&saved.server==c.server&&saved.userId==c.userId&&saved.token==c.token&&saved.deviceId==c.deviceId){
+        CSingleLock guard(directLock);client.Configure(c);ok=client.AcceptPrepared(reader);
+      }else ok=false;
+    }catch(const std::exception& e){error=e.what();ok=false;}
+    if(!ok){
+      background.cancel=NULL;background.timeout=5;
+      try{reader.DiscardPrepared();}catch(const std::exception&){}
+      response.clear();status=409;
+      if(error.empty())error="Next-episode preparation was cancelled.";
+    }
+    return ok;
+  }
   if(route.compare(0,16,"/v1/captions.xml")==0){
     Config saved;if(!Connection(saved)||saved.server!=c.server||saved.userId!=c.userId||saved.token!=c.token){error="The signed-in account changed.";status=409;return false;}
     XboxTransport captions;captions.timeout=timeout;captions.cancel=cancel;DirectClient reader(captions);
@@ -136,6 +154,18 @@ bool DirectLogin(const std::string &server, const std::string &user, const std::
     error = e.what();
     return false;
   }
+}
+void DiscardNextPreparation(const DirectConfig& c,const std::string& session) {
+  if(session.empty())return;
+  try {
+    CSingleLock guard(directLock);
+    const DirectConfig& current=client.Configuration();
+    if(current.server==c.server&&current.userId==c.userId&&current.token==c.token&&current.deviceId==c.deviceId){
+      transport.timeout=5;transport.cancel=NULL;client.DiscardPrepared(session);
+    }else{
+      XboxTransport cleanup;cleanup.timeout=5;DirectClient isolated(cleanup);isolated.Configure(c);isolated.DiscardEncoding(session);
+    }
+  }catch(const std::exception&){}
 }
 std::string MediaAuthorization(const std::string &url) {
   Config c;

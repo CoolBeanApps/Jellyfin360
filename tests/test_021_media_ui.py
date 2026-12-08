@@ -56,7 +56,7 @@ int main(){ChooseChapter();assert(selected==1&&sought==7200);sought=-1;choice=-1
   detail=xml.find('.//control[@id="1340"]');self.assertEqual(detail.get('type'),'grouplist')
   for id in [1301,1336,1337]:self.assertIsNotNone(detail.find('.//control[@id="%s"]'%id))
   settings=xml.find('.//control[@id="1400"]');self.assertFalse(settings.findall('control[@type="label"]'))
-  groups=settings.findall('control[@id="1430"]/control');self.assertEqual(len(groups),20)
+  groups=settings.findall('control[@id="1430"]/control');self.assertEqual(len(groups),24)
   self.assertTrue(all('jf.settingscategory' in g.findtext('visible','') for g in groups))
   self.assertNotEqual(settings.findtext('control[@id="1440"]/font'),settings.findtext('.//control[@id="1401"]/font'))
 

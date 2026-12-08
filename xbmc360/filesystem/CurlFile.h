@@ -20,6 +20,7 @@
  */
 
 #include "IFile.h"
+#include <string>
 #include "..\utils\RingBuffer.h"
 #include "..\utils\StdString.h"
 #include "..\utils\HttpHeader.h"
@@ -47,6 +48,9 @@ public:
     virtual int64_t GetLength();
     virtual void Close();
     virtual int Stat(const CURL& url, struct __stat64* buffer);
+    // Keep one bounded opening buffer and its HTTP connection for the next episode.
+    static bool Preload(const std::string& url, volatile long* cancel);
+    static void DiscardPreload(const std::string& url);
 
     // Inner read state — manages the curl multi session
     class CReadState
@@ -66,6 +70,8 @@ public:
         unsigned int    m_overflowSize;
         int             m_stillRunning;
         bool            m_cancelled;
+        volatile long*  m_backgroundCancel;
+        unsigned int    m_backgroundDeadline;
         int64_t         m_fileSize;
         int64_t         m_filePos;
         bool            m_bFirstLoop;
@@ -109,6 +115,7 @@ protected:
     bool            m_multisession;
     int             m_connecttimeout;
     int             m_httpresponse;
+    bool            m_background;
 };
 
 }

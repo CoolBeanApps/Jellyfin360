@@ -20,8 +20,25 @@ int main(){
  assert(!p.Update(300,false,true,21100)&&!p.Counting());p.Update(1200,false,true,22100);assert(p.Remaining()==10);
  assert(!p.Update(1201,false,false,23100)&&!p.Counting());p.Update(1202,false,true,24100);assert(p.Remaining()==10);
  p.Clear();p.Begin("final","",1260,segments);assert(!p.Update(1210,false,true,0)&&!p.Counting());
- p.Clear();p.Begin("unknown","next",100,std::vector<MediaSegment>());assert(!p.Update(89,false,true,0));p.Update(90,false,true,1);assert(p.Counting());assert(p.Update(99,false,true,10001));
+ p.Clear();p.Begin("unknown","next",100,std::vector<MediaSegment>());assert(!p.Update(89,false,true,0));p.Update(90,false,true,1);assert(!p.Counting()&&!p.Update(99,false,true,10001));
  p.Clear();p.Begin("known","next",1260,segments);assert(!p.Update(1250,false,true,0));assert(p.Counting());assert(!p.Update(1260,false,true,10000)&&!p.Counting());
  p.Clear();p.Begin("wrap","next",1260,segments);p.Update(1200,false,true,0xfffff000u);assert(p.Update(1210,false,true,(unsigned int)(0xfffff000u+10000u)));
- std::cout<<"Production episode countdown passed: real intro/outro bounds, ten-second transition, pause/buffering freeze, cancellation across seek/reprepare, one transition, seek reset, disable, last episode, unknown-credits fallback and clock wrap.\n";
+ assert(p.PreloadDue(1155)&&!p.PreloadDue(1154));p.Cancel();assert(!p.PreloadDue(1200));
+ p.Clear();p.Begin("unknown","next",100,std::vector<MediaSegment>());assert(!p.PreloadDue(54)&&p.PreloadDue(55)&&!p.PreloadDue(100));
+ segments.insert(segments.begin(),marker("recap",0,30));
+ SegmentSkipper skip;
+ assert(skip.Update("one",segments,5,false,false,false,false)==-1); // all automatic switches off
+ assert(skip.Update("one",segments,5,true,true,true,true)==-1); // pause/buffering
+ assert(skip.Update("one",segments,5,false,false,true,false)==30&&skip.Kind()=="recap");
+ assert(skip.Update("one",segments,6,false,false,true,false)==-1); // do not reissue pending seek
+ assert(skip.Update("one",segments,30,false,true,true,false)==85&&skip.Kind()=="intro");
+ assert(skip.Update("one",segments,31,false,true,true,false)==-1);
+ assert(skip.Update("one",segments,90,false,true,true,false)==-1);
+ assert(skip.Update("one",segments,35,false,true,false,false)==85); // seek back re-arms a visited range
+ assert(skip.Update("two",segments,5,false,false,true,false)==30); // new episode resets
+ assert(skip.Update("two",segments,1201,false,false,false,false)==-1);
+ assert(skip.Update("two",segments,1201,false,false,false,true)==1260&&skip.Kind()=="outro");
+ segments.back().end=1230;p.Clear();p.Begin("stinger","next",1260,segments);assert(!p.TerminalOutro(1201));
+ assert(!p.Update(1201,false,true,0)&&!p.Counting()); // retain post-credit story scenes
+ std::cout<<"Production segment policy passed: recap/intro/outro bounds, independent automatic switches, seek latching, post-credit scenes, preload timing, ten-second countdown, pause/buffering freeze, cancellation, EOF-only without markers and clock wrap.\n";
 }
