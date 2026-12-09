@@ -7,6 +7,9 @@
 
 namespace JF360 { namespace Update {
 namespace {
+const char LEGACY_MANIFEST_ASSET[] = "Jellyfin360-Direct-Update.json";
+const char LEGACY_PRODUCT[] = "jellyfin360-direct-xbox360";
+std::string LegacyPackageName(const std::string& version) {return "Jellyfin360-Direct-"+version+"-Xbox360.zip";}
 void Need(bool yes, const char* message) { if(!yes) throw std::runtime_error(message); }
 std::vector<std::string> Split(const std::string& text, char delim) {
   std::vector<std::string> result; size_t start=0;
@@ -57,7 +60,7 @@ int Version::Compare(const Version& o) const {
  for(size_t i=0;i<std::min(pre.size(),o.pre.size());++i){if(pre[i]==o.pre[i])continue;bool an=Numeric(pre[i]),bn=Numeric(o.pre[i]);if(an!=bn)return an?-1:1;if(an&&pre[i].size()!=o.pre[i].size())return pre[i].size()>o.pre[i].size()?1:-1;return pre[i]>o.pre[i]?1:-1;}
  return pre.size()==o.pre.size()?0:pre.size()>o.pre.size()?1:-1;
 }
-std::string PackageName(const std::string& version) {Version::Parse(version);return "Jellyfin360-Direct-"+version+"-Xbox360.zip";}
+std::string PackageName(const std::string& version) {Version::Parse(version);return "Unofficial-JFin-360-"+version+"-Xbox360.zip";}
 bool AllowedApi(const std::string& url) {const std::string p="https://api.github.com/repos/CoolBeanApps/Jellyfin360/releases?per_page=100&page=";if(url.compare(0,p.size(),p))return false;std::string n=url.substr(p.size());return Numeric(n)&&n.size()<=2&&Number(n,10)>0;}
 bool AllowedDownload(const std::string& url) {
  const std::string p="https://github.com/CoolBeanApps/Jellyfin360/releases/download/";
@@ -85,19 +88,34 @@ Release SelectRelease(const std::string& text,Channel channel,const Release& pre
   Release candidate;candidate.channel=channel;candidate.version=version;candidate.id=r["id"].Text();Need(Numeric(candidate.id),"Invalid release identity.");candidate.notes=r["body"].Text();if(candidate.notes.size()>4000)candidate.notes.resize(4000);
   const Json& assets=r["assets"];Need(assets.kind==Json::Array && assets.array.size()<=100,"Invalid release assets.");
   std::string prefix="https://github.com/CoolBeanApps/Jellyfin360/releases/download/"+EscapeTag(Text(r,"tag_name"))+"/";
-  bool manifest=false,package=false;
-  for(size_t n=0;n<assets.array.size();++n){const Json& a=assets.array[n];std::string name=a["name"].Text();if(name==MANIFEST_ASSET){Need(!manifest,"Duplicate update manifest.");candidate.manifest=ReadAsset(a,prefix,MAX_MANIFEST);manifest=true;}else if(name==PackageName(version)){Need(!package,"Duplicate update package.");candidate.package=ReadAsset(a,prefix,MAX_PACKAGE);package=true;}}
-  if(manifest&&package){candidate.valid=true;best=candidate;}
+  Release legacy=candidate;
+  const std::string currentPackage=PackageName(version),legacyPackage=LegacyPackageName(version);
+  for(size_t n=0;n<assets.array.size();++n){
+   const Json& a=assets.array[n];std::string name=a["name"].Text();
+   Asset* target=NULL;unsigned limit=MAX_PACKAGE;
+   if(name==MANIFEST_ASSET){target=&candidate.manifest;limit=MAX_MANIFEST;}
+   else if(name==LEGACY_MANIFEST_ASSET){target=&legacy.manifest;limit=MAX_MANIFEST;}
+   else if(name==currentPackage)target=&candidate.package;
+   else if(name==legacyPackage)target=&legacy.package;
+   if(target){Need(target->name.empty(),"Duplicate update asset.");*target=ReadAsset(a,prefix,limit);}
+  }
+  if(candidate.manifest.name.empty()||candidate.package.name.empty())candidate=legacy;
+  if(!candidate.manifest.name.empty()&&!candidate.package.name.empty()){candidate.valid=true;best=candidate;}
  }catch(const std::exception&){/* An unrelated or incomplete release cannot become an app update. */}}
  return best;
 }
 Manifest Manifest::Parse(const std::string& text,const Release* expected) {
  Need(text.size()<=MAX_MANIFEST,"Update manifest is too large.");Json j=Json::Parse(text);Need(j.kind==Json::Object,"Invalid update manifest.");
- Need(Field(j,"format",1)==1 && Text(j,"product")==PRODUCT,"This update is for another application.");
+ Need(Field(j,"format",1)==1,"Unsupported update manifest format.");
  Manifest m;m.version=Text(j,"version");Version v=Version::Parse(m.version);m.channel=ParseChannel(Text(j,"channel"));Need((!v.pre.empty())==(m.channel==Developer),"Update channel does not match its version.");
- Need(Text(j,"package_name")==PackageName(m.version),"Incorrect update package name.");m.packageSha256=Text(j,"package_sha256");Need(ValidHash(m.packageSha256),"Invalid package checksum.");m.packageSize=Field(j,"package_size",MAX_PACKAGE);Need(m.packageSize>0,"Empty update package.");m.unpackedSize=Field(j,"unpacked_size",MAX_UNPACKED);
+ const std::string packageName=Text(j,"package_name");
+ const bool rebranded=packageName==PackageName(m.version);
+ Need(rebranded||packageName==LegacyPackageName(m.version),"Incorrect update package name.");
+ m.product=Text(j,"product");Need(m.product==(rebranded?PRODUCT:LEGACY_PRODUCT),"This update is for another application.");
+ m.archiveRoot=rebranded?"Unofficial JFin 360/":"Jellyfin360-Direct/";
+ m.packageSha256=Text(j,"package_sha256");Need(ValidHash(m.packageSha256),"Invalid package checksum.");m.packageSize=Field(j,"package_size",MAX_PACKAGE);Need(m.packageSize>0,"Empty update package.");m.unpackedSize=Field(j,"unpacked_size",MAX_UNPACKED);
  Need(Field(j,"updater_format",1)==1,"This update needs a newer installer.");
- if(expected)Need(expected->valid && m.version==expected->version && m.channel==expected->channel && m.packageSha256==expected->package.sha256 && m.packageSize==expected->package.size,"Update manifest does not match its GitHub release.");
+ if(expected)Need(expected->valid && m.version==expected->version && m.channel==expected->channel && packageName==expected->package.name && m.packageSha256==expected->package.sha256 && m.packageSize==expected->package.size,"Update manifest does not match its GitHub release.");
  const Json& rows=j["files"];Need(rows.kind==Json::Array && rows.array.size()>=4 && rows.array.size()<=MAX_FILES,"Invalid update file list.");std::set<std::string> seen;unsigned total=0;
  for(size_t i=0;i<rows.array.size();++i){File f;f.path=Text(rows.array[i],"path");f.sha256=Text(rows.array[i],"sha256");f.size=Field(rows.array[i],"size",MAX_UNPACKED);Need(SafeManagedPath(f.path)&&ValidHash(f.sha256),"Update contains an unsupported file path or checksum.");Need(seen.insert(Lower(f.path)).second,"Update contains duplicate file paths.");Need(total<=MAX_UNPACKED-f.size,"Update expands beyond its size limit.");total+=f.size;m.files.push_back(f);}
  Need(total==m.unpackedSize,"Update expanded size does not match.");

@@ -521,6 +521,21 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
             self.assertEqual([(s.get("type"),float(s.get("start")),float(s.get("end"))) for s in segments],[("recap",0.0,30.0),("intro",30.0,60.0)])
         finally:Fixture.episodes[0].clear();Fixture.episodes[0].update(original)
 
+    def test_chapter_credits_preserve_opening_and_post_credit_boundaries(self):
+        original=copy.deepcopy(Fixture.episodes[0])
+        try:
+            Fixture.markers=[]
+            Fixture.episodes[0]["Chapters"]=[dict(Name="Opening credits",StartPositionTicks=0),
+                dict(Name="Episode",StartPositionTicks=300000000),
+                dict(Name="End Credits",StartPositionTicks=600000000),
+                dict(Name="Post-Credits Scene",StartPositionTicks=900000000)]
+            segments=self.request("/v1/details.xml?id=e1").findall("segments/segment")
+            self.assertEqual([(s.get("type"),float(s.get("end"))) for s in segments],[("intro",30.0),("outro",90.0)])
+            del Fixture.episodes[0]["Chapters"][2]
+            segments=self.request("/v1/details.xml?id=e1").findall("segments/segment")
+            self.assertEqual([s.get("type") for s in segments],["intro"])
+        finally:Fixture.episodes[0].clear();Fixture.episodes[0].update(original)
+
     def test_next_preparation_is_not_reported_as_watching(self):
         prepared=self.request("/v1/preload.xml?id=e2&quality=720p")
         self.assertEqual(prepared.findtext("details/id"),"e2")

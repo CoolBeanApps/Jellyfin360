@@ -1,15 +1,45 @@
-# Unofficial Jellyfin 360 0.23.0-dev.1
+# Unofficial JFin 360 0.23.0-dev.2
 
 Unofficial native Xbox 360 Jellyfin client. It connects directly to Jellyfin and checks GitHub directly for app updates. No bridge or companion service is required on ZimaOS.
 
-This is the source for Developer 0.23.0-dev.1. Its native Xbox build is pending
-restoration of the external Xbox 360 XDK build tools. The latest compiled public
-release is 0.22.0-dev.2; its build results remain in VALIDATION.md and VERIFICATION.json.
-No 0.23 Xbox executable or release package has been produced yet.
+[Download Developer 0.23.0-dev.2 for Xbox 360](https://github.com/CoolBeanApps/Jellyfin360/releases/tag/v0.23.0-dev.2)
+
+## Screenshots
+
+These screenshots were captured in 0.21.0-dev.2 and show that build's interface.
+
+![Home screen with the Continue watching row](docs/screenshots/home.png)
+
+| Movie library | Episode browser |
+| --- | --- |
+| ![Movies with alphabet navigation and posters](docs/screenshots/movies.png) | ![Series browser with seasons, episode thumbnails, and descriptions](docs/screenshots/episode-browser.png) |
+
+| Episode details | Movie details |
+| --- | --- |
+| ![Episode details with playback controls and cast](docs/screenshots/episode-details.png) | ![Movie details with resume and cast](docs/screenshots/movie-details.png) |
+
+| Playback controls | Live TV |
+| --- | --- |
+| ![Player seek bar, chapter markers, and subtitle controls](docs/screenshots/player.png) | ![Live TV channel list, guide, and favorites controls](docs/screenshots/live-tv.png) |
+
+| Saved server | Application updates |
+| --- | --- |
+| ![Welcome screen with a saved Jellyfin server](docs/screenshots/saved-server.png) | ![Application update screen with release notes and download controls](docs/screenshots/application-updates.png) |
+
+## Dashboard title and cover
+
+The Xbox executable declares the title **Jellyfin 360**. Its square icon carries
+the circular power logo. The portrait cover uses that emblem and the title
+Jellyfin 360 with an unofficial label. The app and install ZIP use the name
+**Unofficial JFin 360**.
+
+See INSTALL.txt for applying the portrait artwork or the bundled Aurora cover.
+Install this branding update by copying the full app folder. Subsequent releases
+use the package and update asset names listed below.
 
 ## Recap skipping and next-episode preparation in 0.23
 
-Playback settings have independent switches for automatically skipping intros,
+Settings > Playback has independent checkboxes for automatically skipping intros,
 recaps and outros. All three default off, so an upgrade keeps the manual skip
 buttons. A recap is read from Jellyfin's MediaSegments API, or a chapter explicitly
 named Recap/Previously on. Intros and credits retain their own metadata/chapter
@@ -18,13 +48,14 @@ See [Jellyfin media segments](https://jellyfin.org/docs/general/server/metadata/
 
 Intro/recap skips wait for video playback and do not fire while paused or buffering.
 Each visit to a segment causes one seek. A nonterminal outro seeks to its end so
-post-credit scenes can play. A terminal outro offers a ten-second next-episode
-countdown when both automatic outro skipping and episode autoplay are on. Y keeps
-watching and cancels that episode's automatic transition. With automatic outro
-skipping off, the manual button remains and ordinary autoplay waits until EOF.
+post-credit scenes can play. Check all three boxes and leave Autoplay next episode
+on to start the next episode immediately when the terminal outro begins. If only
+some boxes are checked and automatic outro skipping is enabled, the next-episode
+countdown gives you ten seconds to press Y and keep watching. With automatic outro
+skipping off, the manual button remains and autoplay waits until the episode ends.
 
 Prepare next episode defaults on and can be disabled separately. Up to 45 seconds
-before a terminal credit transition, or before EOF when early credit skipping is off,
+before the terminal outro, or before the episode ends when autoplay waits until then,
 the client fetches next-episode metadata and negotiates its playback session using
 an independent worker. It starts the Jellyfin conversion and buffers at least 512
 KiB when available, with a 1.5 MiB ring and a paused connection to bound storage.
@@ -103,7 +134,7 @@ helper's suffix. Jellyfin features and UI files remain included.
 
 If the old installer is already stuck with dev.1 downloaded, the separate FATX recovery
 installer can finish that existing package: exit to the dashboard, put the supplied
-Jellyfin360-Updater.xex beside default.xex in the existing Jellyfin360-Direct folder,
+Jellyfin360-Updater.xex beside default.xex in the existing app folder,
 and launch it from that folder. Keep jf360-update and the update log. It finishes the
 already-downloaded version; afterward use the Developer channel to install dev.2.
 Do not launch the recovery XEX from a separate USB folder without the queued update.
@@ -222,9 +253,9 @@ TLS errors are retained in the updater log. Verification is never disabled.
 
 ## Install this version once
 
-Exit the app and copy the complete extracted Jellyfin360-Direct folder contents into your Xbox app folder. Launch default.xex. Keep all runtime files, skins, language, media and cacert.pem beside it. An Xbox 360 uses XEX executables.
+Exit the app and copy the complete extracted Unofficial JFin 360 folder contents into your Xbox app folder. Launch default.xex. Keep all runtime files, skins, language, media and cacert.pem beside it. An Xbox 360 uses XEX executables.
 
-Version 0.14.0 has no updater, so this first upgrade requires a manual copy. The package contains no saved login, preferences or custom theme files. Your existing jellyfin360-direct.xml, jellyfin360-settings.xml, theme folder and system/mediasources.xml are preserved when copying over an existing Direct installation. Jellyfin itself must remain running for media playback.
+Version 0.14.0 has no updater, so this first upgrade requires a manual copy. The package contains no saved login, preferences or custom theme files. Your existing saved connection, preferences, theme folder and system/mediasources.xml are preserved when copying over an existing Direct installation. Jellyfin itself must remain running for media playback.
 
 ## Live TV
 
@@ -269,15 +300,15 @@ Text subtitles load in the background while video continues, and recently loaded
 
 A source-code commit alone is not an installable update. Every supported release needs these two attached assets:
 
-1. Jellyfin360-Direct-VERSION-Xbox360.zip, compiled with that exact version/channel.
-2. Jellyfin360-Direct-Update.json, generated for that exact ZIP by scripts/make_update_manifest.py.
+1. Unofficial-JFin-360-VERSION-Xbox360.zip, compiled with that exact version/channel.
+2. Unofficial-JFin-360-Update.json, generated for that exact ZIP by scripts/make_update_manifest.py.
 
 Use a new semantic version for each update. Mark Developer releases as GitHub prereleases; leave that option off for Official. Drafts, missing assets, bridge packages, mismatched channels and unverified downloads are ignored or rejected. No GitHub account/token is required on the console for this public repository.
 
 The publishing helper creates a draft by default:
 
 ```bash
-python3 scripts/publish_update.py build/Jellyfin360-Direct-0.19.0-dev.1-Xbox360.zip
+python3 scripts/publish_update.py build/Unofficial-JFin-360-0.23.0-dev.2-Xbox360.zip
 ```
 
 It uses an already authenticated GitHub CLI on the developer's computer. Add --publish only when ready to publish. The Xbox does not need this tool. See docs/UPDATES.md for build and publication details.

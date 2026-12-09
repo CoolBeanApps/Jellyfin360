@@ -676,12 +676,18 @@
           <posy>0</posy>
           <width>700</width>
           <height>56</height>
-          <control type="button" id="1423">
+          <control type="radiobutton" id="1423">
             <posx>0</posx>
             <posy>0</posy>
             <width>752</width>
             <height>56</height>
-            <label>$INFO[Window(Home).Property(jf.autoSkipIntroSetting)]</label>
+            <label>Automatically skip intros</label>
+            <selected>StringCompare(Window(Home).Property(jf.autoSkipIntroSetting),1)</selected>
+            <radioposx>530</radioposx>
+            <radiowidth>24</radiowidth>
+            <radioheight>24</radioheight>
+            <textureradioon>jf-checkbox-on.png</textureradioon>
+            <textureradiooff>jf-checkbox-off.png</textureradiooff>
             <font>fontAction</font>
             <textcolor>ffb7b7bf</textcolor>
             <focusedcolor>ffffffff</focusedcolor>
@@ -709,12 +715,18 @@
           <posy>0</posy>
           <width>700</width>
           <height>56</height>
-          <control type="button" id="1424">
+          <control type="radiobutton" id="1424">
             <posx>0</posx>
             <posy>0</posy>
             <width>752</width>
             <height>56</height>
-            <label>$INFO[Window(Home).Property(jf.autoSkipRecapSetting)]</label>
+            <label>Automatically skip recaps</label>
+            <selected>StringCompare(Window(Home).Property(jf.autoSkipRecapSetting),1)</selected>
+            <radioposx>530</radioposx>
+            <radiowidth>24</radiowidth>
+            <radioheight>24</radioheight>
+            <textureradioon>jf-checkbox-on.png</textureradioon>
+            <textureradiooff>jf-checkbox-off.png</textureradiooff>
             <font>fontAction</font>
             <textcolor>ffb7b7bf</textcolor>
             <focusedcolor>ffffffff</focusedcolor>
@@ -742,12 +754,18 @@
           <posy>0</posy>
           <width>700</width>
           <height>56</height>
-          <control type="button" id="1425">
+          <control type="radiobutton" id="1425">
             <posx>0</posx>
             <posy>0</posy>
             <width>752</width>
             <height>56</height>
-            <label>$INFO[Window(Home).Property(jf.autoSkipOutroSetting)]</label>
+            <label>Automatically skip outros</label>
+            <selected>StringCompare(Window(Home).Property(jf.autoSkipOutroSetting),1)</selected>
+            <radioposx>530</radioposx>
+            <radiowidth>24</radiowidth>
+            <radioheight>24</radioheight>
+            <textureradioon>jf-checkbox-on.png</textureradioon>
+            <textureradiooff>jf-checkbox-off.png</textureradiooff>
             <font>fontAction</font>
             <textcolor>ffb7b7bf</textcolor>
             <focusedcolor>ffffffff</focusedcolor>

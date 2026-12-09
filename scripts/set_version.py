@@ -7,4 +7,4 @@ if not match or len(version)>=96 or any(int(x)>999999 for x in match.groups()[:3
 pre=match.group(4)
 if bool(pre)!=(a.channel=='developer'):p.error('Developer versions need a prerelease suffix; Official versions must have none.')
 if pre and any(x.isdigit() and len(x)>1 and x[0]=='0' for x in pre.split('.')):p.error('Prerelease numbers cannot have leading zeros.')
-path=a.source/'xbmc360/jellyfin360/Version.h';path.write_text('// Copyright 2026 Cool Bean Apps. GPL-2.0-or-later.\n#pragma once\n#define JF360_VERSION "'+version+'"\n#define JF360_BUILD_CHANNEL "'+a.channel+'"\n#define JF360_UPDATER_FORMAT 1\n');print('Compiled release:',a.channel,version)
+path=a.source/'xbmc360/jellyfin360/Version.h';path.write_text('// Copyright 2026 Cool Bean Apps. GPL-2.0-or-later.\n#pragma once\n#define JF360_APP_NAME "Unofficial JFin 360"\n#define JF360_VERSION "'+version+'"\n#define JF360_BUILD_CHANNEL "'+a.channel+'"\n#define JF360_UPDATER_FORMAT 1\n');print('Compiled release:',a.channel,version)

@@ -66,7 +66,7 @@ public:
     curl_easy_setopt(easy, CURLOPT_CAINFO, "D:\\cacert.pem");
     curl_easy_setopt(easy, CURLOPT_CONNECTTIMEOUT, 8L);
     curl_easy_setopt(easy, CURLOPT_TIMEOUT, timeout);
-    curl_easy_setopt(easy, CURLOPT_USERAGENT, "Jellyfin360-Direct/" JF360_VERSION);
+    curl_easy_setopt(easy, CURLOPT_USERAGENT, "Unofficial-JFin-360/" JF360_VERSION);
     curl_easy_setopt(easy, CURLOPT_HTTPHEADER, list);
     curl_easy_setopt(easy, CURLOPT_WRITEFUNCTION, Receive);
     curl_easy_setopt(easy, CURLOPT_WRITEDATA, &t);

@@ -10,6 +10,8 @@ import json
 import hashlib
 from configure_xex import configure
 
+CLIENT_XEX = "Unofficial-JFin-360.xex"
+BUILD_VARIANT = "jfin360"
 
 def source_fingerprint(source):
     digest=hashlib.sha256()
@@ -23,7 +25,7 @@ def source_fingerprint(source):
 
 def complete_report(source, xdk, output, report, wibo=None, linker=None):
     from dashboard_branding import verify
-    report.update(verify(source, output / "Jellyfin360-Direct.xex"))
+    report.update(verify(source, output / CLIENT_XEX))
     from build_update_helper import build
     helper, details = build(source, xdk, output / "helper", wibo, linker)
     target = output / "Jellyfin360-Updater.xex"
@@ -90,12 +92,12 @@ def main():
         command=[str(a.wibo.resolve()),str(a.xdk.resolve()/"bin/win32/imagexex.exe"),"/NOLOGO","/IN:"+win(output/"link/Jellyfin360.exe"),"/OUT:"+win(raw)]
         result=subprocess.run(command,env=env)
         if result.returncode:return result.returncode
-        final=output/"Jellyfin360-Direct.xex"
+        final=output/CLIENT_XEX
         from dashboard_branding import pe_resource_info
         report=configure(raw,final,dashboard_resource=pe_resource_info(output/"link/Jellyfin360.exe"))
         report["xex_sha256"]=hashlib.sha256(final.read_bytes()).hexdigest()
         report["console_tested"]=False
-        report["variant"]="direct-jellyfin"
+        report["variant"]=BUILD_VARIANT
         report["source_sha256"]=source_sha
         complete_report(a.source.resolve(), a.xdk.resolve(), output, report, a.wibo, a.linker)
         print("Built Xbox 360 executable:",final)
@@ -111,11 +113,11 @@ def main():
         print("No install package was generated.")
         return 2
     output=(a.output or a.source/"build/native").resolve();output.mkdir(parents=True,exist_ok=True)
-    final=output/"Jellyfin360-Direct.xex"
+    final=output/CLIENT_XEX
     report=configure(candidates[0],final)
     report["xex_sha256"]=hashlib.sha256(final.read_bytes()).hexdigest()
     report["console_tested"]=False
-    report["variant"]="direct-jellyfin"
+    report["variant"]=BUILD_VARIANT
     report["source_sha256"]=source_sha
     complete_report(a.source.resolve(), a.xdk.resolve(), output, report, a.wibo, a.linker)
     print("Built Xbox 360 executable:",final)

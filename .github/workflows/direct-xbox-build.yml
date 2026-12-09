@@ -40,13 +40,13 @@ jobs:
         env:
           BUILD_VERSION: ${{ inputs.version }}
         run: |
-          $packagePath = Join-Path build ("Jellyfin360-Direct-" + $env:BUILD_VERSION + "-Xbox360.zip")
+          $packagePath = Join-Path build ("Unofficial-JFin-360-" + $env:BUILD_VERSION + "-Xbox360.zip")
           python scripts/package_direct.py --source work/native --build build/native --output "$packagePath"
-          python scripts/make_update_manifest.py "$packagePath" --output build/Jellyfin360-Direct-Update.json
+          python scripts/make_update_manifest.py "$packagePath" --output build/Unofficial-JFin-360-Update.json
       - uses: actions/upload-artifact@v4
         with:
-          name: Jellyfin360-Direct-${{ inputs.version }}-${{ inputs.channel }}
+          name: Unofficial-JFin-360-${{ inputs.version }}-${{ inputs.channel }}
           path: |
-            build/Jellyfin360-Direct-*-Xbox360.zip
-            build/Jellyfin360-Direct-Update.json
+            build/Unofficial-JFin-360-*-Xbox360.zip
+            build/Unofficial-JFin-360-Update.json
           if-no-files-found: error

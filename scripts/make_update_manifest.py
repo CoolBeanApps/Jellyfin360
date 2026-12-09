@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Create the GitHub update asset for an exact, newly built Xbox install ZIP."""
 import argparse,hashlib,json,pathlib,re,zipfile
-PRODUCT='jellyfin360-direct-xbox360'
-NAME='Jellyfin360-Direct-Update.json'
+PRODUCT='jfin360-xbox360'
+ARCHIVE_ROOT='Unofficial JFin 360/'
+PACKAGE_PREFIX='Unofficial-JFin-360-'
+NAME='Unofficial-JFin-360-Update.json'
 ROOT_FILES={'default.xex','Jellyfin360-Direct.xex','Jellyfin360-Direct-Playback-Test.xex','Jellyfin360-Updater.xex','cacert.pem','CERTIFICATES-LICENSE.txt','COPYING','README.md','VALIDATION.md','INSTALL.txt','VERIFICATION.json','build.json','release-info.json'}
 def safe(path):
  p=path.split('/')
@@ -13,7 +15,7 @@ def safe(path):
  return p[0] in {'skins','language','system','media','diagnostics'} if len(p)>1 else path in ROOT_FILES
 
 def make(package,output):
- prefix='Jellyfin360-Direct/';files=[];seen=set();total=0
+ prefix=ARCHIVE_ROOT;files=[];seen=set();total=0
  with zipfile.ZipFile(package) as z:
   if z.testzip() is not None:raise ValueError('Install ZIP failed integrity verification.')
   info=json.loads(z.read(prefix+'release-info.json'));report=json.loads(z.read(prefix+'build.json'))
@@ -24,7 +26,7 @@ def make(package,output):
   parts=version.split('-',1);numbers=parts[0].split('.')
   if any(int(n)>999999 for n in numbers):raise ValueError('Release version exceeds console limits.')
   if len(parts)>1 and any(x.isdigit() and len(x)>1 and x.startswith('0') for x in parts[1].split('.')):raise ValueError('Prerelease numbers cannot have leading zeros.')
-  if package.name!='Jellyfin360-Direct-'+version+'-Xbox360.zip':raise ValueError('Install ZIP filename must include its exact version.')
+  if package.name!=PACKAGE_PREFIX+version+'-Xbox360.zip':raise ValueError('Install ZIP filename must include its exact version.')
   for entry in z.infolist():
    if not entry.filename.startswith(prefix):raise ValueError('Unexpected archive root.')
    name=entry.filename[len(prefix):]

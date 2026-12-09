@@ -33,7 +33,7 @@ class UpdateHttpTests(unittest.TestCase):
   r=subprocess.run([str(self.exe),mode]+([str(root)] if root else []),input=json.dumps(asset),text=True,capture_output=True,env=e);self.assertEqual(r.returncode,code,r.stdout+r.stderr);self.assertNotIn('runtime error:',r.stderr);return r
  def test_catalog_and_no_jellyfin_authorization(self):
   self.assertEqual(json.loads(self.run_probe('catalog').stdout),[]);self.assertTrue(Server.seen)
-  for headers in Server.seen:self.assertNotIn('Authorization',headers);self.assertNotIn('Cookie',headers);self.assertIn('Jellyfin360-Direct/',headers.get('User-Agent',''))
+  for headers in Server.seen:self.assertNotIn('Authorization',headers);self.assertNotIn('Cookie',headers);self.assertIn('Unofficial-JFin-360/',headers.get('User-Agent',''))
  def test_manifest_download_redirect_and_digest(self):
   self.assertEqual(self.run_probe('metadata').stdout.encode(),Server.body)
   self.assertEqual(len(Server.seen),2)

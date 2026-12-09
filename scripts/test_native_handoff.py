@@ -71,8 +71,8 @@ JF360::SegmentSkipper segmentSkipper;volatile LONG pendingSegmentSkip=0;double p
 struct Preferences{bool autoplayEpisodes,autoSkipIntro,autoSkipRecap,autoSkipOutro;Preferences():autoplayEpisodes(true),autoSkipIntro(false),autoSkipRecap(false),autoSkipOutro(false){}}prefs;
 void StopPlayback(){active=false;videoStartPending=false;g_application.StopPlaying();mainVideoOwner=0;}
 double Position(){return playBase;}
-double sought=-1;int autoSeeks=0;
-void UpdatePosition(){}void Next(){}bool AdvanceMusic(bool){return false;}void SeekAbsolute(double at,bool=false){sought=at;autoSeeks++;}
+double sought=-1;int autoSeeks=0,automaticHandoffs=0;
+void UpdatePosition(){}void Next(bool autoplay){if(autoplay)automaticHandoffs++;}bool AdvanceMusic(bool){return false;}void SeekAbsolute(double at,bool=false){sought=at;autoSeeks++;}
 '''
 adapters=r'''
 void MergeMediaMetadata(const TiXmlElement*,Detail&){}void WarmCaptions(const Detail&){}
@@ -118,6 +118,13 @@ int main(){
  JF360::UpdatePlaybackUI();assert(pendingSegmentSkip&&autoSeeks==0);g_application.player.buffering=true;JF360::CheckPlaybackError();assert(pendingSegmentSkip&&autoSeeks==0);g_application.player.buffering=false;g_application.player.paused=true;JF360::CheckPlaybackError();assert(pendingSegmentSkip&&autoSeeks==0);g_application.player.paused=false;JF360::CheckPlaybackError();assert(sought==20&&autoSeeks==1);
  JF360::UpdatePlaybackUI();JF360::CheckPlaybackError();assert(autoSeeks==1); // exactly one deferred seek while the player catches up
  reset();Play(d,0,"480p",-1);prefs.autoSkipRecap=true;JF360::UpdatePlaybackUI();assert(pendingSegmentSkip);playSession="replacement";JF360::CheckPlaybackError();assert(autoSeeks==0);
+ reset();d.id="episode";d.type="Episode";d.next="next";d.duration=1260;d.segments.clear();
+ JF360::MediaSegment outro;outro.type="outro";outro.start=1200;outro.end=1260;d.segments.push_back(outro);
+ prefs.autoSkipIntro=prefs.autoSkipRecap=prefs.autoSkipOutro=true;Play(d,1199,"480p",-1);
+ JF360::UpdatePlaybackUI();assert(!pendingEpisodeNext&&automaticHandoffs==0);
+ playBase=1200;g_application.player.buffering=true;JF360::UpdatePlaybackUI();assert(!pendingEpisodeNext);
+ g_application.player.buffering=false;JF360::UpdatePlaybackUI();assert(pendingEpisodeNext&&!home.flags["jf.autoplayvisible"]);
+ JF360::CheckPlaybackError();JF360::UpdatePlaybackUI();JF360::CheckPlaybackError();assert(automaticHandoffs==1);
  std::cout<<"Production cold start/fullscreen/pause/Play/PlaybackEnded/CheckPlaybackError passed: bounded retry, same resume point, video/audio separation, original fallback, decoder failure, intentional stop, metadata failure and existing no-StopPlaying handoff. Xbox decoder/output not simulated.\n";
 }
 '''

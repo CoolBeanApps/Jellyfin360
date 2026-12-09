@@ -63,7 +63,8 @@ Detail playing;std::map<std::string,Detail> watchedEpisodes;std::map<std::string
 remember=section('double Position(){','int Select(')
 update=r'''
 void UpdatePosition(){RememberEpisode();}
-void Play(const Detail& d,double at,const std::string& quality,int,bool=false,bool=false,bool=false){opened++;playing=d;playBase=at;g_application.at=0;active=true;playQuality=quality;char s[32];sprintf(s,"session%d",opened);playSession=s;episodeAutoplay.Begin(d.id,d.next,d.duration,d.segments);pendingEpisodeNext=0,pendingEpisodeReturn=0;}
+bool retainedVideo=false;
+void Play(const Detail& d,double at,const std::string& quality,int,bool keepVideo=false,bool=false,bool=false){opened++;retainedVideo=keepVideo;playing=d;playBase=at;g_application.at=0;active=true;playQuality=quality;char s[32];sprintf(s,"session%d",opened);playSession=s;episodeAutoplay.Begin(d.id,d.next,d.duration,d.segments);pendingEpisodeNext=0,pendingEpisodeReturn=0;}
 '''
 read=section('void MergeMediaMetadata(', 'void PresentVideo(){')
 next_stop=section('bool StartLive(','bool ParseList(const TiXmlElement* root,CFileItemList* list);')
@@ -98,7 +99,10 @@ int main(){
  assert(!JF360::HandleMusicPlaybackEvent(current,true));JF360::CheckPlaybackError();assert(opened==count);
  prefs.autoplayEpisodes=false;current=path();assert(JF360::HandleMusicPlaybackEvent(current,true)&&!pendingEpisodeNext);JF360::CheckPlaybackError();assert(opened==count&&g_windowManager.window==WINDOW_HOME);
  prefs.autoplayEpisodes=true;Play(first,0,prefs.quality,-1);current=path();StopPlayback();assert(JF360::HandleMusicPlaybackEvent(current,true)&&!pendingEpisodeNext);JF360::CheckPlaybackError();assert(!active);
- Play(first,0,prefs.quality,-1);g_application.at=1200;episodeAutoplay.Update(1200,false,true,now);assert(JF360::PlaybackButton(KEY_BUTTON_X)&&playing.id=="two");
+ Play(first,0,prefs.quality,-1);g_application.at=1200;episodeAutoplay.Update(1200,false,true,now);assert(JF360::PlaybackButton(KEY_BUTTON_X)&&playing.id=="two"&&!retainedVideo);
+ Play(first,0,prefs.quality,-1);g_application.at=1200;
+ assert(episodeAutoplay.Update(1200,false,true,now,true));pendingEpisodeItem=playing.id;pendingEpisodeNext=1;
+ JF360::CheckPlaybackError();assert(playing.id=="two"&&playBase==0&&retainedVideo);
  xml["channels"]="<channels><id>channelA</id><id>channelB</id><id>channelA</id></channels>";
  xml["channelA"]="<details><id>channelA</id><type>TvChannel</type><title>Live News</title><channelname>News Channel</channelname><channelnumber>2.1</channelnumber><channellogo>channelA.jpg</channellogo></details>";
  xml["channelB"]="<details><id>channelB</id><type>TvChannel</type><title>Sport</title><channelname>Sports Channel</channelname><channelnumber>10</channelnumber></details>";

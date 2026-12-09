@@ -307,7 +307,7 @@ std::string ServerLogo(const std::string& server,const std::string& css){
 }
 std::string DirectAuthorization(const DirectConfig &c) {
   Id(c.deviceId);
-  std::string a = "MediaBrowser Client=\"Jellyfin 360\", Device=\"Xbox 360\", DeviceId=\"" +
+  std::string a = "MediaBrowser Client=\"" JF360_APP_NAME "\", Device=\"Xbox 360\", DeviceId=\"" +
                   c.deviceId + "\", Version=\"" JF360_VERSION "\"";
   if (!c.token.empty()) {
     Id(c.token);
@@ -923,9 +923,10 @@ std::string DirectClient::Details(const std::string &id, bool channel) {
   // Each marker type has its own chapter fallback. Never guess from an unnamed chapter.
   for(size_t n=0;n<chapters.size()&&n<64;++n){
     std::string name=Lower(chapters[n]["Name"].Text());
-    std::string type=name.find("recap")!=std::string::npos||name.find("previously on")!=std::string::npos?"recap":
-      name.find("intro")!=std::string::npos?"intro":
-      name.find("credit")!=std::string::npos||name.find("outro")!=std::string::npos?"outro":"";
+    std::string type;
+    if(name.find("recap")==0||name.find("previously on")==0)type="recap";
+    else if(name=="intro"||name=="introduction"||name.find("intro ")==0||name=="opening credits")type="intro";
+    else if(name=="credits"||name=="end credits"||name=="closing credits"||name=="outro"||name.find("outro ")==0)type="outro";
     if(type.empty()||marked.count(type))continue;
     double begin=chapters[n]["StartPositionTicks"].Numeric(-1)/10000000.0;
     double end=n+1<chapters.size()?chapters[n+1]["StartPositionTicks"].Numeric(-1)/10000000.0:runtime;
@@ -981,7 +982,7 @@ std::string DirectClient::Prepare(const std::string &route) {
       throw std::runtime_error("Choose a compatibility quality for server-rendered subtitles.");
   }
   Json profile(Json::Object);
-  profile["Name"] = Json("Jellyfin 360 compatibility");
+  profile["Name"] = Json(JF360_APP_NAME " compatibility");
   profile["MaxStreamingBitrate"] = Json::Num(Number(audio      ? 320000
                                                     : original ? 80000000
                                                                : bitrate + 192000));

@@ -80,6 +80,7 @@ int main(int argc,char** argv){assert(argc==2);std::string mode=argv[1];
   player.buffering=true;PollNextPreload();assert(!nextPreloadJob);player.buffering=false;
   g_renderManager.presented=false;PollNextPreload();assert(!nextPreloadJob);g_renderManager.presented=true;
   prefs.preloadEpisodes=false;PollNextPreload();assert(!nextPreloadJob);prefs.preloadEpisodes=true;
+  prefs.autoplayEpisodes=false;PollNextPreload();assert(!nextPreloadJob);prefs.autoplayEpisodes=true;
   prefs.autoSkipOutro=false;PollNextPreload();assert(!nextPreloadJob);position=1215;
  }
  if(mode=="cancel-fetch")releaseFetch=false;
@@ -100,7 +101,13 @@ int main(int argc,char** argv){assert(argc==2);std::string mode=argv[1];
   assert(active&&releaseCount==(mode=="buffer-failure"?1:0));ShutdownNextPreload();return 0;
  }
  assert(NextPreloadReady("two")&&bufferCount==1&&fetchCount==1);
- if(mode=="ready"||mode=="gates"){
+ if(mode=="ready"||mode=="gates"||mode=="handoff"||mode=="eof"){
+  if(mode=="handoff"){
+   position=1200;assert(episodeAutoplay.Update(position,false,true,GetTickCount(),true));
+   pendingEpisodeNext=1;pendingEpisodeItem=playing.id;PollNextPreload();
+  }else if(mode=="eof"){
+   active=false;position=0;pendingEpisodeNext=1;pendingEpisodeItem=playing.id;PollNextPreload();
+  }
   assert(PreparedNextDetails("two",details)&&T(details.RootElement(),"id")=="two");
   assert(!TakeNextPreparation("two","480p",1,-1,-1,playback));
   assert(!TakeNextPreparation("two","720p",0,-1,-1,playback));
@@ -119,7 +126,7 @@ int main(int argc,char** argv){assert(argc==2);std::string mode=argv[1];
   else assert(false);
   clockNow+=1001;PollNextPreload();Finished();assert(!NextPreloadReady("two")&&releaseCount==1);
  }
- ShutdownNextPreload();assert(!nextPreloadJob&&active==(mode!="stop"));return 0;
+ ShutdownNextPreload();assert(!nextPreloadJob&&active==(mode!="stop"&&mode!="eof"));return 0;
 }
 '''
 
@@ -139,7 +146,7 @@ class NextEpisodePreloadTests(unittest.TestCase):
             str(tiny/'tinyxmlparser.cpp'),str(tiny/'tinyxmlerror.cpp'),'-o',str(cls.exe)],check=True)
 
     def test_production_worker_lifecycle(self):
-        for case in ['ready','gates','cancel-fetch','cancel-buffer','failure','buffer-failure',
+        for case in ['ready','gates','handoff','eof','cancel-fetch','cancel-buffer','failure','buffer-failure',
                      'account','quality','session','stop','timeout','seek']:
             with self.subTest(case=case):
                 r=subprocess.run([str(self.exe),case],capture_output=True,text=True,timeout=10,
