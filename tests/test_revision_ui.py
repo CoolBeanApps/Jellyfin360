@@ -21,12 +21,76 @@ class RevisionUITests(unittest.TestCase):
 
     def test_no_automatic_install_control_and_export_uses_storage_chooser(self):
         root = E.parse(R / 'skins/PM3.HD/Home.xml').getroot()
-        self.assertIsNone(root.find('.//control[@id="1805"]'))
+        self.assertFalse(any('jf.updateauto' in label.text for label in root.findall('.//label') if label.text))
         self.assertIn('jf.reportsetting', root.find('.//control[@id="1404"]/label').text)
         source = (R / 'xbmc360/guilib/windows/GUIWindowHome.cpp').read_text()
         body = source[source.index('void SaveReport()'):source.index('class UpdateNoticeDialog:')]
         self.assertIn('ShowAndGetDirectory', body)
         self.assertIn('CreateThread', body)
+
+    def test_previous_versions_navigation_and_install_confirmation(self):
+        root = E.parse(R / 'skins/PM3.HD/Home.xml').getroot()
+        previous = root.find('.//control[@id="1805"]')
+        self.assertEqual(previous.findtext('label'), 'Previous versions')
+        self.assertEqual(previous.findtext('onup'), '1804')
+        self.assertEqual(previous.findtext('ondown'), '1806')
+        self.assertEqual(root.findtext('.//control[@id="1804"]/ondown'), '1805')
+        self.assertEqual(root.findtext('.//control[@id="1806"]/onup'), '1805')
+
+        source = (R / 'xbmc360/guilib/windows/GUIWindowHome.cpp').read_text()
+        self.assertIn('if(id==1805)SelectPreviousUpdate(u);', source)
+        handler = source[source.index('void SelectPreviousUpdate('):source.index('void UpdateSeekFeedback(')]
+        stubs = r'''
+#include <cassert>
+#include <string>
+#include <vector>
+bool active=false;
+struct Application { bool IsPlaying() const { return false; } } g_application;
+namespace JF360 {
+struct UpdateView { bool busy,ready; UpdateView():busy(false),ready(false){} };
+std::vector<std::string> versions;
+std::string notice,installed;
+void NoticeUI(const std::string& message,const std::string& detail="") { notice=message+" "+detail; }
+std::vector<std::string> PreviousUpdateVersions() { return versions; }
+bool InstallPreviousUpdate(const std::string& version,std::string&) { installed=version;return true; }
+}
+int row=1,confirm=0;
+int Select(const char* heading,const std::vector<std::string>& choices){
+ if(std::string(heading)=="Previous versions"){assert(choices.size()==2);return row;}
+ assert(std::string(heading)=="Install older version 0.22.0-dev.2?");
+ assert(choices.size()==2&&choices[0]=="Cancel");
+ return confirm;
+}
+'''
+        checks = r'''
+int main(){
+ JF360::UpdateView update;
+ SelectPreviousUpdate(update);
+ assert(JF360::notice.find("Check for updates")!=std::string::npos);
+ JF360::versions.push_back("0.23.0-dev.3");
+ JF360::versions.push_back("0.22.0-dev.2");
+ SelectPreviousUpdate(update);
+ assert(JF360::installed.empty());
+ confirm=1;
+ active=true;
+ SelectPreviousUpdate(update);
+ assert(JF360::installed.empty());
+ active=false;
+ update.busy=true;
+ SelectPreviousUpdate(update);
+ assert(JF360::installed.empty());
+ update.busy=false;
+ SelectPreviousUpdate(update);
+ assert(JF360::installed=="0.22.0-dev.2");
+}
+'''
+        out = R / 'work/previous-versions-tests'
+        out.mkdir(parents=True, exist_ok=True)
+        probe = out / 'probe.cpp'
+        probe.write_text(stubs + handler + checks)
+        result = subprocess.run(['g++', '-std=c++03', str(probe), '-o', str(out / 'probe')], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        subprocess.run([str(out / 'probe')], check=True, capture_output=True)
 
     def test_chapter_label_sits_between_time_labels_above_timeline(self):
         root = E.parse(R / 'skins/PM3.HD/JellyfinControls.xml').getroot()

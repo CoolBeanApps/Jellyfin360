@@ -5113,7 +5113,7 @@
         <onleft>101</onleft>
         <onright>1804</onright>
         <onup>1803</onup>
-        <ondown>1806</ondown>
+        <ondown>1805</ondown>
         <texturefocus border="8" colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-button-focus.png</texturefocus>
         <texturenofocus border="8">jf-button.png</texturenofocus>
       </control>
@@ -5123,6 +5123,33 @@
         <width>492</width>
         <height>44</height>
         <visible>Control.HasFocus(1804)</visible>
+        <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
+      </control>
+      <control type="button" id="1805">
+        <posx>168</posx>
+        <posy>434</posy>
+        <width>492</width>
+        <height>44</height>
+        <label>Previous versions</label>
+        <font>fontAction</font>
+        <textcolor>fff4f4f7</textcolor>
+        <focusedcolor>$INFO[Window(Home).Property(jf.accentText)]</focusedcolor>
+        <disabledcolor>ff777780</disabledcolor>
+        <textoffsetx>18</textoffsetx>
+        <aligny>center</aligny>
+        <onleft>101</onleft>
+        <onright>1805</onright>
+        <onup>1804</onup>
+        <ondown>1806</ondown>
+        <texturefocus border="8" colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-button-focus.png</texturefocus>
+        <texturenofocus border="8">jf-button.png</texturenofocus>
+      </control>
+      <control type="image">
+        <posx>168</posx>
+        <posy>434</posy>
+        <width>492</width>
+        <height>44</height>
+        <visible>Control.HasFocus(1805)</visible>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
       </control>
       <control type="button" id="1806">
@@ -5139,7 +5166,7 @@
         <aligny>center</aligny>
         <onleft>101</onleft>
         <onright>1806</onright>
-        <onup>1804</onup>
+        <onup>1805</onup>
         <ondown>1807</ondown>
         <texturefocus border="8" colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-button-focus.png</texturefocus>
         <texturenofocus border="8">jf-button.png</texturenofocus>
@@ -5229,7 +5256,7 @@
       </control>
       <control type="label">
         <posx>168</posx>
-        <posy>434</posy>
+        <posy>546</posy>
         <width>492</width>
         <height>44</height>
         <label>Downloads always ask for confirmation</label>

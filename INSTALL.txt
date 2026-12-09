@@ -1,12 +1,12 @@
-Unofficial JFin 360 0.23.0-dev.3 (Developer)
+Unofficial JFin 360 0.23.0-dev.4 (Developer)
 
 INSTALL
 Extract the ZIP and copy the complete Unofficial JFin 360 folder to your Xbox storage.
 Launch default.xex. Keep skins, system, language, media and cacert.pem beside it.
 To upgrade, exit the app and copy the complete folder contents over your existing
 app files. This preserves your saved login, settings and theme. You can rename the
-app folder to Unofficial JFin 360 before scanning it in again. Apply this version
-by copying the files because earlier updaters use the previous package names.
+app folder to Unofficial JFin 360 before scanning it in again. For an in-app
+upgrade from 0.22.0-dev.2, install 0.23.0-dev.3 first, then check for updates again.
 
 DASHBOARD COVER
 The executable's title is Jellyfin 360. The new portrait artwork is in
@@ -19,6 +19,9 @@ copy media/branding/GC4A463336.asset into that entry folder. Restart Aurora to
 reload the cover. If the entry keeps a saved title, set it to Jellyfin 360.
 
 THIS UPDATE
+- Open Settings > Connection & updates > Application updates, check for updates,
+  then choose Previous versions to install an older release in your channel.
+  To test Jellyfin sign-in on the earlier build, choose 0.22.0-dev.2.
 - Settings uses a darker backdrop behind its labels.
 - Diagnostic export finishes before opening the result dialog.
 - A failed sign-in returns to the connection screen. Diagnostic logs record the
@@ -34,6 +37,8 @@ Official selects stable releases only. Developer selects prereleases only.
 Developer builds initially select Developer. Automatic checks notify once; every
 package download requires confirmation. Stop playback before installing. Keep the
 console powered on while the local installer unpacks, verifies and swaps files.
+After installing 0.22.0-dev.2, check again on Developer to return through
+0.23.0-dev.3 and then install the current build.
 Textures.xpr contains interface graphics and remains required. Keep the full folder.
 If an update is interrupted, retain jf360-update and jellyfin360-update.log. The
 installer restores managed files before loading the UI. A manual full-folder copy

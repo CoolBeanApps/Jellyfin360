@@ -92,7 +92,7 @@ int main(){
  events.clear();g_windowManager.current=11000;g_application.Render();assert(count("home")==1&&count("video")==0&&count("present")==1);
  events.clear();g_windowManager.current=WINDOW_HOME;g_graphicsContext.full=false;JF360::mainVideo=false;g_application.video=false;g_application.Render();assert(count("home")==1&&count("video")==0&&count("present")==1);
  events.clear();JF360::mainVideo=true;g_application.video=true;device.presentResult=-1;int committed=g_renderManager.commits;g_application.Render();assert(g_renderManager.commits==committed);device.presentResult=0;
- assert(buildLabel=="Jellyfin 360 " JF360_VERSION);
+ assert(buildLabel==JF360_APP_NAME " " JF360_VERSION);
  events.clear();g_application.m_pd3dDevice=NULL;g_application.Render();assert(count("present")==0);
  std::cout<<"Production Application/ApplicationRenderer passed: one GUI-thread frame for video, HUD and dialogs; no Home draw under active video; paused/playing/menu/audio paths.\n";
 }

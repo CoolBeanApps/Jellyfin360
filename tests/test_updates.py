@@ -124,6 +124,23 @@ class UpdateTests(unittest.TestCase):
   self.assertEqual(json.loads(self.probe('select','official',data=[new,legacy]).stdout)['version'],'9.0.0')
   new['assets'][0]=release('9.0.0')['assets'][0]
   self.assertEqual(json.loads(self.probe('select','official',data=[new,legacy]).stdout)['version'],'1.0.0')
+ def test_catalog_collects_older_compatible_releases_across_pages(self):
+  current=release('0.23.0-dev.10',True)
+  current['assets'] += [asset('0.23.0-dev.10','Unofficial-JFin-360-Update.json'),
+                        asset('0.23.0-dev.10','Unofficial-JFin-360-0.23.0-dev.10-Xbox360.zip')]
+  older=release('0.22.0-dev.2',True)
+  incomplete=release('0.22.0-dev.1',True)
+  incomplete['assets'][1]['name']='Jellyfin360-Bridge.zip'
+  bad_digest=release('0.21.0-dev.2',True)
+  bad_digest['assets'][0]['digest']=None
+  pages=[[older,current,release('1.0.0'),incomplete],
+         [release('0.23.0-dev.2',True),older,release('0.21.0-dev.4',True,True),bad_digest]]
+  rows=json.loads(self.probe('catalog','developer',data=pages).stdout)
+  self.assertEqual(rows,[
+    dict(version='0.23.0-dev.10',package='Unofficial-JFin-360-0.23.0-dev.10-Xbox360.zip'),
+    dict(version='0.23.0-dev.2',package='Jellyfin360-Direct-0.23.0-dev.2-Xbox360.zip'),
+    dict(version='0.22.0-dev.2',package='Jellyfin360-Direct-0.22.0-dev.2-Xbox360.zip'),
+  ])
  def test_bad_or_incomplete_assets_never_selected(self):
   for change in ['bridge','missing','digest','url','prerelease','state','duplicate']:
    bad=release('9.0.0')

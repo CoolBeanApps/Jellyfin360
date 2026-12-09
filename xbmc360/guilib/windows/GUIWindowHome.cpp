@@ -150,6 +150,28 @@ void RememberEpisode(bool ended=false){
 void ReturnToEpisode(){if(!playing.id.empty()&&(playing.type!="Audio"||playing.book)&&playing.type!="TvChannel"){CGUIWindowHome* home=HomeWindow();if(home)home->PlaybackReturn(playing.id);}}
 
 int Select(const char* heading,const std::vector<std::string>& labels){CGUIDialogSelect* d=(CGUIDialogSelect*)g_windowManager.GetWindow(WINDOW_DIALOG_SELECT);if(!d)return -1;d->Reset();d->SetHeading(std::string(heading));for(size_t i=0;i<labels.size();i++)d->Add(labels[i].c_str());d->DoModal();return d->GetSelectedLabel();}
+void SelectPreviousUpdate(const JF360::UpdateView& update){
+ if(update.busy||update.ready)return;
+ if(active||g_application.IsPlaying()){
+  JF360::NoticeUI("Stop playback before installing an older version.");
+  return;
+ }
+ const std::vector<std::string> versions=JF360::PreviousUpdateVersions();
+ if(versions.empty()){
+  JF360::NoticeUI("No previous versions are listed for this channel.","Choose Check for updates to refresh the list.");
+  return;
+ }
+ int row=Select("Previous versions",versions);
+ if(row<0||(size_t)row>=versions.size())return;
+
+ const std::string heading="Install older version "+versions[row]+"?";
+ std::vector<std::string> choices;
+ choices.push_back("Cancel");
+ choices.push_back("Download, install and restart");
+ if(Select(heading.c_str(),choices)!=1)return;
+ std::string error;
+ if(!JF360::InstallPreviousUpdate(versions[row],error))JF360::NoticeUI(error);
+}
 void UpdateSeekFeedback(){CGUIWindowHome* w=HomeWindow();if(!w)return;bool visible=active&&playing.type!="Audio"&&seekFeedback.Visible(GetTickCount());w->SetProperty("jf.seekback",visible&&seekFeedback.Direction()<0);w->SetProperty("jf.seekforward",visible&&seekFeedback.Direction()>0);}
 std::string ChapterAt(double seconds){std::string label;for(size_t i=0;i<playing.chapters.size();i++)if(playing.chapters[i]<=seconds)label=playing.chapterNames[i];return label;}
 void UpdatePosition(){
@@ -1224,7 +1246,7 @@ bool CGUIWindowHome::OnMessage(CGUIMessage& msg){if(msg.GetMessage()==GUI_MSG_CL
   else if(id==1802){if(!JF360::CheckUpdates(error))JF360::NoticeUI(error);else m_pendingFocus=1806;}
   else if(id==1803){if(active||g_application.IsPlaying())JF360::NoticeUI("Stop playback before installing an update.");else{std::vector<std::string> choices;choices.push_back("Download, install and restart " JF360_APP_NAME);choices.push_back("Cancel");std::string heading=std::string("Install ")+JF360::Update::ChannelLabel(u.settings.channel)+" "+u.version+"?";if(Select(heading.c_str(),choices)==0&&!JF360::InstallUpdate(error))JF360::NoticeUI(error);}}
   else if(id==1804){if(!JF360::SetUpdateOptions(!u.settings.autoCheck,false,error))JF360::NoticeUI(error);}
-
+  else if(id==1805)SelectPreviousUpdate(u);
   else if(id==1806){JF360::CancelUpdate();m_pendingFocus=1802;}else{prefs.Apply();Mode("settings",1419);}return true;
  }
  if(id==1417){std::vector<std::string> labels;labels.push_back("35% - light filtering");labels.push_back("45% - normal");labels.push_back("55% - drift protection");labels.push_back("65% - strong filtering");labels.push_back("75% - very strong filtering");int chosen=Select("Left stick dead zone",labels);if(chosen>=0&&chosen<5){prefs.stickDeadzone=35+chosen*10;prefs.Save();}return true;}if(id==1418){prefs.autoplayEpisodes=!prefs.autoplayEpisodes;prefs.Save();return true;}
