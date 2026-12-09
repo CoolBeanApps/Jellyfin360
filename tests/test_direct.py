@@ -228,7 +228,7 @@ class DirectTests(unittest.TestCase):
         native = (SOURCE / "xbmc360/jellyfin360/DirectNative.cpp").read_text()
         native = "\n".join(line for line in native.splitlines() if not line.startswith("#include "))
         host_native = out / "DirectNativeHost.cpp"
-        host_native.write_text('#include "HostAdapters.h"\n#include "jellyfin360/DirectNative.h"\n#include "jellyfin360/Version.h"\n' + native)
+        host_native.write_text('#include "HostAdapters.h"\n#include "jellyfin360/DirectNative.h"\n#include "jellyfin360/Version.h"\n#include "jellyfin360/JellyfinUI.h"\n#include <cstdio>\n' + native)
         home = (SOURCE / "xbmc360/guilib/windows/GUIWindowHome.cpp").read_text()
         job = home[home.index("struct FetchJob {"):home.index("FetchJob* searchJob=")]
         fetch = home[home.index("size_t Receive("):home.index("void CancelSearch(){")]

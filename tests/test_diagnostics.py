@@ -119,6 +119,67 @@ class DiagnosticTests(unittest.TestCase):
             out = self.run_probe('disconnect', source, target, FOLDER, code=1)
             self.assertIn('disconnected', out.stderr)
 
+    def test_completion_dialog_can_run_another_frame(self):
+        source = (R / 'xbmc360/guilib/windows/GUIWindowHome.cpp').read_text()
+        start = source.index('void PollReport(){')
+        end = source.index(' VECSOURCES mounted,drives;', start)
+        code = r'''
+#include <cassert>
+#include <cstdio>
+#include <string>
+#include <vector>
+#define _snprintf snprintf
+typedef long LONG;
+const int WAIT_OBJECT_0=0, WAIT_TIMEOUT=258;
+struct ReportJob {
+    LONG done, percent, cancel;
+    std::string error, destination, folder;
+};
+ReportJob* reportJob=NULL;
+struct ThreadHandle {} worker;
+ThreadHandle* reportThread=NULL;
+int notifications=0, closed=0;
+bool exited=false;
+std::string setting, title, details;
+LONG InterlockedCompareExchange(LONG* value, LONG, LONG) {return *value;}
+LONG InterlockedExchange(LONG* value, LONG next) {LONG old=*value;*value=next;return old;}
+int WaitForSingleObject(ThreadHandle* thread, unsigned delay) {
+    assert(thread==&worker&&delay==0);
+    return exited?WAIT_OBJECT_0:WAIT_TIMEOUT;
+}
+void CloseHandle(ThreadHandle* thread) {assert(thread==&worker);++closed;}
+void Prop(const char*, const char* label) {setting=label;}
+void PollReport();
+int Select(const char*, const std::vector<std::string>&) {PollReport();return 1;}
+namespace JF360 {
+void NoticeUI(const char* message, const std::string& info) {
+    assert(!reportThread&&!reportJob&&setting=="Export diagnostics to USB...");
+    ++notifications;title=message;details=info;
+    PollReport(); // Modal processing calls FrameMove again.
+}
+}
+''' + source[start:end] + r'''
+}
+int main() {
+    reportJob=new ReportJob();reportThread=&worker;
+    reportJob->percent=42;reportJob->destination="Usb0:";reportJob->folder="report";
+    PollReport();assert(notifications==0&&setting=="Exporting diagnostics: 42%");
+    reportJob->done=1;PollReport();assert(notifications==0&&closed==0);
+    exited=true;PollReport();PollReport();
+    assert(notifications==1&&closed==1&&title=="Diagnostic report saved."&&details=="Usb0:\\report");
+
+    reportJob=new ReportJob();reportThread=&worker;reportJob->done=1;reportJob->error="Device disconnected";
+    SaveReport(); // The worker can finish while the cancellation prompt is open.
+    assert(notifications==2&&closed==2&&title=="Could not finish exporting diagnostics."&&details=="Device disconnected");
+}
+'''
+        with tempfile.TemporaryDirectory(prefix='jf360-report-ui-') as folder:
+            cpp = Path(folder) / 'report.cpp'
+            exe = Path(folder) / 'report'
+            cpp.write_text(code)
+            subprocess.run(['g++', '-std=c++03', str(cpp), '-o', str(exe)], check=True)
+            subprocess.run([str(exe)], check=True, timeout=5)
+
     def test_last_session_records_unclean_exit_without_inventing_a_crash(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.run_probe('session', tmp, 'start')

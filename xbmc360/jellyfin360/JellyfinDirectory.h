@@ -11,6 +11,6 @@ public:
 }
 namespace JF360 {
 void Search();
-void Setup();
+bool Setup();
 void PollPlayback(const char* path, double seconds, bool playing, bool paused);
 }

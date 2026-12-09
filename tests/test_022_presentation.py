@@ -48,6 +48,16 @@ class Presentation022Tests(unittest.TestCase):
     def test_settings_are_unboxed_and_native_settings_cannot_be_opened(self):
         xml = E.parse(S / 'Home.xml')
         panel = xml.find('.//control[@id="1400"]')
+        controls = xml.find('controls').findall('control')
+        shade = xml.find('./controls/control/texture[@colordiffuse="e6000000"]/..')
+        backdrop = xml.find('./controls/control[texture="$INFO[Window(Home).Property(jf.backdrop)]"]')
+        self.assertLess(controls.index(backdrop), controls.index(shade))
+        self.assertLess(controls.index(shade), controls.index(panel))
+        self.assertEqual(shade.findtext('texture'), 'jf-white.png')
+        self.assertEqual((shade.findtext('width'), shade.findtext('height')), ('1280', '720'))
+        self.assertEqual(shade.findtext('visible'),
+                         'StringCompare(Window(Home).Property(jf.mode),settings) | '
+                         'StringCompare(Window(Home).Property(jf.mode),updates)')
         self.assertIsNone(panel.find('.//control[@id="1405"]'))
         for b in panel.findall('.//control[@type="button"]'):
             self.assertEqual(b.findtext('texturenofocus'), 'jf-clear.png')

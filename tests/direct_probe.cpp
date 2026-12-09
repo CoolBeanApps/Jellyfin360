@@ -12,6 +12,7 @@
 HostCurlPool g_curlSessionPool;
 JF360::Config hostConnection;
 namespace JF360 {
+void CaptureLog(int, const char*) {}
 bool Connection(Config &c) {
   c = hostConnection;
   return !c.token.empty();

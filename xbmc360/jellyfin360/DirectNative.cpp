@@ -11,6 +11,7 @@
 #include "filesystem/CurlSessionPool.h"
 #include "utils/CriticalSection.h"
 #include "utils/SingleLock.h"
+#include <cstdio>
 
 extern "C" int xbmc_curl_sockopt_cb(void *, curl_socket_t, curlsocktype);
 namespace JF360 {
@@ -82,8 +83,23 @@ public:
       curl_easy_setopt(easy, CURLOPT_CUSTOMREQUEST, method.c_str());
     CURLcode result = curl_easy_perform(easy);
     curl_easy_getinfo(easy, CURLINFO_RESPONSE_CODE, &out.status);
-    if (result != CURLE_OK)
+    if (result != CURLE_OK) {
       out.error = curl_easy_strerror(result);
+      if (result != CURLE_ABORTED_BY_CALLBACK) {
+        char* peer = NULL;
+        double tcp = 0, tls = 0, firstByte = 0, total = 0;
+        curl_easy_getinfo(easy, CURLINFO_PRIMARY_IP, &peer);
+        curl_easy_getinfo(easy, CURLINFO_CONNECT_TIME, &tcp);
+        curl_easy_getinfo(easy, CURLINFO_APPCONNECT_TIME, &tls);
+        curl_easy_getinfo(easy, CURLINFO_STARTTRANSFER_TIME, &firstByte);
+        curl_easy_getinfo(easy, CURLINFO_TOTAL_TIME, &total);
+        char details[240];
+        std::sprintf(details, "Jellyfin transport error: curl %d, server HTTP %ld, TCP connected %s, TCP %ld ms, TLS %ld ms, first byte %ld ms, total %ld ms",
+                     (int)result, out.status, peer && *peer ? "yes" : "no", (long)(tcp * 1000), (long)(tls * 1000),
+                     (long)(firstByte * 1000), (long)(total * 1000));
+        CaptureLog(3, details);
+      }
+    }
     out.body.swap(t.text);
     curl_easy_cleanup(easy);
     curl_slist_free_all(list);
