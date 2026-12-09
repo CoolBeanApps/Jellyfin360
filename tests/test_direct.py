@@ -536,6 +536,44 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
             self.assertEqual([s.get("type") for s in segments],["intro"])
         finally:Fixture.episodes[0].clear();Fixture.episodes[0].update(original)
 
+    def test_recap_falls_back_to_source_chapters_with_a_real_end(self):
+        original = copy.deepcopy(Fixture.episodes[0])
+        try:
+            Fixture.markers = []
+            episode = Fixture.episodes[0]
+            episode["Chapters"] = [dict(Name="Chapter 1", StartPositionTicks=0)]
+            source = dict(Id="fixture-source", Chapters=[
+                dict(Name="  Episode recap: last week", StartPositionTicks=0),
+                dict(Name="Main story", StartPositionTicks=250000000),
+            ])
+            episode["MediaSources"] = [source]
+            detail = self.request("/v1/details.xml?id=e1")
+            self.assertEqual([(s.get("type"), s.get("end")) for s in detail.findall("segments/segment")],
+                             [("recap", "25.000")])
+            source["Chapters"].pop()
+            self.assertEqual(self.request("/v1/details.xml?id=e1").findall("segments/segment"), [])
+            source["Chapters"] = [dict(Name="Recapture", StartPositionTicks=0),
+                                  dict(Name="Chapter 2", StartPositionTicks=250000000)]
+            self.assertEqual(self.request("/v1/details.xml?id=e1").findall("segments/segment"), [])
+        finally:
+            Fixture.episodes[0].clear()
+            Fixture.episodes[0].update(original)
+
+    def test_next_preparation_buffers_the_first_unskipped_frame(self):
+        Fixture.markers = [
+            dict(Type="Intro", StartTicks=203750000, EndTicks=421250000),
+            dict(Type="Recap", StartTicks=0, EndTicks=203750000),
+        ]
+        for flags, expected in [("&skipintro=true&skiprecap=true", 421250000),
+                                ("&skiprecap=true", 203750000), ("&skipintro=true", 0)]:
+            prepared = self.request("/v1/preload.xml?id=e2&quality=480p" + flags)
+            self.assertEqual(float(prepared.findtext("start")), expected / 10000000)
+            query = parse_qs(urlsplit(prepared.findtext("playback/url")).query)
+            self.assertEqual(query["StartTimeTicks"], [str(expected)])
+        Fixture.markers[0]["StartTicks"] += 10000000
+        prepared = self.request("/v1/preload.xml?id=e2&quality=480p&skipintro=true&skiprecap=true")
+        self.assertEqual(prepared.findtext("start"), "20.375")
+
     def test_next_preparation_is_not_reported_as_watching(self):
         prepared=self.request("/v1/preload.xml?id=e2&quality=720p")
         self.assertEqual(prepared.findtext("details/id"),"e2")

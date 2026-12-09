@@ -41,9 +41,10 @@ use the package and update asset names listed below.
 
 Settings > Playback has independent checkboxes for automatically skipping intros,
 recaps and outros. All three default off, so an upgrade keeps the manual skip
-buttons. A recap is read from Jellyfin's MediaSegments API, or a chapter explicitly
-named Recap/Previously on. Intros and credits retain their own metadata/chapter
-fallbacks. The client does not analyze the video or guess missing segment times.
+buttons. A recap is read from Jellyfin's MediaSegments API, or from a named
+chapter such as Episode recap or Previously on with a following chapter boundary.
+Chapter names can come from the episode or its media source. Intros and credits
+use their own metadata and chapter fallbacks.
 See [Jellyfin media segments](https://jellyfin.org/docs/general/server/metadata/media-segments/).
 
 Intro/recap skips wait for video playback and do not fire while paused or buffering.
@@ -59,15 +60,20 @@ before the terminal outro, or before the episode ends when autoplay waits until 
 the client fetches next-episode metadata and negotiates its playback session using
 an independent worker. It starts the Jellyfin conversion and buffers at least 512
 KiB when available, with a 1.5 MiB ring and a paused connection to bound storage.
-The player adopts that same HTTP connection and opening buffer instead of making
-another request. Preloading does not report the episode as watched.
+The client requests the next stream from the end of contiguous, enabled opening
+recap and intro markers. The player adopts that HTTP connection and buffer.
+An unmarked cold open still plays from the start. Adjacent recap and intro markers
+encountered during playback can be skipped in one seek. The app reports the next
+episode as playing only after it opens the prepared stream.
 
 Prepared data is bound to the account, current playback session, next item and
 quality. Stopping, seeking back, account/quality changes, cancellation and expiry
 release unused preparation. Failures fall back to normal playback. Metadata and
 buffer preparation have time limits; ready data expires after 60 seconds. Only one
-next episode is prepared at a time. The Xbox decoder still has to reopen, so this
-reduces startup work without promising a zero-time transition on hardware.
+next episode is prepared at a time. With all skip boxes enabled, a pending
+preparation can finish while the credits keep playing. A prepared handoff holds
+the last frame and gives the Xbox decoder a short grace period before showing
+the spinner. A slow or unavailable preparation uses normal playback startup.
 
 ## Dashboard logo update in 0.22.0-dev.2
 

@@ -17,6 +17,8 @@ PREAMBLE = r'''
 #include <chrono>
 #include <string>
 #include <vector>
+#include <cmath>
+#include <cstdlib>
 #include <cassert>
 #include <iostream>
 #include "guilib/tinyxml/tinyxml.h"
@@ -42,12 +44,14 @@ std::string Query(const std::string& s,const char*){size_t p=s.find("jf360_sessi
 bool SameServer(const std::string& server,const std::string& url){return url.find(server+"/")==0;}
 void CaptureLog(int,const char*){}
 void DiscardNextPreparation(const Config&,const std::string& s){if(!s.empty())releaseCount++;}
+bool openingSkip=false;
 bool DirectFetch(const Config&,const std::string& route,std::string& body,std::string&,long&,long,volatile long* cancel){
  fetchCount++;fetchEntered=true;
  while(!releaseFetch.load()&&!*cancel)Sleep(1);
  if(*cancel||failFetch)return false;
- assert(route=="/v1/preload.xml?id=two&quality=480p");
- body="<next><details><id>two</id><type>Episode</type></details><playback><session>warm2</session><url>http://fixture/Videos/two/stream.ts?jf360_session=warm2</url></playback></next>";return true;
+ assert(route==std::string("/v1/preload.xml?id=two&quality=480p")+(openingSkip?"&skipintro=true&skiprecap=true":""));
+ body=std::string("<next><start>")+(openingSkip?"42.125":"0.000")+
+      "</start><details><id>two</id><type>Episode</type></details><playback><session>warm2</session><url>http://fixture/Videos/two/stream.ts?jf360_session=warm2</url></playback></next>";return true;
 }
 }
 namespace XFILE {struct CCurlFile {
@@ -55,7 +59,7 @@ namespace XFILE {struct CCurlFile {
  static void DiscardPreload(const std::string& s){if(!s.empty())discardCount++;}
 };}
 struct Detail{std::string id="one",next="two",type="Episode";}playing;
-struct Preferences{std::string quality="480p";bool preloadEpisodes=true,autoSkipOutro=true,autoplayEpisodes=true;}prefs;
+struct Preferences{std::string quality="480p";bool preloadEpisodes=true,autoSkipIntro=false,autoSkipRecap=false,autoSkipOutro=true,autoplayEpisodes=true;}prefs;
 bool active=true,changing=false,busy=false,videoStartPending=false;std::string playSession="old",pendingEpisodeItem;
 volatile LONG pendingEpisodeNext=0;double position=1155;double Position(){return position;}
 struct Player{bool buffering=false;bool IsBuffering(){return buffering;}}player;
@@ -63,6 +67,7 @@ struct App{bool paused=false;Player* m_pPlayer=&player;bool IsPaused(){return pa
 struct Renderer{bool presented=true;bool HasPresentedFrame(){return presented;}}g_renderManager;
 JF360::EpisodeAutoplay episodeAutoplay;
 std::string T(const TiXmlElement* e,const char* n){auto c=e?e->FirstChildElement(n):nullptr;return c&&c->GetText()?c->GetText():"";}
+std::string Clock(double at){return std::to_string(at);}
 '''
 
 CASES = r'''
@@ -87,10 +92,12 @@ int main(int argc,char** argv){assert(argc==2);std::string mode=argv[1];
  if(mode=="cancel-buffer")releaseBuffer=false;
  if(mode=="failure")failFetch=true;
  if(mode=="buffer-failure")failBuffer=true;
+ if(mode=="opening"){JF360::openingSkip=true;prefs.autoSkipIntro=prefs.autoSkipRecap=true;}
  auto start=std::chrono::steady_clock::now();PollNextPreload();
  assert(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-start).count()<100);
  assert(nextPreloadJob);Wait(fetchEntered);
  if(mode=="cancel-fetch"||mode=="cancel-buffer"){
+  assert(NextPreloadPending("two"));
   if(mode=="cancel-buffer")Wait(bufferEntered);
   position=100;PollNextPreload();Finished();ShutdownNextPreload();
   assert(active&&releaseCount==(mode=="cancel-buffer"?1:0));return 0;
@@ -101,7 +108,7 @@ int main(int argc,char** argv){assert(argc==2);std::string mode=argv[1];
   assert(active&&releaseCount==(mode=="buffer-failure"?1:0));ShutdownNextPreload();return 0;
  }
  assert(NextPreloadReady("two")&&bufferCount==1&&fetchCount==1);
- if(mode=="ready"||mode=="gates"||mode=="handoff"||mode=="eof"){
+ if(mode=="ready"||mode=="gates"||mode=="handoff"||mode=="eof"||mode=="opening"){
   if(mode=="handoff"){
    position=1200;assert(episodeAutoplay.Update(position,false,true,GetTickCount(),true));
    pendingEpisodeNext=1;pendingEpisodeItem=playing.id;PollNextPreload();
@@ -114,7 +121,8 @@ int main(int argc,char** argv){assert(argc==2);std::string mode=argv[1];
   assert(!TakeNextPreparation("two","480p",0,2,-1,playback));
   assert(!TakeNextPreparation("two","480p",0,-1,3,playback));
   assert(!NextPreloadReady("wrong"));
-  assert(TakeNextPreparation("two","480p",0,-1,-1,playback));Finished();assert(releaseCount==0&&T(playback.RootElement(),"session")=="warm2");
+  if(mode=="opening")assert(!TakeNextPreparation("two","480p",0,-1,-1,playback));
+  assert(TakeNextPreparation("two","480p",mode=="opening"?42.125:0,-1,-1,playback));Finished();assert(releaseCount==0&&T(playback.RootElement(),"session")=="warm2");
   PollNextPreload();assert(!nextPreloadJob&&discardCount==0);FinishNextPreparation(T(playback.RootElement(),"url"));assert(discardCount==1);
  }else{
   if(mode=="account")JF360::current.token="different-fixture-token";
@@ -123,6 +131,7 @@ int main(int argc,char** argv){assert(argc==2);std::string mode=argv[1];
   else if(mode=="stop")active=false;
   else if(mode=="timeout")clockNow+=60001;
   else if(mode=="seek")position=100;
+  else if(mode=="settings")prefs.autoSkipRecap=true;
   else assert(false);
   clockNow+=1001;PollNextPreload();Finished();assert(!NextPreloadReady("two")&&releaseCount==1);
  }
@@ -146,8 +155,8 @@ class NextEpisodePreloadTests(unittest.TestCase):
             str(tiny/'tinyxmlparser.cpp'),str(tiny/'tinyxmlerror.cpp'),'-o',str(cls.exe)],check=True)
 
     def test_production_worker_lifecycle(self):
-        for case in ['ready','gates','handoff','eof','cancel-fetch','cancel-buffer','failure','buffer-failure',
-                     'account','quality','session','stop','timeout','seek']:
+        for case in ['ready','gates','handoff','eof','opening','cancel-fetch','cancel-buffer','failure','buffer-failure',
+                     'account','quality','session','stop','timeout','seek','settings']:
             with self.subTest(case=case):
                 r=subprocess.run([str(self.exe),case],capture_output=True,text=True,timeout=10,
                                  env=dict(os.environ,ASAN_OPTIONS='detect_leaks=0'))

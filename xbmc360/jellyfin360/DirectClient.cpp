@@ -857,8 +857,52 @@ std::string TrackXml(const Json& source){
 }
 int AudioIndex(const std::string& text){if(text.empty()||text=="-1")return -1;char* end=NULL;long value=std::strtol(text.c_str(),&end,10);if(!end||*end||value<0||value>1024)throw std::runtime_error("Invalid audio track.");return (int)value;}
 bool HasAudio(const Json& source,int index){for(size_t n=0;n<source["MediaStreams"].array.size();++n){const Json& stream=source["MediaStreams"].array[n];if(stream["Type"].Text()=="Audio"&&(int)stream["Index"].Numeric(-1)==index)return true;}return false;}
+
+bool ChapterPhrase(const std::string& label,const std::string& phrase) {
+  return label.compare(0,phrase.size(),phrase)==0 &&
+         (label.size()==phrase.size()||std::string(" \t:.-(").find(label[phrase.size()])!=std::string::npos);
 }
-std::string DirectClient::Details(const std::string &id, bool channel) {
+
+std::string ChapterSegmentType(std::string name) {
+  const size_t first=name.find_first_not_of(" \t\r\n"),last=name.find_last_not_of(" \t\r\n");
+  if(first==std::string::npos)return "";
+  name=Lower(name.substr(first,last-first+1));
+  if(ChapterPhrase(name,"recap")||ChapterPhrase(name,"episode recap")||
+     ChapterPhrase(name,"previously on")||name=="previously"||name=="previously..."||
+     ChapterPhrase(name,"the story so far"))return "recap";
+  if(ChapterPhrase(name,"intro")||name=="introduction"||name=="opening credits")return "intro";
+  if(name=="credits"||name=="end credits"||name=="closing credits"||ChapterPhrase(name,"outro"))return "outro";
+  return "";
+}
+
+bool AddMediaSegment(std::vector<MediaSegment>& segments,const std::string& type,
+                     double begin,double end,double runtime) {
+  if(runtime>0&&end>runtime)end=runtime;
+  if(!(begin>=0&&end>begin&&end<=604800))return false;
+  MediaSegment marker;
+  marker.type=type;
+  // Match the precision consumed by the Xbox player from the details XML.
+  marker.start=std::floor(begin*1000+.5)/1000;
+  marker.end=std::floor(end*1000+.5)/1000;
+  if(marker.end<=marker.start)return false;
+  segments.push_back(marker);
+  return true;
+}
+
+void AddChapterSegments(const std::vector<Json>& chapters,double runtime,
+                        std::set<std::string>& marked,std::vector<MediaSegment>& segments) {
+  for(size_t n=0;n<chapters.size()&&n<64;++n){
+    const std::string type=ChapterSegmentType(chapters[n]["Name"].Text());
+    if(type.empty()||marked.count(type))continue;
+    const double begin=chapters[n]["StartPositionTicks"].Numeric(-1)/10000000.0;
+    // Only closing credits can use the episode's end as the next chapter boundary.
+    const double end=n+1<chapters.size()?chapters[n+1]["StartPositionTicks"].Numeric(-1)/10000000.0:
+                     type=="outro"?runtime:-1;
+    if(AddMediaSegment(segments,type,begin,end,runtime))marked.insert(type);
+  }
+}
+}
+std::string DirectClient::Details(const std::string &id, bool channel,std::vector<MediaSegment>* preloadSegments) {
   Json i;
   if (channel) {
     Params q; q["UserId"] = config.userId;
@@ -866,6 +910,7 @@ std::string DirectClient::Details(const std::string &id, bool channel) {
     if (i["Type"].Text() != "TvChannel") throw std::runtime_error("This item is not a Live TV channel.");
     itemCache[id] = i;
   } else i = Item(id, true);
+  if(preloadSegments&&i["Type"].Text()!="Episode")throw std::runtime_error("Only episodes can be preloaded.");
   if (i["Type"].Text() == "TvChannel") {
     const Json& program = i["CurrentProgram"];
     return "<details version=\"3\">" + Tag("id", id) + Tag("type", "TvChannel") +
@@ -904,39 +949,34 @@ std::string DirectClient::Details(const std::string &id, bool channel) {
            Tag("continueresume", current["UserData"]["PlaybackPositionTicks"].Text("0"));
   }
   const Json& metadataSource=i["MediaSources"].array.empty()?i:i["MediaSources"].array[0];
-  std::vector<Json> chapters=ChapterList(i,metadataSource);out+=ChapterXml(i,metadataSource)+"<segments>";
+  out+=ChapterXml(i,metadataSource)+"<segments>";
   Json markers;
   try {
     markers = Call("/MediaSegments/" + Id(id));
   } catch (const std::exception &) {
   }
   std::set<std::string> marked;
-  double runtime=i["RunTimeTicks"].Numeric()/10000000.0;
+  std::vector<MediaSegment> segments;
+  const double runtime=i["RunTimeTicks"].Numeric()/10000000.0;
   for(size_t n=0;n<Items(markers).size()&&n<32;++n){
-    const Json& m=Items(markers)[n];std::string type=Lower(m["Type"].Text());
-    double begin=m["StartTicks"].Numeric(-1)/10000000.0,end=m["EndTicks"].Numeric(-1)/10000000.0;
-    if(runtime>0&&end>runtime)end=runtime;
-    if((type=="intro"||type=="outro"||type=="recap")&&begin>=0&&end>begin){
-      marked.insert(type);out+="<segment type=\""+type+"\" start=\""+Decimal(begin)+"\" end=\""+Decimal(end)+"\"/>";
-    }
+    const Json& m=Items(markers)[n];const std::string type=Lower(m["Type"].Text());
+    if((type=="intro"||type=="outro"||type=="recap")&&AddMediaSegment(segments,type,
+        m["StartTicks"].Numeric(-1)/10000000.0,m["EndTicks"].Numeric(-1)/10000000.0,runtime))
+      marked.insert(type);
   }
-  // Each marker type has its own chapter fallback. Never guess from an unnamed chapter.
-  for(size_t n=0;n<chapters.size()&&n<64;++n){
-    std::string name=Lower(chapters[n]["Name"].Text());
-    std::string type;
-    if(name.find("recap")==0||name.find("previously on")==0)type="recap";
-    else if(name=="intro"||name=="introduction"||name.find("intro ")==0||name=="opening credits")type="intro";
-    else if(name=="credits"||name=="end credits"||name=="closing credits"||name=="outro"||name.find("outro ")==0)type="outro";
-    if(type.empty()||marked.count(type))continue;
-    double begin=chapters[n]["StartPositionTicks"].Numeric(-1)/10000000.0;
-    double end=n+1<chapters.size()?chapters[n+1]["StartPositionTicks"].Numeric(-1)/10000000.0:runtime;
-    if(runtime>0&&end>runtime)end=runtime;
-    if(begin>=0&&end>begin){marked.insert(type);out+="<segment type=\""+type+"\" start=\""+Decimal(begin)+"\" end=\""+Decimal(end)+"\"/>";}
+  // Generic item chapters can coexist with named chapters in the source metadata.
+  const Json& item=i;
+  AddChapterSegments(item["Chapters"].array,runtime,marked,segments);
+  if(&metadataSource!=&i)AddChapterSegments(metadataSource["Chapters"].array,runtime,marked,segments);
+  for(size_t n=0;n<segments.size();++n){
+    const MediaSegment& marker=segments[n];
+    out+="<segment type=\""+marker.type+"\" start=\""+Decimal(marker.start)+"\" end=\""+Decimal(marker.end)+"\"/>";
   }
+  if(preloadSegments)preloadSegments->swap(segments);
   return out+"</segments>"+TrackXml(metadataSource)+"</details>";
 }
 
-std::string DirectClient::Prepare(const std::string &route) {
+std::string DirectClient::Prepare(const std::string &route,bool freshItem) {
   std::string id = Id(DirectQuery(route, "id")), quality = DirectQuery(route, "quality");
   double start = std::strtod(DirectQuery(route, "start").c_str(), NULL);
   std::string subtitle = DirectQuery(route, "subtitle");
@@ -948,7 +988,7 @@ std::string DirectClient::Prepare(const std::string &route) {
   if (!audio && !preset) throw std::runtime_error("Choose a server-conversion quality from 360p to 4K.");
   bool original = false;
   int width=preset?preset->width:0, height=preset?preset->height:0, bitrate=preset?preset->bitrate:0;
-  Json item = Item(id, true);
+  Json item = Item(id, freshItem);
   bool live = item["Type"].Text() == "TvChannel";
   // Release a previous tuner before opening another, including one-tuner servers.
   // Old asynchronous stop reports become harmless after this removes the session.
@@ -1157,12 +1197,15 @@ std::string DirectClient::Prepare(const std::string &route) {
 }
 
 std::string DirectClient::PrepareNext(const std::string& route) {
-  std::string id=Id(DirectQuery(route,"id"));
-  if(Item(id,true)["Type"].Text()!="Episode")throw std::runtime_error("Only episodes can be preloaded.");
-  std::string details=Details(id);
+  const std::string id=Id(DirectQuery(route,"id"));
+  std::vector<MediaSegment> markers;
+  const std::string details=Details(id,false,&markers);
+  const double duration=Item(id)["RunTimeTicks"].Numeric()/10000000.0;
+  const double start=AfterSkippedOpening(markers,0,duration,DirectQuery(route,"skipintro")=="true",
+                                       DirectQuery(route,"skiprecap")=="true");
   std::string playback=Prepare("/v1/prepare.xml?id="+DirectEncode(id)+"&quality="+
-      DirectEncode(DirectQuery(route,"quality"))+"&start=0&subtitle=-1&audio=-1");
-  return "<next>"+details+playback+"</next>";
+      DirectEncode(DirectQuery(route,"quality"))+"&start="+Number(start*10000000.0)+"&subtitle=-1&audio=-1",false);
+  return "<next>"+Tag("start",Decimal(start))+details+playback+"</next>";
 }
 bool DirectClient::AcceptPrepared(DirectClient& from) {
   if(config.server!=from.config.server||config.userId!=from.config.userId||

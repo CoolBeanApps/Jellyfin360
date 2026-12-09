@@ -53,6 +53,7 @@ extern "C" DWORD __stdcall XexGetModuleHandle(const char* name,HANDLE* module);
 #include "utils/XEXUtils.h"
 #include "utils/SingleLock.h"
 #include "utils/CriticalSection.h"
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
@@ -62,6 +63,8 @@ namespace {
 extern "C" int xbmc_curl_sockopt_cb(void*,curl_socket_t,curlsocktype);
 const int WAIT_WINDOW=13701,CONTROLS_WINDOW=13700,OPTIONS_WINDOW=13702,ART_WINDOW=13703,STYLE_WINDOW=13704,MUSIC_WINDOW=13705,INTRO_WINDOW=13706,DEBUG_WINDOW=13707,UPDATE_NOTICE_WINDOW=13708,LIVE_FAVORITES_WINDOW=13709,CAPTION_COLOR_WINDOW=13710;
 bool busy=false,videoTransition=false,focusTimeline=false;
+bool quietEpisodeHandoff=false,heldEpisodeFrame=false;
+DWORD episodeHandoffAt=0;
 CCriticalSection logLock;
 std::vector<std::string> debugLines;DWORD ratingUntil=0;bool musicOpen=false,introRunning=false;volatile LONG pendingNext=0;
 JF360::SeekFeedback seekFeedback;
@@ -257,21 +260,30 @@ void CancelSearch(){if(searchThread){InterlockedExchange(&searchJob->cancel,1);W
 struct NextPreloadJob {
  JF360::Config config;
  std::string owner,ownerSession,id,quality,details,playback,stream,session;
- volatile LONG cancel,done,finished,claimed;bool ok;DWORD readyAt,scopeAt;
- NextPreloadJob():cancel(0),done(0),finished(0),claimed(0),ok(false),readyAt(0),scopeAt(0){}
+ volatile LONG cancel,done,finished,claimed;
+ bool ok,skipIntro,skipRecap;
+ double start;
+ DWORD readyAt,scopeAt;
+ NextPreloadJob():cancel(0),done(0),finished(0),claimed(0),ok(false),skipIntro(false),skipRecap(false),start(0),readyAt(0),scopeAt(0){}
 };
 NextPreloadJob* nextPreloadJob=NULL;HANDLE nextPreloadThread=NULL;std::string preloadAttemptSession;
 DWORD WINAPI PrepareNextEpisode(LPVOID context){
  NextPreloadJob* job=(NextPreloadJob*)context;std::string response,error;long status=0;
  try {
-  bool ok=JF360::DirectFetch(job->config,"/v1/preload.xml?id="+JF360::Encode(job->id)+"&quality="+JF360::Encode(job->quality),response,error,status,20,&job->cancel);
+  std::string route="/v1/preload.xml?id="+JF360::Encode(job->id)+"&quality="+JF360::Encode(job->quality);
+  if(job->skipIntro)route+="&skipintro=true";
+  if(job->skipRecap)route+="&skiprecap=true";
+  bool ok=JF360::DirectFetch(job->config,route,response,error,status,20,&job->cancel);
   TiXmlDocument doc;
   if(ok&&response.find("<!DOCTYPE")==std::string::npos&&response.find("<!ENTITY")==std::string::npos){
    doc.Parse(response.c_str());const TiXmlElement* root=doc.RootElement();
    const TiXmlElement* details=root?root->FirstChildElement("details"):NULL;
    const TiXmlElement* playback=root?root->FirstChildElement("playback"):NULL;
+   const std::string start=T(root,"start");char* end=NULL;
+   job->start=std::strtod(start.c_str(),&end);
    if(playback){job->session=T(playback,"session");job->stream=T(playback,"url");}
    if(!doc.Error()&&root&&std::string(root->Value())=="next"&&details&&playback&&T(details,"id")==job->id&&T(details,"type")=="Episode"&&
+      end!=start.c_str()&&!*end&&job->start>=0&&job->start<=604800&&
       !job->session.empty()&&JF360::Query(job->stream,"jf360_session")==job->session&&JF360::SameServer(job->config.server,job->stream)&&JF360::IsMediaPath(job->stream)&&!job->cancel){
     TiXmlPrinter d,p;details->Accept(&d);playback->Accept(&p);job->details=d.CStr();job->playback=p.CStr();
     job->ok=XFILE::CCurlFile::Preload(job->stream,&job->cancel);
@@ -279,7 +291,7 @@ DWORD WINAPI PrepareNextEpisode(LPVOID context){
   }
  }catch(const std::exception& e){error=e.what();}
  job->readyAt=GetTickCount();InterlockedExchange(&job->done,1);
- if(job->ok)JF360::CaptureLog(2,"Next episode prepared with an opening video buffer");
+ if(job->ok)JF360::CaptureLog(2,("Next episode buffered at "+Clock(job->start)).c_str());
  else if(!job->cancel)JF360::CaptureLog(3,"Next-episode preload unavailable; normal playback remains available");
  while(job->ok&&!job->cancel&&!job->claimed&&(DWORD)(GetTickCount()-job->readyAt)<60000)Sleep(25);
  if(!job->claimed){XFILE::CCurlFile::DiscardPreload(job->stream);JF360::DiscardNextPreparation(job->config,job->session);}
@@ -292,18 +304,27 @@ void ShutdownNextPreload(){
  XFILE::CCurlFile::DiscardPreload(nextPreloadJob->stream);
  delete nextPreloadJob;nextPreloadJob=NULL;nextPreloadThread=NULL;
 }
+bool MatchesNextPreparation(const std::string& id){
+ NextPreloadJob* job=nextPreloadJob;
+ return job&&!job->cancel&&!job->claimed&&!job->finished&&job->id==id&&
+        job->owner==playing.id&&job->ownerSession==playSession&&job->quality==prefs.quality&&
+        job->skipIntro==prefs.autoSkipIntro&&job->skipRecap==prefs.autoSkipRecap&&prefs.preloadEpisodes;
+}
+bool NextPreloadPending(const std::string& id){
+ return MatchesNextPreparation(id)&&!InterlockedCompareExchange(&nextPreloadJob->done,0,0);
+}
 bool NextPreloadReady(const std::string& id){
  NextPreloadJob* job=nextPreloadJob;
- if(!job||!InterlockedCompareExchange(&job->done,0,0)||!job->ok||job->cancel||job->claimed||job->finished||
-    job->id!=id||job->owner!=playing.id||job->ownerSession!=playSession||job->quality!=prefs.quality||
-    !prefs.preloadEpisodes||(DWORD)(GetTickCount()-job->readyAt)>=60000)return false;
+ if(!MatchesNextPreparation(id)||!InterlockedCompareExchange(&job->done,0,0)||!job->ok||
+    (DWORD)(GetTickCount()-job->readyAt)>=60000)return false;
  JF360::Config c;return JF360::Connection(c)&&c.server==job->config.server&&c.userId==job->config.userId&&c.token==job->config.token&&c.deviceId==job->config.deviceId;
 }
 bool PreparedNextDetails(const std::string& id,TiXmlDocument& doc){
  if(!NextPreloadReady(id))return false;doc.Parse(nextPreloadJob->details.c_str());return !doc.Error();
 }
 bool TakeNextPreparation(const std::string& id,const std::string& quality,double at,int subtitle,int audio,TiXmlDocument& doc){
- if(at!=0||subtitle!=-1||audio!=-1||quality!=prefs.quality||!NextPreloadReady(id))return false;
+ if(subtitle!=-1||audio!=-1||quality!=prefs.quality||!NextPreloadReady(id)||
+    std::fabs(at-nextPreloadJob->start)>.001)return false;
  doc.Parse(nextPreloadJob->playback.c_str());if(doc.Error())return false;
  InterlockedExchange(&nextPreloadJob->claimed,1);return true;
 }
@@ -320,13 +341,14 @@ void PollNextPreload(){
  bool handingOff=pendingEpisodeNext&&pendingEpisodeItem==playing.id;
  bool due=!changing&&playing.type=="Episode"&&prefs.preloadEpisodes&&prefs.autoplayEpisodes&&
           (handingOff||(active&&episodeAutoplay.PreloadDue(Position(),prefs.autoSkipOutro)));
- if(nextPreloadJob&&(!due||nextPreloadJob->owner!=playing.id||nextPreloadJob->ownerSession!=playSession||nextPreloadJob->quality!=prefs.quality))CancelNextPreload();
+ if(nextPreloadJob&&(!due||!MatchesNextPreparation(playing.next)))CancelNextPreload();
  if(!due){preloadAttemptSession.clear();return;}
  if(nextPreloadJob||!active||busy||videoStartPending||g_application.IsPaused()||!g_renderManager.HasPresentedFrame()||
     (g_application.m_pPlayer&&g_application.m_pPlayer->IsBuffering())||preloadAttemptSession==playSession)return;
  JF360::Config config;if(!JF360::Connection(config))return;
  nextPreloadJob=new NextPreloadJob();nextPreloadJob->config=config;nextPreloadJob->owner=playing.id;
  nextPreloadJob->ownerSession=playSession;nextPreloadJob->id=playing.next;nextPreloadJob->quality=prefs.quality;preloadAttemptSession=playSession;
+ nextPreloadJob->skipIntro=prefs.autoSkipIntro;nextPreloadJob->skipRecap=prefs.autoSkipRecap;
  nextPreloadThread=CreateThread(NULL,0,PrepareNextEpisode,nextPreloadJob,0,NULL);
  if(!nextPreloadThread){delete nextPreloadJob;nextPreloadJob=NULL;}
  else SetThreadPriority(nextPreloadThread,THREAD_PRIORITY_BELOW_NORMAL);
@@ -469,7 +491,14 @@ void PollCaptions(){
 class WaitDialog:public CGUIDialog {
 public:WaitDialog():CGUIDialog(WAIT_WINDOW,"JellyfinLoading.xml"){}
  virtual bool OnAction(const CAction&){return true;}
- virtual void Render(){CGUIWindowHome* w=HomeWindow();bool ready=videoTransition?false:CGUITextureD3D::RenderLoadingBackdrop();if(w)w->SetProperty("jf.blurready",ready);CGUIDialog::Render();}
+ virtual void Render(){
+  if(quietEpisodeHandoff&&(DWORD)(GetTickCount()-episodeHandoffAt)<1500){
+   if(heldEpisodeFrame&&!g_renderManager.HasVideoFrame())CGUITextureD3D::RenderLoadingBackdrop(true);
+   return;
+  }
+  CGUIWindowHome* w=HomeWindow();bool ready=videoTransition?false:CGUITextureD3D::RenderLoadingBackdrop();
+  if(w)w->SetProperty("jf.blurready",ready);CGUIDialog::Render();
+ }
 };
 class OptionsDialog:public CGUIDialog {
  CFileItemList m_items; std::string m_heading;int m_selected,m_initial;
@@ -498,6 +527,8 @@ void Play(const Detail& item,double seconds,const std::string& quality,int subti
  CancelCaptionLoad();CancelLiveMetadata();if(!recovery)playbackRecoveryUsed=false;
  int selectedAudio=audio==-2?(item.id==playing.id&&(active||keepVideo||recovery)?playAudio:-1):audio;
  Detail requested=item;bool wasLive=active&&playing.type=="TvChannel";if(requested.type=="TvChannel")seconds=0;seconds=JF360::ClampPlaybackTime(seconds,requested.duration);
+ if(requested.type=="Episode"&&seconds==0)
+  seconds=JF360::AfterSkippedOpening(requested.segments,seconds,requested.duration,prefs.autoSkipIntro,prefs.autoSkipRecap);
  bool paused=retainPaused||(keepVideo&&active&&g_application.IsPaused()&&g_application.m_pPlayer&&!g_application.m_pPlayer->IsBuffering());
  videoTransition=keepVideo&&g_windowManager.GetActiveWindow()==WINDOW_FULLSCREEN_VIDEO;
  CGUIWindowHome* home=HomeWindow();if(home){home->SetProperty("jf.videoload",videoTransition);home->SetProperty("jf.playback",true);}
@@ -522,8 +553,13 @@ void Play(const Detail& item,double seconds,const std::string& quality,int subti
  if(requested.type=="Audio"){file.SetMimeType("audio/mpeg");file.GetMusicInfoTag()->SetTitle(requested.title.c_str());file.GetMusicInfoTag()->SetArtist(requested.artist.c_str());file.GetMusicInfoTag()->SetAlbum(requested.album.c_str());file.GetMusicInfoTag()->SetDuration((int)requested.duration);file.GetMusicInfoTag()->SetLoaded();file.SetThumbnailImage(requested.poster.c_str());}
  else{file.GetVideoInfoTag()->m_strTitle=requested.title.c_str();file.GetVideoInfoTag()->m_strPlot=requested.plot.c_str();if(requested.type=="TvChannel")file.GetVideoInfoTag()->m_strStatus="livetv";}
  if(q=="original")file.m_lStartOffset=(long)(seconds*75);
+ quietEpisodeHandoff=preloaded&&videoTransition;
+ if(quietEpisodeHandoff){
+  heldEpisodeFrame=g_renderManager.HasPresentedFrame()&&CGUITextureD3D::CaptureLoadingBackdrop();
+  episodeHandoffAt=GetTickCount();
+ }
  JF360::Busy(true,videoTransition?"Buffering...":requested.type=="TvChannel"?"Tuning channel...":"Loading movie",25);
- recoveryPosition=seconds;if(requested.type!="Audio")InterlockedExchange(&mainVideoOwner,1);bool ok=g_application.PlayFile(file);if(preloaded)FinishNextPreparation(stream);if(requested.type=="Audio"||!ok)InterlockedExchange(&mainVideoOwner,0);JF360::Busy(false);active=ok;changing=false;videoTransition=false;if(requested.type=="TvChannel"){if(ok)liveHeaderUntil=GetTickCount()+6500;else JF360::ReleaseLiveSession(playSession);}
+ recoveryPosition=seconds;if(requested.type!="Audio")InterlockedExchange(&mainVideoOwner,1);bool ok=g_application.PlayFile(file);if(preloaded)FinishNextPreparation(stream);if(requested.type=="Audio"||!ok)InterlockedExchange(&mainVideoOwner,0);JF360::Busy(false);quietEpisodeHandoff=heldEpisodeFrame=false;active=ok;changing=false;videoTransition=false;if(requested.type=="TvChannel"){if(ok)liveHeaderUntil=GetTickCount()+6500;else JF360::ReleaseLiveSession(playSession);}
  if(ok&&paused&&g_application.m_pPlayer)g_application.m_pPlayer->Pause();
  if(ok&&native)BeginCaptionLoad(requested,subtitle);if(ok)WarmCaptions(requested);
  if(ok){Prop("jf.skipvisible","");Prop("jf.autoplayvisible","");RememberEpisode();if(requested.type!="Audio")episodeAutoplay.Begin(requested.id,requested.type=="Episode"?requested.next:"",requested.duration,requested.segments);else episodeAutoplay.Clear();playOpenedAt=GetTickCount();if(!keepVideo)ratingUntil=GetTickCount()+7000;if(requested.type=="Audio"){musicOpen=true;g_windowManager.ActivateWindow(WINDOW_HOME);}else{musicOpen=false;videoStartPending=true;PresentVideo();}}
@@ -647,7 +683,7 @@ void Next(bool autoplay=false){
  if(playing.type=="TvChannel"){SwitchLiveChannel(1);return;}
  if(playing.type=="Audio"){AdvanceMusic(false);return;}
  if(playing.next.empty()){JF360::NoticeUI("No next episode is available for this title.");return;}
- bool keepVideo=autoplay&&active&&episodeAutoplay.TerminalOutro(Position());
+ bool keepVideo=autoplay&&((active&&episodeAutoplay.TerminalOutro(Position()))||NextPreloadReady(playing.next));
  Detail next;if(ReadDetail(playing.next,next))Play(next,0,prefs.quality,-1,keepVideo);
 }
 void StopPlayback(){CancelNextPreload();segmentSkipper.Clear();InterlockedExchange(&pendingSegmentSkip,0);CancelCaptionLoad();CancelLiveMetadata();if(playing.type=="TvChannel")JF360::ReleaseLiveSession(playSession);InterlockedExchange(&pendingLiveReturn,0);videoStartPending=false;RememberEpisode();ReturnToEpisode();InterlockedExchange(&pendingNext,0);InterlockedExchange(&pendingEpisodeNext,0);InterlockedExchange(&pendingEpisodeReturn,0);episodeAutoplay.Clear();musicOpen=false;active=false;ratingUntil=0;seekFeedback.Clear();UpdatePosition();g_application.StopPlaying();InterlockedExchange(&mainVideoOwner,0);}
@@ -946,7 +982,10 @@ void UpdatePlaybackUI(){
   bool terminalNext=episodeAutoplay.TerminalOutro(at)&&!playing.next.empty()&&prefs.autoplayEpisodes;
   double target=segmentSkipper.Update(playing.id,playing.segments,at,held,prefs.autoSkipIntro,prefs.autoSkipRecap,prefs.autoSkipOutro&&!terminalNext);
   if(target>0){pendingSegmentEnd=target;pendingSegmentSession=playSession;pendingSegmentType=segmentSkipper.Kind();InterlockedExchange(&pendingSegmentSkip,1);}
-  if(episodeAutoplay.Update(at,held,creditsAutoplay,GetTickCount(),skipAll)){pendingEpisodeItem=playing.id;InterlockedExchange(&pendingEpisodeNext,1);}
+  // Let the current episode keep playing if the next stream is still preparing.
+  // An error or end of file can still use the ordinary transition.
+  bool waitForNext=skipAll&&terminalNext&&NextPreloadPending(playing.next);
+  if(episodeAutoplay.Update(at,held||waitForNext,creditsAutoplay,GetTickCount(),skipAll)){pendingEpisodeItem=playing.id;InterlockedExchange(&pendingEpisodeNext,1);}
  }else if(changing||busy)episodeAutoplay.Update(at,true,creditsAutoplay,GetTickCount(),skipAll);
  CGUIWindowHome* home=HomeWindow();if(home){
   double recap=episodeAutoplay.SegmentEnd("recap",at),intro=episodeAutoplay.SegmentEnd("intro",at),outro=episodeAutoplay.SegmentEnd("outro",at);
@@ -982,7 +1021,12 @@ void CheckPlaybackError(){
  if(!changing&&!IsBusy()&&!g_application.IsPaused()&&(!g_application.m_pPlayer||!g_application.m_pPlayer->IsBuffering())&&InterlockedExchange(&pendingSegmentSkip,0)){
   bool enabled=pendingSegmentType=="intro"?prefs.autoSkipIntro:pendingSegmentType=="recap"?prefs.autoSkipRecap:prefs.autoSkipOutro;
   if(active&&enabled&&pendingSegmentSession==playSession&&!g_application.IsPaused()&&
-     episodeAutoplay.SegmentEnd(pendingSegmentType,Position())==pendingSegmentEnd)SeekAbsolute(pendingSegmentEnd);
+     episodeAutoplay.SegmentEnd(pendingSegmentType,Position())==pendingSegmentEnd){
+   double target=pendingSegmentEnd;
+   if(pendingSegmentType!="outro")
+    target=AfterSkippedOpening(playing.segments,target,playing.duration,prefs.autoSkipIntro,prefs.autoSkipRecap);
+   SeekAbsolute(target);
+  }
  }
 
  // A running audio clock is not proof that a video frame reached the display.
