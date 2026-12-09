@@ -37,6 +37,14 @@
       <texture>jf-hero-shade.png</texture>
       <visible>!StringCompare(Window(Home).Property(jf.mode),seasons) + !StringCompare(Window(Home).Property(jf.mode),detail)</visible>
     </control>
+    <control type="image">
+      <posx>0</posx>
+      <posy>0</posy>
+      <width>1280</width>
+      <height>720</height>
+      <texture colordiffuse="e6000000">jf-white.png</texture>
+      <visible>StringCompare(Window(Home).Property(jf.mode),settings) | StringCompare(Window(Home).Property(jf.mode),updates)</visible>
+    </control>
     <control type="label">
       <posx>128</posx>
       <posy>28</posy>

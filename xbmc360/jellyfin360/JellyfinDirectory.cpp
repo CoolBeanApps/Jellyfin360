@@ -157,17 +157,17 @@ void JF360::Search() {
   if (CGUIDialogKeyboard::ShowAndGetInput(text, "Search Jellyfin", false))
     Open("jellyfin://search/" + Encode(text.c_str()) + "/");
 }
-void JF360::Setup() {
+bool JF360::Setup() {
   Config current;
   LoadConnection(current);
   CStdString address = current.server.c_str(), user = current.username.c_str(), password;
   if (!CGUIDialogKeyboard::ShowAndGetInput(address, "Jellyfin server address (normally port 8096)",
                                            false))
-    return;
+    return false;
   if (!CGUIDialogKeyboard::ShowAndGetInput(user, "Jellyfin username", false))
-    return;
+    return false;
   if (!CGUIDialogKeyboard::ShowAndGetInput(password, "Jellyfin password", true, true))
-    return;
+    return false;
   LoginJob job;
   job.server = address.c_str();
   job.user = user.c_str();
@@ -176,7 +176,7 @@ void JF360::Setup() {
   job.device = current.deviceId;
   if (job.device.empty()) {
     BYTE random[16] = {0};
-    if(XNetRandom(random, sizeof(random))!=0){NoticeUI("Could not create a device identifier.");return;}
+    if(XNetRandom(random, sizeof(random))!=0){NoticeUI("Could not create a device identifier.");return false;}
     const char *hex = "0123456789abcdef";
     for (int n = 0; n < 16; ++n) {
       job.device += hex[random[n] >> 4];
@@ -188,7 +188,7 @@ void JF360::Setup() {
   if (!thread) {
     Busy(false);
     NoticeUI("Could not start sign in.");
-    return;
+    return false;
   }
   while (WaitForSingleObject(thread, 10) == WAIT_TIMEOUT) {
     CTimeUtils::UpdateFrameTime();
@@ -198,14 +198,17 @@ void JF360::Setup() {
   Busy(false);
   if (!job.ok) {
     NoticeUI(job.error, "Use the Jellyfin address, not the former bridge address.");
-    return;
+    return false;
   }
   Config saved;
   static_cast<DirectConfig &>(saved) = job.result;
-  DeleteFileA("D:\\jf-server-background.jpg");
-  if (!SaveConnection(saved))
+  if (!SaveConnection(saved)) {
     NoticeUI("Signed in, but could not save your connection.",
              "Check that the Xbox app folder is writable.");
+    return false;
+  }
+  DeleteFileA("D:\\jf-server-background.jpg");
+  return true;
 }
 void JF360::PollPlayback(const char *path, double seconds, bool playing, bool paused) {
   static std::string previous;
