@@ -9,9 +9,8 @@ struct MediaSegment {
 class EpisodeAutoplay {
  std::string m_item,m_next;std::vector<MediaSegment> m_segments;double m_duration;
  bool m_cancelled,m_armed,m_fired,m_clock;unsigned int m_last,m_elapsed;
- bool Credits(double at)const{
-  for(size_t n=0;n<m_segments.size();++n)if(m_segments[n].type=="outro"&&at>=m_segments[n].start&&at<m_segments[n].end)return true;
-  return false; // An unknown ending is not permission to skip story content.
+ bool EndsEpisode(const MediaSegment& segment)const {
+  return segment.type=="outro"&&m_duration>0&&segment.end>=m_duration-2;
  }
 public:
  EpisodeAutoplay():m_duration(0),m_cancelled(false),m_armed(false),m_fired(false),m_clock(false),m_last(0),m_elapsed(0){}
@@ -21,19 +20,29 @@ public:
  }
  void Clear(){m_item.clear();m_next.clear();m_segments.clear();m_cancelled=m_armed=m_fired=m_clock=false;m_elapsed=0;}
  double SegmentEnd(const std::string& kind,double at)const{for(size_t n=0;n<m_segments.size();++n)if(m_segments[n].type==kind&&at>=m_segments[n].start&&at<m_segments[n].end-.1)return m_segments[n].end;return -1;}
- bool TerminalOutro(double at)const {double end=SegmentEnd("outro",at);return end>0&&m_duration>0&&end>=m_duration-2;}
+ bool TerminalOutro(double at)const {
+  for(size_t n=0;n<m_segments.size();++n){
+   const MediaSegment& segment=m_segments[n];
+   if(EndsEpisode(segment)&&at>=segment.start&&at<segment.end)return true;
+  }
+  return false;
+ }
  bool PreloadDue(double at,bool beforeCredits=true)const {
   if(m_next.empty()||m_duration<=0||m_cancelled)return false;
   double ending=m_duration;
-  if(beforeCredits)for(size_t n=0;n<m_segments.size();++n)if(m_segments[n].type=="outro"&&m_segments[n].start<ending)ending=m_segments[n].start;
+  if(beforeCredits)for(size_t n=0;n<m_segments.size();++n)if(EndsEpisode(m_segments[n])&&m_segments[n].start<ending)ending=m_segments[n].start;
   return at>=ending-45&&at<m_duration;
  }
  void Cancel(){m_cancelled=true;m_armed=false;}
- bool Update(double at,bool paused,bool enabled,unsigned int now){
+ bool Update(double at,bool paused,bool enabled,unsigned int now,bool immediate=false){
   unsigned int elapsed=m_clock?(unsigned int)(now-m_last):0;m_clock=true;m_last=now;
   if(!enabled||m_next.empty()){m_armed=false;m_elapsed=0;return false;}
   if(m_cancelled||m_fired)return false;
-  if(!Credits(at)||!TerminalOutro(at)){m_armed=false;m_elapsed=0;return false;}
+  if(!TerminalOutro(at)){m_armed=false;m_elapsed=0;return false;}
+  if(immediate){
+   if(paused)return false;
+   m_fired=true;m_armed=false;return true;
+  }
   if(!m_armed){m_armed=true;m_elapsed=0;return false;}
   if(!paused){m_elapsed+=elapsed;if(m_elapsed>=10000){m_fired=true;m_armed=false;return true;}}
   return false;
@@ -56,7 +65,8 @@ public:
    const MediaSegment& s=segments[n];
    if(s.type!=priority[k]||!(s.start>=0&&s.end>s.start)||at<s.start||at>=s.end-.1)continue;
    bool enabled=s.type=="intro"?intros:s.type=="recap"?recaps:outros;
-   if(!enabled||paused)return -1;
+   if(!enabled)continue;
+   if(paused)return -1;
    if(m_latched&&m_type==s.type&&m_start==s.start&&m_end==s.end)return -1;
    m_type=s.type;m_start=s.start;m_end=s.end;m_latched=true;return s.end;
   }

@@ -30,12 +30,12 @@ std::map<std::string,Entry> Catalog(FILE* f,const Manifest& m) {
   std::vector<char> name(names);Read(f,&name[0],names);e.name.assign(&name[0],names);Need(e.name.find('\0')==std::string::npos,"Invalid update filename.");
   Need(!(e.flags&~(8U|2048U|2U|4U)) && (e.method==0||e.method==8),"Encrypted or unsupported update compression.");
   Need(L16(h+34)==0 && ((L32(h+38)>>16)&0170000)!=0120000,"Update archive contains a link or another disk.");
-  const std::string prefix="Jellyfin360-Direct/";Need(e.name.compare(0,prefix.size(),prefix)==0,"Update archive has the wrong application root.");e.name.erase(0,prefix.size());
+  const std::string& prefix=m.archiveRoot;Need(e.name.compare(0,prefix.size(),prefix)==0,"Update archive has the wrong application root.");e.name.erase(0,prefix.size());
   Need(SafeManagedPath(e.name)&&seen.insert(Lower(e.name)).second,"Update archive contains unsafe or duplicate paths.");std::map<std::string,File>::const_iterator w=wanted.find(e.name);Need(w!=wanted.end()&&w->second.size==e.size,"Update archive disagrees with its file manifest.");
   if(extra+comment)Need(std::fseek(f,(long)(extra+comment),SEEK_CUR)==0,"Invalid update directory entry.");used+=46+names+extra+comment;result[e.name]=e;
  }
  Need(used==length,"Unexpected data in the update directory.");std::vector<Interval> intervals;
- for(std::map<std::string,Entry>::iterator i=result.begin();i!=result.end();++i){Entry& e=i->second;Need(e.local<start&&start-e.local>=30,"Invalid local update entry.");Seek(f,e.local);unsigned char h[30];Read(f,h,sizeof(h));Need(L32(h)==0x04034b50&&L16(h+6)==e.flags&&L16(h+8)==e.method,"ZIP local entry does not match its directory.");unsigned names=L16(h+26),extra=L16(h+28);Need(names>0&&names<=240&&extra<=8192&&30+names+extra<=start-e.local,"Invalid update entry bounds.");std::vector<char> name(names);Read(f,&name[0],names);Need(std::string(&name[0],names)=="Jellyfin360-Direct/"+e.name,"ZIP local filename does not match.");e.begin=e.local+30+names+extra;Need(e.packed<=start-e.begin,"Compressed update file exceeds archive bounds.");e.end=e.begin+e.packed;
+ for(std::map<std::string,Entry>::iterator i=result.begin();i!=result.end();++i){Entry& e=i->second;Need(e.local<start&&start-e.local>=30,"Invalid local update entry.");Seek(f,e.local);unsigned char h[30];Read(f,h,sizeof(h));Need(L32(h)==0x04034b50&&L16(h+6)==e.flags&&L16(h+8)==e.method,"ZIP local entry does not match its directory.");unsigned names=L16(h+26),extra=L16(h+28);Need(names>0&&names<=240&&extra<=8192&&30+names+extra<=start-e.local,"Invalid update entry bounds.");std::vector<char> name(names);Read(f,&name[0],names);Need(std::string(&name[0],names)==m.archiveRoot+e.name,"ZIP local filename does not match.");e.begin=e.local+30+names+extra;Need(e.packed<=start-e.begin,"Compressed update file exceeds archive bounds.");e.end=e.begin+e.packed;
   if(!(e.flags&8))Need(L32(h+14)==e.crc&&L32(h+18)==e.packed&&L32(h+22)==e.size,"ZIP local sizes or checksum do not match.");
   else{Need(start-e.end>=12,"Missing ZIP data descriptor.");Seek(f,e.end);unsigned char d[16];Read(f,d,12);unsigned skip=L32(d)==0x08074b50?4:0;if(skip){Need(start-e.end>=16,"Truncated ZIP data descriptor.");Read(f,d+12,4);}Need(L32(d+skip)==e.crc&&L32(d+skip+4)==e.packed&&L32(d+skip+8)==e.size,"ZIP data descriptor does not match.");e.end+=12+skip;}
   Interval interval={e.local,e.end};intervals.push_back(interval);
@@ -80,7 +80,7 @@ void StagePackage(Store& s,const Manifest& m,Progress& p) {
 }
 void ValidateStaged(Store& s,const Manifest& m,Progress& p) {
  unsigned done=0;for(size_t n=0;n<m.files.size();++n){const File& f=m.files[n];std::string path="jf360-update/stage/"+f.path;Need(s.Matches(path,f,&p,"Checking "+f.path,done,m.unpackedSize),"Staged update file failed verification.");done+=f.size;if((f.path.size()>4&&f.path.substr(f.path.size()-4)==".xex")||f.path=="system/jf360-installer.bin")ValidateXex(s,path);}
- Json info=Json::Parse(s.Read("jf360-update/stage/release-info.json",4096));Need(info["product"].Text()==PRODUCT&&info["version"].Text()==m.version&&info["channel"].Text()==ChannelId(m.channel)&&info["updater_format"].Text()=="1","Compiled package does not match the selected release.");
+ Json info=Json::Parse(s.Read("jf360-update/stage/release-info.json",4096));Need(info["product"].Text()==m.product&&info["version"].Text()==m.version&&info["channel"].Text()==ChannelId(m.channel)&&info["updater_format"].Text()=="1","Compiled package does not match the selected release.");
 }
 void ClearStaged(Store& s,const Manifest& m){for(size_t n=0;n<m.files.size();++n){const std::string p="jf360-update/stage/"+m.files[n].path;s.Remove(StagingTemporaryPath(m.files[n]));s.Remove(p);}}
 } }

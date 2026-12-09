@@ -1,6 +1,6 @@
-Jellyfin360 Direct 0.17.0-dev.1 - local 720p playback check
+Unofficial JFin 360 - local 720p playback check
 
-Launch Jellyfin360-Direct-Playback-Test.xex from this complete app folder.
+Open Settings > Controls & diagnostics > Local 720p playback test.
 Expect eight seconds of 1280x720/24 FPS color bars, a red rectangle moving
 across the screen, and a tone. This checks a local clip without Jellyfin.
 It does not validate network streaming, Live TV or GitHub updates.

@@ -58,7 +58,7 @@ void Http::Transfer(const std::string& first,unsigned limit,std::string* text,FI
 #if defined(JF360_UPDATE_TEST_HTTP) && !defined(_XBOX)
   if(fixture)curl_easy_setopt(easy.h,CURLOPT_PROTOCOLS,(long)(CURLPROTO_HTTP|CURLPROTO_HTTPS));
 #endif
-  curl_easy_setopt(easy.h,CURLOPT_HTTPHEADER,easy.headers);curl_easy_setopt(easy.h,CURLOPT_USERAGENT,"Jellyfin360-Direct/" JF360_VERSION);
+  curl_easy_setopt(easy.h,CURLOPT_HTTPHEADER,easy.headers);curl_easy_setopt(easy.h,CURLOPT_USERAGENT,"Unofficial-JFin-360/" JF360_VERSION);
   curl_easy_setopt(easy.h,CURLOPT_FOLLOWLOCATION,0L);curl_easy_setopt(easy.h,CURLOPT_NOSIGNAL,1L);curl_easy_setopt(easy.h,CURLOPT_SSL_VERIFYPEER,1L);curl_easy_setopt(easy.h,CURLOPT_SSL_VERIFYHOST,2L);
 #ifdef _XBOX
   curl_easy_setopt(easy.h,CURLOPT_CAINFO,"D:\\cacert.pem");curl_easy_setopt(easy.h,CURLOPT_SOCKOPTFUNCTION,xbmc_curl_sockopt_cb);

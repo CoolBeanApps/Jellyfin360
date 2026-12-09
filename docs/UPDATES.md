@@ -18,7 +18,7 @@ The Xbox contacts api.github.com for release metadata and github.com for matchin
 
 ## Separate channels
 
-Official accepts non-draft, non-prerelease releases with a stable semantic version. Developer accepts non-draft prereleases with a prerelease suffix. Each release must provide a versioned Direct Xbox ZIP plus Jellyfin360-Direct-Update.json, with GitHub SHA-256 asset digests. Releases are selected by semantic version within the selected channel, not by an unrelated repository's latest asset or a lexical tag comparison.
+Official accepts non-draft, non-prerelease releases with a stable semantic version. Developer accepts non-draft prereleases with a prerelease suffix. Each release must provide a versioned Xbox 360 ZIP plus Unofficial-JFin-360-Update.json, with GitHub SHA-256 asset digests. Releases are selected by semantic version within the selected channel, not by an unrelated repository's latest asset or a lexical tag comparison.
 
 The selected channel and automatic checks preference are saved in jellyfin360-updates.json with backup recovery. Changing channels clears the candidate. On the first launch of each new build version, the channel defaults to that build's compiled channel; a manual choice persists for that version. Every package download requires explicit user confirmation. Old automatic-install preferences are ignored. A manual channel switch may offer the newest release in that channel even if its version is lower, with an explicit Download, install and restart confirmation.
 
@@ -73,8 +73,8 @@ Choose the compiled version before preparing the full source:
 python3 scripts/set_version.py 0.16.0-dev.2 --channel developer
 python3 scripts/prepare_direct.py --output work/native
 python3 scripts/build_native.py --source work/native --xdk /path/to/xdk --wibo /path/to/wibo --linker /path/to/isolated/link.exe --output work/native-build
-python3 scripts/package_direct.py --source work/native --build work/native-build --output build/Jellyfin360-Direct-0.16.0-dev.2-Xbox360.zip
-python3 scripts/make_update_manifest.py build/Jellyfin360-Direct-0.16.0-dev.2-Xbox360.zip --output build/Jellyfin360-Direct-Update.json
+python3 scripts/package_direct.py --source work/native --build work/native-build --output build/Unofficial-JFin-360-0.16.0-dev.2-Xbox360.zip
+python3 scripts/make_update_manifest.py build/Unofficial-JFin-360-0.16.0-dev.2-Xbox360.zip --output build/Unofficial-JFin-360-Update.json
 ```
 
 For an Official version, use a stable version such as 0.16.0 and --channel official. The compiler produces both the main app and the standalone helper. Packaging requires their matching hashes and the exact prepared source fingerprint. Update metadata is generated from the contents of the final ZIP, not hand-written checksums.

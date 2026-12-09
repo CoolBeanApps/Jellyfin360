@@ -6,7 +6,8 @@ import json
 from pathlib import Path
 import zipfile
 
-from build_native import source_fingerprint
+from build_native import BUILD_VARIANT, CLIENT_XEX, source_fingerprint
+from make_update_manifest import ARCHIVE_ROOT, PRODUCT
 
 
 def package(source, build, output):
@@ -14,7 +15,7 @@ def package(source, build, output):
     if (source / "xbmc360/jellyfin360/EmbeddedSkin.h").read_text() != generate(source):
         raise ValueError("Embedded player XML differs from the packaged skin. Regenerate and rebuild.")
     report_path = build / "build.json"
-    executable = build / "Jellyfin360-Direct.xex"
+    executable = build / CLIENT_XEX
     if not report_path.is_file() or not executable.is_file():
         raise ValueError("Native build is missing. No install package can be created.")
     report = json.loads(report_path.read_text())
@@ -24,7 +25,7 @@ def package(source, build, output):
             if report.get(key) != value:
                 raise ValueError("Dashboard artwork does not match the native build report")
     data = executable.read_bytes()
-    if report.get("variant") != "direct-jellyfin" or data[:4] != b"XEX2":
+    if report.get("variant") != BUILD_VARIANT or data[:4] != b"XEX2":
         raise ValueError("Expected this variant's native XEX build.")
     if report.get("xex_sha256") != hashlib.sha256(data).hexdigest():
         raise ValueError("Executable does not match its native build report.")
@@ -39,12 +40,12 @@ def package(source, build, output):
     if not version or channel not in {"official", "developer"} or report.get("updater_format") != 1:
         raise ValueError("Native build has no valid updater version/channel metadata.")
     output.parent.mkdir(parents=True, exist_ok=True)
-    prefix = "Jellyfin360-Direct/"
+    prefix = ARCHIVE_ROOT
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(prefix + "default.xex", data)
         archive.write(report_path, prefix + "build.json")
         archive.write(helper, prefix + "system/jf360-installer.bin")
-        info = {"product": "jellyfin360-direct-xbox360", "version": version,
+        info = {"product": PRODUCT, "version": version,
                 "channel": channel, "updater_format": 1}
         archive.writestr(prefix + "release-info.json", json.dumps(info, indent=2) + "\n")
         # Application::LoadSkin forces PM3.HD. Other upstream skins are never reachable.

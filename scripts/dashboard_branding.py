@@ -12,7 +12,7 @@ import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 TITLE_ID = 0x4A463336
-TITLE = "Unofficial JFIN 360"
+TITLE = "Jellyfin 360"
 ASSET = Path("media/branding/dashboard.spa")
 
 

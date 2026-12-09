@@ -7,9 +7,9 @@
 #include <vector>
 
 namespace JF360 { namespace Update {
-const char PRODUCT[] = "jellyfin360-direct-xbox360";
+const char PRODUCT[] = "jfin360-xbox360";
 const char REPOSITORY[] = "CoolBeanApps/Jellyfin360";
-const char MANIFEST_ASSET[] = "Jellyfin360-Direct-Update.json";
+const char MANIFEST_ASSET[] = "Unofficial-JFin-360-Update.json";
 const unsigned MAX_PACKAGE = 256U * 1024 * 1024;
 const unsigned MAX_UNPACKED = 512U * 1024 * 1024;
 const unsigned MAX_MANIFEST = 2U * 1024 * 1024;
@@ -45,7 +45,7 @@ struct File {
   File():size(0){}
 };
 struct Manifest {
-  std::string version, packageSha256;
+  std::string version, packageSha256, archiveRoot, product;
   Channel channel;
   unsigned packageSize, unpackedSize;
   std::vector<File> files;

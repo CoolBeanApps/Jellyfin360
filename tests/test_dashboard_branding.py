@@ -43,7 +43,7 @@ class DashboardBrandingTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from(">II", expected, 16), (size, size))
             self.assertLess(len(expected), 65536)
         for language in range(1, 13):
-            self.assertEqual(branding.title_from_spa(self.spa, language), "Unofficial JFIN 360")
+            self.assertEqual(branding.title_from_spa(self.spa, language), "Jellyfin 360")
         self.assertEqual(records[1, 0x58535443], struct.pack(">4sIII", b"XSTC", 1, 16, 1))
 
     def test_dashboard_thumbnails_keep_the_complete_approved_lockup(self):
@@ -54,6 +54,17 @@ class DashboardBrandingTests(unittest.TestCase):
                 expected = master.convert("RGBA").resize((size, size), Image.Resampling.LANCZOS)
                 with Image.open(R / f"media/branding/dashboard-{size}.png") as actual:
                     self.assertEqual(actual.convert("RGBA").tobytes(), expected.tobytes())
+
+    def test_dashboard_cover_has_a_portrait_and_an_aurora_boxart_slot(self):
+        from PIL import Image
+        assets = R / "media/branding"
+        with Image.open(assets / "dashboard-cover.png") as cover:
+            self.assertEqual(cover.width * 3, cover.height * 2)
+        asset = (assets / f"GC{branding.TITLE_ID:08X}.asset").read_bytes()
+        magic, version, size, slots = struct.unpack_from(">4sIII", asset)
+        self.assertEqual((magic, version, size, slots), (b"RXEA", 1, len(asset) - 2048, 1 << 2))
+        geometry = struct.unpack_from(">I", asset, 28 + 2 * 64 + 40)[0]
+        self.assertEqual(((geometry & 0x1FFF) + 1, (geometry >> 13) + 1), (900, 600))
 
     def test_resource_is_found_through_sdk_header_address_in_raw_and_basic_images(self):
         for basic in [False, True]:

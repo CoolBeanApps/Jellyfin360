@@ -1,27 +1,29 @@
-Unofficial Jellyfin 360 0.22.0-dev.2 (Developer)
+Unofficial JFin 360 0.23.0-dev.2 (Developer)
 
 INSTALL
-Extract the ZIP and copy the complete Jellyfin360-Direct folder to your Xbox storage.
+Extract the ZIP and copy the complete Unofficial JFin 360 folder to your Xbox storage.
 Launch default.xex. Keep skins, system, language, media and cacert.pem beside it.
-Preserve your existing login/settings and theme folder. No bridge or Windows .exe
-is needed. For an in-app update, select Developer in Settings > Connection & updates,
-check for updates, then confirm the download. The installer restarts the app.
+To upgrade, exit the app and copy the complete folder contents over your existing
+app files. This preserves your saved login, settings and theme. You can rename the
+app folder to Unofficial JFin 360 before scanning it in again. Apply this version
+by copying the files because earlier updaters use the previous package names.
+
+DASHBOARD COVER
+The executable's title is Jellyfin 360. The new portrait artwork is in
+media/branding/dashboard-cover.png for dashboards that accept a cover image.
+
+On Aurora, first scan the app to create its dashboard entry. The app's title ID
+is 4A463336. In Aurora's Data/GameData folder, find the 4A463336_XXXXXXXX folder
+for that entry. Keep a copy of its existing GC4A463336.asset if present, then
+copy media/branding/GC4A463336.asset into that entry folder. Restart Aurora to
+reload the cover. If the entry keeps a saved title, set it to Jellyfin 360.
 
 THIS UPDATE
-- New circular JFIN 360 logo embedded as the homebrew/dashboard title icon.
-- Dashboard name: Unofficial JFIN 360. Full PNG in media/branding/jfin360-logo.png.
-- If an old cached icon remains, refresh/rescan this app entry in your dashboard.
-- Source and release now come from main. Update channel remains Developer.
-- Episode detail artwork in the upper right, faded at the left and bottom.
-- Jellyfin title logos on home, details, player and artwork screensaver; text fallback.
-- Episode name below the player logo. Live TV station headers remain separate.
-- Soft season-browser edges; More like this matches the home movie poster shape.
-- Plain settings rows, no route into XBMC settings, and a corrected version footer.
-- XBMC screensaver Off, timeout 60 minutes, including existing saved profiles.
-  The app's own paused artwork screensaver remains available.
-- Video Chapters button removed; timeline markers and skip-intro data retained.
-  Audiobook chapters remain. Audio-track selection uses a waveform icon.
-- Retains prior resume, subtitles, Live TV, anonymous updates and FATX installer fixes.
+- In Settings > Playback, check each segment type you want to skip automatically.
+  Intro, recap, and outro timing comes from Jellyfin segments or named chapters.
+- With all three boxes checked and Autoplay next episode enabled, the next episode
+  starts at the terminal outro. Leave Prepare next episode on to buffer it ahead.
+- When a credit marker ends earlier, playback resumes after it for post-credit scenes.
 
 UPDATES AND RECOVERY
 Official selects stable releases only. Developer selects prereleases only.
@@ -34,12 +36,8 @@ installer restores managed files before loading the UI. A manual full-folder cop
 is available if the running updater cannot complete an installation.
 
 TEST STATUS
-Native PowerPC client and installer compile. Host API, media, navigation, updater,
-TLS and layout regressions pass. Isolated real Jellyfin tests verify chapters,
-embedded text captions, selected audio, frame-rate preservation, audiobook MP3 output,
-and Live TV favorites/search/guide/channel changes. Host FFmpeg decodes the outputs.
-No physical Xbox is attached. Visual rendering, controller feel, console A/V, FATX,
-USB speed, Xbox HTTPS and the installer relaunch still need console verification.
+The native build report accompanies default.xex. Dashboard rendering and playback
+timing still need physical Xbox 360 verification.
 
 STUCK ON THE PREVIOUS UPDATE
 Keep jf360-update and jellyfin360-update.log. The separate FATX recovery ZIP contains

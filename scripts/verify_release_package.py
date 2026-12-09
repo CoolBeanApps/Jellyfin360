@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tempfile
 import zipfile
+from make_update_manifest import ARCHIVE_ROOT
 
 
 def sha(data):
@@ -22,7 +23,7 @@ def verify(package, manifest, probe=None, previous=None, queued=False):
     assert sha(package.read_bytes()) == metadata['package_sha256']
     with zipfile.ZipFile(package) as archive:
         assert archive.testzip() is None, 'ZIP CRC error'
-        prefix = 'Jellyfin360-Direct/'
+        prefix = ARCHIVE_ROOT
         entries = {name[len(prefix):]: archive.read(name) for name in archive.namelist()
                    if name.startswith(prefix) and not name.endswith('/')}
     assert set(entries) == {item['path'] for item in metadata['files']}
@@ -61,7 +62,8 @@ def verify(package, manifest, probe=None, previous=None, queued=False):
             if previous:
                 with zipfile.ZipFile(previous) as old:
                     old.extractall(root)
-                root = root / 'Jellyfin360-Direct'
+                    previous_app = next(name for name in old.namelist() if name.count('/') == 1 and name.endswith('/default.xex'))
+                root = root / previous_app.split('/')[0]
             state = root / 'jf360-update'
             state.mkdir(parents=True, exist_ok=True)
             shutil.copy2(package, state / 'package.zip')

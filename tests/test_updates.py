@@ -117,6 +117,13 @@ class UpdateTests(unittest.TestCase):
   rows=[release('9.0.0-dev.1',True),release('1.0.0'),release('8.0.0',False,True),release('0.99.0')]
   self.assertEqual(json.loads(self.probe('select','official',data=rows).stdout)['version'],'1.0.0')
   self.assertEqual(json.loads(self.probe('select','developer',data=rows).stdout)['version'],'9.0.0-dev.1')
+ def test_rebranded_release_assets_are_selected_as_a_pair(self):
+  new=release('9.0.0')
+  new['assets']=[asset('9.0.0','Unofficial-JFin-360-Update.json'),asset('9.0.0','Unofficial-JFin-360-9.0.0-Xbox360.zip')]
+  legacy=release('1.0.0')
+  self.assertEqual(json.loads(self.probe('select','official',data=[new,legacy]).stdout)['version'],'9.0.0')
+  new['assets'][0]=release('9.0.0')['assets'][0]
+  self.assertEqual(json.loads(self.probe('select','official',data=[new,legacy]).stdout)['version'],'1.0.0')
  def test_bad_or_incomplete_assets_never_selected(self):
   for change in ['bridge','missing','digest','url','prerelease','state','duplicate']:
    bad=release('9.0.0')
