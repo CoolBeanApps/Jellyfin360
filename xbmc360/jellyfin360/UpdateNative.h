@@ -16,6 +16,8 @@ bool SetUpdateChannel(Update::Channel channel,std::string& error);
 bool SetUpdateOptions(bool check,bool install,std::string& error);
 bool CheckUpdates(std::string& error);
 bool InstallUpdate(std::string& error);
+std::vector<std::string> PreviousUpdateVersions();
+bool InstallPreviousUpdate(const std::string& version,std::string& error);
 std::string TakeUpdateNotice();
 void CancelUpdate();
 void StopUpdates();

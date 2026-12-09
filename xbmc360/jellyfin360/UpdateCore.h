@@ -67,6 +67,7 @@ bool DeferredHelper(const std::string& s);
 std::string PackageName(const std::string& version);
 bool AllowedDownload(const std::string& url);
 bool AllowedApi(const std::string& url);
+void CollectReleases(const std::string& json, Channel channel, std::vector<Release>& releases);
 Release SelectRelease(const std::string& json, Channel channel, const Release& previous = Release());
 bool Available(const Release& release, const std::string& installedVersion, Channel installedChannel, bool manualSwitch);
 bool MayAutoInstall(const Release& release, const std::string& installedVersion, Channel installedChannel, const Settings& settings);

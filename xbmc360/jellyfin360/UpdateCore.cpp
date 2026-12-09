@@ -39,6 +39,12 @@ Asset ReadAsset(const Json& j,const std::string& prefix,unsigned limit) {
  std::string digest=Text(j,"digest");Need(digest.substr(0,7)=="sha256:","Release asset has no SHA-256 digest.");a.sha256=Lower(digest.substr(7));Need(ValidHash(a.sha256),"Invalid release asset digest.");
  Need(a.url==prefix+a.name && AllowedDownload(a.url),"Release asset has an unexpected download address.");return a;
 }
+bool ReleaseNewer(const Release& left, const Release& right) {
+ return Version::Parse(left.version).Compare(Version::Parse(right.version))>0;
+}
+bool SameReleaseVersion(const Release& left, const Release& right) {
+ return Version::Parse(left.version).Compare(Version::Parse(right.version))==0;
+}
 }
 const char* ChannelId(Channel c) {return c==Developer?"developer":"official";}
 const char* ChannelLabel(Channel c) {return c==Developer?"Developer":"Official";}
@@ -78,13 +84,12 @@ bool SafeManagedPath(const std::string& path) {
  const char* root[]={"default.xex","Jellyfin360-Direct.xex","Jellyfin360-Direct-Playback-Test.xex","Jellyfin360-Updater.xex","cacert.pem","CERTIFICATES-LICENSE.txt","COPYING","README.md","VALIDATION.md","INSTALL.txt","VERIFICATION.json","build.json","release-info.json"};
  for(size_t n=0;n<sizeof(root)/sizeof(root[0]);++n)if(path==root[n])return true;return false;
 }
-Release SelectRelease(const std::string& text,Channel channel,const Release& previous) {
- Json list=Json::Parse(text);Need(list.kind==Json::Array && list.array.size()<=100,"GitHub returned an invalid release list.");Release best=previous;
+void CollectReleases(const std::string& text, Channel channel, std::vector<Release>& releases) {
+ Json list=Json::Parse(text);Need(list.kind==Json::Array && list.array.size()<=100,"GitHub returned an invalid release list.");
  for(size_t i=0;i<list.array.size();++i){const Json& r=list.array[i];try{
   if(Flag(r,"draft")||Flag(r,"prerelease")!=(channel==Developer))continue;
   std::string version=Text(r,"tag_name");if(!version.empty()&&version[0]=='v')version.erase(0,1);Version v=Version::Parse(version);
   if((!v.pre.empty())!=(channel==Developer))continue;
-  if(best.valid && v.Compare(Version::Parse(best.version))<=0)continue;
   Release candidate;candidate.channel=channel;candidate.version=version;candidate.id=r["id"].Text();Need(Numeric(candidate.id),"Invalid release identity.");candidate.notes=r["body"].Text();if(candidate.notes.size()>4000)candidate.notes.resize(4000);
   const Json& assets=r["assets"];Need(assets.kind==Json::Array && assets.array.size()<=100,"Invalid release assets.");
   std::string prefix="https://github.com/CoolBeanApps/Jellyfin360/releases/download/"+EscapeTag(Text(r,"tag_name"))+"/";
@@ -100,9 +105,16 @@ Release SelectRelease(const std::string& text,Channel channel,const Release& pre
    if(target){Need(target->name.empty(),"Duplicate update asset.");*target=ReadAsset(a,prefix,limit);}
   }
   if(candidate.manifest.name.empty()||candidate.package.name.empty())candidate=legacy;
-  if(!candidate.manifest.name.empty()&&!candidate.package.name.empty()){candidate.valid=true;best=candidate;}
+  if(!candidate.manifest.name.empty()&&!candidate.package.name.empty()){candidate.valid=true;releases.push_back(candidate);}
  }catch(const std::exception&){/* An unrelated or incomplete release cannot become an app update. */}}
- return best;
+ std::stable_sort(releases.begin(),releases.end(),ReleaseNewer);
+ releases.erase(std::unique(releases.begin(),releases.end(),SameReleaseVersion),releases.end());
+}
+Release SelectRelease(const std::string& text,Channel channel,const Release& previous) {
+ std::vector<Release> releases;
+ CollectReleases(text,channel,releases);
+ if(releases.empty()||(previous.valid&&!ReleaseNewer(releases.front(),previous)))return previous;
+ return releases.front();
 }
 Manifest Manifest::Parse(const std::string& text,const Release* expected) {
  Need(text.size()<=MAX_MANIFEST,"Update manifest is too large.");Json j=Json::Parse(text);Need(j.kind==Json::Object,"Invalid update manifest.");

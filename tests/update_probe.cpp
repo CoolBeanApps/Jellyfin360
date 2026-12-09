@@ -19,6 +19,20 @@ int main(int argc,char** argv){try{
  else if(cmd=="storage-path"){Store store(".");std::cout<<store.Full(argv[2]);}
  else if(cmd=="path"){std::cout<<(SafeManagedPath(argv[2])?"yes":"no");}
  else if(cmd=="select"){Release r=SelectRelease(Input(),ParseChannel(argv[2]));Json j(Json::Object);j["valid"]=Json::Bool(r.valid);j["version"]=Json(r.version);j["channel"]=Json(ChannelId(r.channel));std::cout<<j.Dump();}
+ else if(cmd=="catalog"){
+  Channel channel=ParseChannel(argv[2]);
+  Json pages=Json::Parse(Input());
+  std::vector<Release> releases;
+  for(size_t i=0;i<pages.array.size();++i)CollectReleases(pages.array[i].Dump(),channel,releases);
+  Json rows(Json::Array);
+  for(size_t i=0;i<releases.size();++i){
+   Json row(Json::Object);
+   row["version"]=Json(releases[i].version);
+   row["package"]=Json(releases[i].package.name);
+   rows.array.push_back(row);
+  }
+  std::cout<<rows.Dump();
+ }
  else if(cmd=="policy"){Json p=Json::Parse(Input());Settings s=Settings::Parse(p["settings"].Dump());Release r=SelectRelease(p["releases"].Dump(),s.channel);Json out(Json::Object);out["available"]=Json::Bool(Available(r,p["installed"].Text(),ParseChannel(p["installed_channel"].Text()),p["manual"].True()));out["automatic"]=Json::Bool(MayAutoInstall(r,p["installed"].Text(),ParseChannel(p["installed_channel"].Text()),s));std::cout<<out.Dump();}
  else if(cmd=="manifest"){Manifest m=Manifest::Parse(Input());std::cout<<m.version;}
  else if(cmd=="settings"){Settings s=Settings::Parse(Input());std::cout<<s.Dump();}

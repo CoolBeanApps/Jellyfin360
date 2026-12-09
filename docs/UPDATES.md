@@ -24,6 +24,12 @@ The selected channel and automatic checks preference are saved in jellyfin360-up
 
 Automatic check failures stay in the update status and do not block Jellyfin login or playback. A background check never downloads or stages a package. A release is announced once, and manual download retry is available after a failure. Cancellation is checked during download and at the ready-to-launch boundary. Once the standalone installer starts, keep the console powered on until installation or recovery completes.
 
+## Previous versions
+
+Check for updates, then open **Previous versions** to select and confirm an older release in the selected channel. Only releases with validated update assets and the TLS updater introduced in 0.18.0-dev.1 are listed. The same installer verifies and swaps managed app files while keeping saved connection, settings, and theme files.
+
+When returning from 0.22.0-dev.2, install 0.23.0-dev.3 from the Developer channel first. Check for updates again to get the current build.
+
 ## Faster preparation in 0.20
 
 Only PM3.HD, the skin forced by the app, is packaged. The unused Confluence,
