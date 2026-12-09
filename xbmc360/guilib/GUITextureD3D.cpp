@@ -362,9 +362,9 @@ bool CGUITextureD3D::CaptureBackdrop(bool season) {
  loadingCaptured=GetTickCount();return true;
 }
 
-bool CGUITextureD3D::RenderLoadingBackdrop(){return RenderBackdrop(false);}
+bool CGUITextureD3D::RenderLoadingBackdrop(bool sharp){return RenderBackdrop(false,sharp);}
 bool CGUITextureD3D::RenderSeasonBackdrop(){return RenderBackdrop(true);}
-bool CGUITextureD3D::RenderBackdrop(bool season) {
+bool CGUITextureD3D::RenderBackdrop(bool season,bool sharp) {
  IDirect3DTexture9* frame=season?seasonFrame:loadingFrame;unsigned int width=season?seasonWidth:loadingWidth,height=season?seasonHeight:loadingHeight;
  LPDIRECT3DDEVICE9 device=g_graphicsContext.Get3DDevice();
  if(!device||!frame||loadingShaderFailed)return false;
@@ -396,7 +396,8 @@ bool CGUITextureD3D::RenderBackdrop(bool season) {
  device->SetSamplerState(0,D3DSAMP_MINFILTER,D3DTEXF_LINEAR);
  device->SetSamplerState(0,D3DSAMP_MAGFILTER,D3DTEXF_LINEAR);
  device->SetVertexDeclaration(s_pVertexDecl);device->SetVertexShader(loadingVertex);device->SetPixelShader(loadingPixel);
- float radius=season?14.0f:6.0f;float step[4]={radius/width,radius/height,season?0.30f:0.52f,0};
+ float radius=sharp?0.0f:season?14.0f:6.0f;
+ float step[4]={radius/width,radius/height,sharp?1.0f:season?0.30f:0.52f,0};
  device->SetPixelShaderConstantF(11,step,1);
  device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP,2,vertices,sizeof(D3DCUSTOMVERTEX));
  device->SetTexture(0,NULL);device->SetRenderState(D3DRS_SCISSORTESTENABLE,scissor);

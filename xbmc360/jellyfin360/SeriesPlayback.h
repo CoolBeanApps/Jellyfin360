@@ -6,6 +6,22 @@ struct MediaSegment {
  std::string type;double start,end;
  MediaSegment():start(0),end(0){}
 };
+// Advance only through contiguous marked openings. A gap can contain story content.
+inline double AfterSkippedOpening(const std::vector<MediaSegment>& segments,double at,
+                                  double duration,bool intros,bool recaps) {
+ for(size_t pass=0;pass<segments.size();++pass){
+  double next=at;
+  for(size_t n=0;n<segments.size();++n){
+   const MediaSegment& segment=segments[n];
+   bool enabled=(intros&&segment.type=="intro")||(recaps&&segment.type=="recap");
+   if(enabled&&segment.start>=0&&segment.start<=at+.001&&segment.end>next&&
+      segment.end<=604800&&(duration<=0||segment.end<duration))next=segment.end;
+  }
+  if(next==at)break;
+  at=next;
+ }
+ return at;
+}
 class EpisodeAutoplay {
  std::string m_item,m_next;std::vector<MediaSegment> m_segments;double m_duration;
  bool m_cancelled,m_armed,m_fired,m_clock;unsigned int m_last,m_elapsed;

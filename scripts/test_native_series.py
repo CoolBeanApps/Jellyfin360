@@ -23,6 +23,7 @@ void CancelRelatedDiscovery(){}void CancelCaptionLoad(){}void CancelLiveMetadata
 #include "jellyfin360/Protocol.h"
 #include "jellyfin360/PlaybackFeedback.h"
 #include "jellyfin360/PlaybackTimeline.h"
+bool NextPreloadReady(const std::string&){return false;}
 #define _snprintf snprintf
 typedef unsigned int DWORD;typedef long LONG;
 volatile LONG mainVideoOwner=0,pendingLiveReturn=0;std::vector<std::string> liveChannels;std::string liveScope;unsigned int liveChannelsAt=0;

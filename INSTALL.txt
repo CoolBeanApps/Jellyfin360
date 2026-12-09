@@ -1,4 +1,4 @@
-Unofficial JFin 360 0.23.0-dev.4 (Developer)
+Unofficial JFin 360 0.23.0-dev.5 (Developer)
 
 INSTALL
 Extract the ZIP and copy the complete Unofficial JFin 360 folder to your Xbox storage.
@@ -27,9 +27,12 @@ THIS UPDATE
 - A failed sign-in returns to the connection screen. Diagnostic logs record the
   network error and how far failed Jellyfin transfers got.
 - In Settings > Playback, check each segment type you want to skip automatically.
-  Intro, recap, and outro timing comes from Jellyfin segments or named chapters.
+  Intro, recap, and outro timing comes from Jellyfin segments or named chapters
+  on the episode or its media source.
 - With all three boxes checked and Autoplay next episode enabled, the next episode
-  starts at the terminal outro. Leave Prepare next episode on to buffer it ahead.
+  can start at the terminal outro. Leave Prepare next episode on to buffer past
+  any contiguous opening recap and intro. A ready handoff keeps the last frame
+  on screen during a short decoder startup.
 - When a credit marker ends earlier, playback resumes after it for post-credit scenes.
 
 UPDATES AND RECOVERY

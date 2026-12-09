@@ -14,7 +14,7 @@ public:
 	static void AllocateShared(LPDIRECT3DDEVICE9 pDevice);
 	static void FreeShared();
     static bool CaptureLoadingBackdrop();
-    static bool RenderLoadingBackdrop();
+    static bool RenderLoadingBackdrop(bool sharp = false);
     static bool CaptureSeasonBackdrop();
     static bool RenderSeasonBackdrop();
 
@@ -28,7 +28,7 @@ protected:
 
 private:
     static bool CaptureBackdrop(bool season);
-    static bool RenderBackdrop(bool season);
+    static bool RenderBackdrop(bool season, bool sharp = false);
 	struct D3DCUSTOMVERTEX
 	{
 		float   Position[3];

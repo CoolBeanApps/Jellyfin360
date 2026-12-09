@@ -1,6 +1,7 @@
 // Copyright 2026 Cool Bean Apps. GPL-2.0-or-later.
 #pragma once
 #include "DirectJson.h"
+#include "SeriesPlayback.h"
 #include <ctime>
 #include <set>
 
@@ -56,12 +57,13 @@ class DirectClient {
   std::string Artwork(const Json &item, const std::string &shape);
   std::string TitleLogo(const Json &item);
   std::string Home();
-  std::string Details(const std::string &id, bool channel = false);
+  std::string Details(const std::string &id, bool channel = false,
+                      std::vector<MediaSegment>* preloadSegments = NULL);
   std::string Related(const std::string &id);
   std::string LiveChannels(const std::string &route);
   void Release(Session &session);
   void ReleaseLiveSessions(const std::string &session = "");
-  std::string Prepare(const std::string &route);
+  std::string Prepare(const std::string &route, bool freshItem = true);
   std::string PrepareNext(const std::string &route);
   std::string Queue(const std::string &route);
   std::string Captions(const std::string &route);
