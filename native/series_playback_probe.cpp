@@ -29,6 +29,15 @@ int main(){
  assert(!p.Update(1200,true,true,200,true)&&!p.Counting());
  assert(p.Update(1200,false,true,300,true)&&!p.Counting());
  assert(!p.Update(1201,false,true,400,true)); // queue the handoff once, without a countdown
+ segments.back().end=1255;
+ p.Clear();p.Begin("padded","next",1260,segments);
+ assert(!p.PreloadDue(1154)&&p.PreloadDue(1155));
+ assert(p.TerminalOutro(1256)&&p.Update(1200,false,true,300,true));
+ segments.back().followedByChapter=true;
+ p.Clear();p.Begin("short-stinger","next",1260,segments);
+ assert(!p.TerminalOutro(1200)&&!p.PreloadDue(1155)&&p.PreloadDue(1215));
+ segments.back().followedByChapter=false;
+ segments.back().end=1260;
  p.Clear();p.Begin("unknown","next",100,std::vector<MediaSegment>());assert(!p.PreloadDue(54)&&p.PreloadDue(55)&&!p.PreloadDue(100));
  segments.insert(segments.begin(),marker("recap",0,30));
  SegmentSkipper skip;

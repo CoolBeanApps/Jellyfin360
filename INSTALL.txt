@@ -1,4 +1,4 @@
-Unofficial JFin 360 0.23.0-dev.5 (Developer)
+Unofficial JFin 360 0.23.0-dev.6 (Developer)
 
 INSTALL
 Extract the ZIP and copy the complete Unofficial JFin 360 folder to your Xbox storage.
@@ -33,7 +33,10 @@ THIS UPDATE
   can start at the terminal outro. Leave Prepare next episode on to buffer past
   any contiguous opening recap and intro. A ready handoff keeps the last frame
   on screen during a short decoder startup.
-- When a credit marker ends earlier, playback resumes after it for post-credit scenes.
+- An outro can lead directly to the next episode when only a few unmarked seconds
+  remain. The player still resumes after credits when a later chapter is marked.
+- Recap chapter matching recognizes labels such as numbered "Last time on" chapters.
+  The playback log records whether the episode had a recap marker.
 
 UPDATES AND RECOVERY
 Official selects stable releases only. Developer selects prereleases only.

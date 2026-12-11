@@ -514,7 +514,22 @@ void MergeMediaMetadata(const TiXmlElement* r,Detail& v){
  if(v.subIds.empty()){v.subIds.push_back(-1);v.subLabels.push_back("Off");v.subText.push_back(false);}
  const TiXmlElement* chapters=r->FirstChildElement("chapters");if(chapters&&chapters->FirstChildElement("chapter")){v.chapters.clear();v.chapterNames.clear();for(const TiXmlElement* e=chapters->FirstChildElement("chapter");e&&v.chapters.size()<256;e=e->NextSiblingElement("chapter")){double at=atof(e->Attribute("start")?e->Attribute("start"):"-1");if(at>=0&&(v.duration<=0||at<v.duration)&&(v.chapters.empty()||at>v.chapters.back())){v.chapters.push_back(at);v.chapterNames.push_back(e->Attribute("name")?e->Attribute("name"):"Chapter");}}}
 }
-bool ReadDetail(const std::string& id,Detail& out,bool channel=false){WatchScope();TiXmlDocument d;std::string error;if(!PreparedNextDetails(id,d)&&!JF360::Request(std::string(channel?"/v1/channel.xml?id=":"/v1/details.xml?id=")+JF360::Encode(id),d,error)){JF360::NoticeUI(error,"A debug log is kept beside default.xex.");return false;}const TiXmlElement* r=d.RootElement();if(!r||std::string(r->Value())!="details"){JF360::NoticeUI("Could not read title details.");return false;}Detail v;v.id=T(r,"id");v.type=T(r,"type");v.book=v.type=="AudioBook"||T(r,"audiobook")=="true";if(v.book)v.type="Audio";v.title=T(r,"title");v.channelName=T(r,"channelname");v.channelNumber=T(r,"channelnumber");v.channelLogo=T(r,"channellogo");v.plot=T(r,"plot");v.poster=T(r,"poster");v.backdrop=T(r,"backdrop");v.logo=T(r,"logo");v.detailArt=T(r,"detailart");v.next=T(r,"next");v.duration=atof(T(r,"duration").c_str());if(v.duration<=0)v.duration=atof(T(r,"runtime").c_str())*60;v.resume=atof(T(r,"resume").c_str())/10000000.0;v.credits=T(r,"credits");v.artist=T(r,"artist");v.album=T(r,"album");v.rating=T(r,"rating");v.series=T(r,"series");v.seriesId=T(r,"seriesid");v.seasonId=T(r,"seasonid");v.continueId=T(r,"continueid");v.continueTitle=T(r,"continuetitle");if(v.type=="Series"&&!v.continueId.empty())v.resume=atof(T(r,"continueresume").c_str())/10000000.0;v.episodeHeader=v.type=="Episode"?std::string("S")+T(r,"season")+" : E"+T(r,"episode")+"  "+T(r,"episodetitle"):"";v.meta=T(r,"year")+"   "+T(r,"rating");if(atoi(T(r,"runtime").c_str())>0)v.meta+="   "+T(r,"runtime")+" min";v.meta+="   "+T(r,"genres");if(!T(r,"score").empty())v.meta+="   Rating "+T(r,"score");MergeMediaMetadata(r,v);const TiXmlElement* segments=r->FirstChildElement("segments");for(const TiXmlElement* e=segments?segments->FirstChildElement("segment"):NULL;e&&v.segments.size()<32;e=e->NextSiblingElement("segment")){JF360::MediaSegment marker;marker.type=e->Attribute("type")?e->Attribute("type"):"";marker.start=atof(e->Attribute("start")?e->Attribute("start"):"-1");marker.end=atof(e->Attribute("end")?e->Attribute("end"):"-1");if((marker.type=="intro"||marker.type=="outro"||marker.type=="recap")&&marker.start>=0&&marker.end>marker.start)v.segments.push_back(marker);}if(v.type=="Series"){std::map<std::string,Detail>::const_iterator recent=watchedEpisodes.find(v.id);if(recent!=watchedEpisodes.end()&&(recent->second.duration<=0||recent->second.resume<recent->second.duration-1)&&(DWORD)(GetTickCount()-watchedAt[v.id])<60000){v.continueId=recent->second.id;v.continueTitle=recent->second.title;v.resume=recent->second.resume;}}else if(v.type=="Episode"){std::map<std::string,Detail>::const_iterator recent=watchedEpisodes.find(v.seriesId);if(recent!=watchedEpisodes.end()&&recent->second.id==v.id&&(DWORD)(GetTickCount()-watchedAt[v.seriesId])<60000)v.resume=recent->second.resume;}std::map<std::string,Detail>::const_iterator local=watchedItems.find(v.id);if(local!=watchedItems.end()&&(DWORD)(GetTickCount()-watchedItemAt[v.id])<60000){const Detail& latest=local->second;v.resume=latest.duration>0&&latest.resume>=latest.duration-1?0:latest.resume;}out=v;return !v.id.empty();}
+bool ReadDetail(const std::string& id,Detail& out,bool channel=false){WatchScope();TiXmlDocument d;std::string error;if(!PreparedNextDetails(id,d)&&!JF360::Request(std::string(channel?"/v1/channel.xml?id=":"/v1/details.xml?id=")+JF360::Encode(id),d,error)){JF360::NoticeUI(error,"A debug log is kept beside default.xex.");return false;}const TiXmlElement* r=d.RootElement();if(!r||std::string(r->Value())!="details"){JF360::NoticeUI("Could not read title details.");return false;}Detail v;v.id=T(r,"id");v.type=T(r,"type");v.book=v.type=="AudioBook"||T(r,"audiobook")=="true";if(v.book)v.type="Audio";v.title=T(r,"title");v.channelName=T(r,"channelname");v.channelNumber=T(r,"channelnumber");v.channelLogo=T(r,"channellogo");v.plot=T(r,"plot");v.poster=T(r,"poster");v.backdrop=T(r,"backdrop");v.logo=T(r,"logo");v.detailArt=T(r,"detailart");v.next=T(r,"next");v.duration=atof(T(r,"duration").c_str());if(v.duration<=0)v.duration=atof(T(r,"runtime").c_str())*60;v.resume=atof(T(r,"resume").c_str())/10000000.0;v.credits=T(r,"credits");v.artist=T(r,"artist");v.album=T(r,"album");v.rating=T(r,"rating");v.series=T(r,"series");v.seriesId=T(r,"seriesid");v.seasonId=T(r,"seasonid");v.continueId=T(r,"continueid");v.continueTitle=T(r,"continuetitle");if(v.type=="Series"&&!v.continueId.empty())v.resume=atof(T(r,"continueresume").c_str())/10000000.0;v.episodeHeader=v.type=="Episode"?std::string("S")+T(r,"season")+" : E"+T(r,"episode")+"  "+T(r,"episodetitle"):"";v.meta=T(r,"year")+"   "+T(r,"rating");if(atoi(T(r,"runtime").c_str())>0)v.meta+="   "+T(r,"runtime")+" min";v.meta+="   "+T(r,"genres");if(!T(r,"score").empty())v.meta+="   Rating "+T(r,"score");MergeMediaMetadata(r,v);
+ const TiXmlElement* segments=r->FirstChildElement("segments");
+ for(const TiXmlElement* e=segments?segments->FirstChildElement("segment"):NULL;e&&v.segments.size()<32;e=e->NextSiblingElement("segment")){
+  JF360::MediaSegment marker;
+  const char* type=e->Attribute("type");
+  const char* start=e->Attribute("start");
+  const char* end=e->Attribute("end");
+  const char* following=e->Attribute("followingchapter");
+  marker.type=type?type:"";
+  marker.start=start?atof(start):-1;
+  marker.end=end?atof(end):-1;
+  marker.followedByChapter=following&&std::string(following)=="true";
+  if((marker.type=="intro"||marker.type=="outro"||marker.type=="recap")&&marker.start>=0&&marker.end>marker.start)
+   v.segments.push_back(marker);
+ }
+ if(v.type=="Series"){std::map<std::string,Detail>::const_iterator recent=watchedEpisodes.find(v.id);if(recent!=watchedEpisodes.end()&&(recent->second.duration<=0||recent->second.resume<recent->second.duration-1)&&(DWORD)(GetTickCount()-watchedAt[v.id])<60000){v.continueId=recent->second.id;v.continueTitle=recent->second.title;v.resume=recent->second.resume;}}else if(v.type=="Episode"){std::map<std::string,Detail>::const_iterator recent=watchedEpisodes.find(v.seriesId);if(recent!=watchedEpisodes.end()&&recent->second.id==v.id&&(DWORD)(GetTickCount()-watchedAt[v.seriesId])<60000)v.resume=recent->second.resume;}std::map<std::string,Detail>::const_iterator local=watchedItems.find(v.id);if(local!=watchedItems.end()&&(DWORD)(GetTickCount()-watchedItemAt[v.id])<60000){const Detail& latest=local->second;v.resume=latest.duration>0&&latest.resume>=latest.duration-1?0:latest.resume;}out=v;return !v.id.empty();}
 void PresentVideo(){
  if(!active||changing||JF360::IsBusy()||playing.type=="Audio"||!g_application.IsPlayingVideo())return;
  if(!videoStartPending&&g_windowManager.GetActiveWindow()!=WINDOW_HOME)return;
@@ -541,6 +556,13 @@ void Play(const Detail& item,double seconds,const std::string& quality,int subti
  std::string route="/v1/prepare.xml?id="+JF360::Encode(requested.id)+"&quality="+q+"&start="+start+"&subtitle="+sub+"&audio="+audioTrack;
  TiXmlDocument doc;std::string error;JF360::CaptureLog(2,("Prepare playback: "+requested.title+" quality="+q+" position="+Clock(seconds)).c_str());
  bool preloaded=TakeNextPreparation(requested.id,q,seconds,serverSubtitle,selectedAudio,doc);CancelNextPreload();
+ if(requested.type=="Episode"&&requested.id!=playing.id){
+  bool hasRecap=false;
+  for(size_t n=0;n<requested.segments.size();++n){
+   if(requested.segments[n].type=="recap"){hasRecap=true;break;}
+  }
+  JF360::CaptureLog(2,hasRecap?"Episode metadata contains a recap marker":"Episode metadata has no recap marker");
+ }
  if(!preloaded&&!JF360::Request(route,doc,error)){if(wasLive){g_application.StopPlaying();InterlockedExchange(&mainVideoOwner,0);}changing=false;videoTransition=false;UpdatePosition();JF360::NoticeUI(error,"See jellyfin360.log in the app folder.");return;}
  const TiXmlElement* root=doc.RootElement();std::string stream=T(root,"url");JF360::Config config;JF360::Connection(config);
  if(!JF360::SameServer(config.server,stream)||!JF360::IsMediaPath(stream)){if(requested.type=="TvChannel")JF360::ReleaseLiveSession(T(root,"session"));changing=false;videoTransition=false;UpdatePosition();JF360::NoticeUI("Jellyfin returned an invalid playback address.");return;}
@@ -683,7 +705,10 @@ void Next(bool autoplay=false){
  if(playing.type=="TvChannel"){SwitchLiveChannel(1);return;}
  if(playing.type=="Audio"){AdvanceMusic(false);return;}
  if(playing.next.empty()){JF360::NoticeUI("No next episode is available for this title.");return;}
- bool keepVideo=autoplay&&((active&&episodeAutoplay.TerminalOutro(Position()))||NextPreloadReady(playing.next));
+ bool atCredits=active&&episodeAutoplay.TerminalOutro(Position());
+ bool prepared=NextPreloadReady(playing.next);
+ bool keepVideo=(autoplay&&atCredits)||prepared;
+ if(atCredits)JF360::CaptureLog(2,prepared?"Credits handoff using prepared next episode":"Credits handoff opening next episode on demand");
  Detail next;if(ReadDetail(playing.next,next))Play(next,0,prefs.quality,-1,keepVideo);
 }
 void StopPlayback(){CancelNextPreload();segmentSkipper.Clear();InterlockedExchange(&pendingSegmentSkip,0);CancelCaptionLoad();CancelLiveMetadata();if(playing.type=="TvChannel")JF360::ReleaseLiveSession(playSession);InterlockedExchange(&pendingLiveReturn,0);videoStartPending=false;RememberEpisode();ReturnToEpisode();InterlockedExchange(&pendingNext,0);InterlockedExchange(&pendingEpisodeNext,0);InterlockedExchange(&pendingEpisodeReturn,0);episodeAutoplay.Clear();musicOpen=false;active=false;ratingUntil=0;seekFeedback.Clear();UpdatePosition();g_application.StopPlaying();InterlockedExchange(&mainVideoOwner,0);}
@@ -980,12 +1005,17 @@ void UpdatePlaybackUI(){
  bool skipAll=prefs.autoSkipIntro&&prefs.autoSkipRecap&&prefs.autoSkipOutro;
  if(video){
   bool terminalNext=episodeAutoplay.TerminalOutro(at)&&!playing.next.empty()&&prefs.autoplayEpisodes;
-  double target=segmentSkipper.Update(playing.id,playing.segments,at,held,prefs.autoSkipIntro,prefs.autoSkipRecap,prefs.autoSkipOutro&&!terminalNext);
-  if(target>0){pendingSegmentEnd=target;pendingSegmentSession=playSession;pendingSegmentType=segmentSkipper.Kind();InterlockedExchange(&pendingSegmentSkip,1);}
   // Let the current episode keep playing if the next stream is still preparing.
   // An error or end of file can still use the ordinary transition.
   bool waitForNext=skipAll&&terminalNext&&NextPreloadPending(playing.next);
-  if(episodeAutoplay.Update(at,held||waitForNext,creditsAutoplay,GetTickCount(),skipAll)){pendingEpisodeItem=playing.id;InterlockedExchange(&pendingEpisodeNext,1);}
+  if(episodeAutoplay.Update(at,held||waitForNext,creditsAutoplay,GetTickCount(),skipAll)){
+   InterlockedExchange(&pendingSegmentSkip,0);
+   pendingEpisodeItem=playing.id;
+   InterlockedExchange(&pendingEpisodeNext,1);
+  }else if(!terminalNext||!creditsAutoplay){
+   double target=segmentSkipper.Update(playing.id,playing.segments,at,held,prefs.autoSkipIntro,prefs.autoSkipRecap,prefs.autoSkipOutro);
+   if(target>0){pendingSegmentEnd=target;pendingSegmentSession=playSession;pendingSegmentType=segmentSkipper.Kind();InterlockedExchange(&pendingSegmentSkip,1);}
+  }
  }else if(changing||busy)episodeAutoplay.Update(at,true,creditsAutoplay,GetTickCount(),skipAll);
  CGUIWindowHome* home=HomeWindow();if(home){
   double recap=episodeAutoplay.SegmentEnd("recap",at),intro=episodeAutoplay.SegmentEnd("intro",at),outro=episodeAutoplay.SegmentEnd("outro",at);

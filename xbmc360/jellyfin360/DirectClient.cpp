@@ -863,13 +863,23 @@ bool ChapterPhrase(const std::string& label,const std::string& phrase) {
          (label.size()==phrase.size()||std::string(" \t:.-(").find(label[phrase.size()])!=std::string::npos);
 }
 
-std::string ChapterSegmentType(std::string name) {
+std::string ChapterLabel(const std::string& name) {
   const size_t first=name.find_first_not_of(" \t\r\n"),last=name.find_last_not_of(" \t\r\n");
   if(first==std::string::npos)return "";
-  name=Lower(name.substr(first,last-first+1));
+  std::string label=Lower(name.substr(first,last-first+1));
+  const size_t digits=label.find_first_not_of("0123456789");
+  if(digits!=0&&digits!=std::string::npos&&std::string(" \t.:-)").find(label[digits])!=std::string::npos){
+    const size_t title=label.find_first_not_of(" \t.:-)",digits);
+    if(title!=std::string::npos)label.erase(0,title);
+  }
+  return label;
+}
+
+std::string ChapterSegmentType(const std::string& label) {
+  const std::string name=ChapterLabel(label);
   if(ChapterPhrase(name,"recap")||ChapterPhrase(name,"episode recap")||
      ChapterPhrase(name,"previously on")||name=="previously"||name=="previously..."||
-     ChapterPhrase(name,"the story so far"))return "recap";
+     ChapterPhrase(name,"the story so far")||ChapterPhrase(name,"last time on"))return "recap";
   if(ChapterPhrase(name,"intro")||name=="introduction"||name=="opening credits")return "intro";
   if(name=="credits"||name=="end credits"||name=="closing credits"||ChapterPhrase(name,"outro"))return "outro";
   return "";
@@ -896,10 +906,23 @@ void AddChapterSegments(const std::vector<Json>& chapters,double runtime,
     if(type.empty()||marked.count(type))continue;
     const double begin=chapters[n]["StartPositionTicks"].Numeric(-1)/10000000.0;
     // Only closing credits can use the episode's end as the next chapter boundary.
-    const double end=n+1<chapters.size()?chapters[n+1]["StartPositionTicks"].Numeric(-1)/10000000.0:
-                     type=="outro"?runtime:-1;
+    double end=type=="outro"?runtime:-1;
+    for(size_t next=n+1;next<chapters.size();++next){
+      const double boundary=chapters[next]["StartPositionTicks"].Numeric(-1)/10000000.0;
+      if(boundary>begin){end=boundary;break;}
+    }
     if(AddMediaSegment(segments,type,begin,end,runtime))marked.insert(type);
   }
+}
+
+bool ChapterFollowsCredits(const std::vector<Json>& chapters,double end,double runtime) {
+  for(size_t n=0;n<chapters.size();++n){
+    const double at=chapters[n]["StartPositionTicks"].Numeric(-1)/10000000.0;
+    if(at<end-.001||at>=runtime)continue;
+    const std::string name=ChapterLabel(chapters[n]["Name"].Text());
+    if(name!="end"&&name!="end of episode"&&ChapterSegmentType(name)!="outro")return true;
+  }
+  return false;
 }
 }
 std::string DirectClient::Details(const std::string &id, bool channel,std::vector<MediaSegment>* preloadSegments) {
@@ -969,8 +992,14 @@ std::string DirectClient::Details(const std::string &id, bool channel,std::vecto
   AddChapterSegments(item["Chapters"].array,runtime,marked,segments);
   if(&metadataSource!=&i)AddChapterSegments(metadataSource["Chapters"].array,runtime,marked,segments);
   for(size_t n=0;n<segments.size();++n){
-    const MediaSegment& marker=segments[n];
-    out+="<segment type=\""+marker.type+"\" start=\""+Decimal(marker.start)+"\" end=\""+Decimal(marker.end)+"\"/>";
+    MediaSegment& marker=segments[n];
+    if(marker.type=="outro"&&marker.end<runtime){
+      marker.followedByChapter=ChapterFollowsCredits(i["Chapters"].array,marker.end,runtime)||
+                               (&metadataSource!=&i&&ChapterFollowsCredits(metadataSource["Chapters"].array,marker.end,runtime));
+    }
+    out+="<segment type=\""+marker.type+"\" start=\""+Decimal(marker.start)+"\" end=\""+Decimal(marker.end)+"\"";
+    if(marker.followedByChapter)out+=" followingchapter=\"true\"";
+    out+="/>";
   }
   if(preloadSegments)preloadSegments->swap(segments);
   return out+"</segments>"+TrackXml(metadataSource)+"</details>";
