@@ -531,6 +531,11 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
                 dict(Name="Post-Credits Scene",StartPositionTicks=900000000)]
             segments=self.request("/v1/details.xml?id=e1").findall("segments/segment")
             self.assertEqual([(s.get("type"),float(s.get("end"))) for s in segments],[("intro",30.0),("outro",90.0)])
+            self.assertEqual(segments[-1].get("followingchapter"),"true")
+            Fixture.markers=[dict(Type="Outro",StartTicks=600000000,EndTicks=900000000)]
+            segments=self.request("/v1/details.xml?id=e1").findall("segments/segment")
+            self.assertEqual(segments[0].get("followingchapter"),"true")
+            Fixture.markers=[]
             del Fixture.episodes[0]["Chapters"][2]
             segments=self.request("/v1/details.xml?id=e1").findall("segments/segment")
             self.assertEqual([s.get("type") for s in segments],["intro"])
@@ -543,7 +548,8 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
             episode = Fixture.episodes[0]
             episode["Chapters"] = [dict(Name="Chapter 1", StartPositionTicks=0)]
             source = dict(Id="fixture-source", Chapters=[
-                dict(Name="  Episode recap: last week", StartPositionTicks=0),
+                dict(Name="  01 - Last time on", StartPositionTicks=0),
+                dict(Name="Chapter 1", StartPositionTicks=0),
                 dict(Name="Main story", StartPositionTicks=250000000),
             ])
             episode["MediaSources"] = [source]

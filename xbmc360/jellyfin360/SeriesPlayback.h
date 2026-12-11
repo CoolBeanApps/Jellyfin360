@@ -4,7 +4,8 @@
 namespace JF360 {
 struct MediaSegment {
  std::string type;double start,end;
- MediaSegment():start(0),end(0){}
+ bool followedByChapter;
+ MediaSegment():start(0),end(0),followedByChapter(false){}
 };
 // Advance only through contiguous marked openings. A gap can contain story content.
 inline double AfterSkippedOpening(const std::vector<MediaSegment>& segments,double at,
@@ -26,7 +27,10 @@ class EpisodeAutoplay {
  std::string m_item,m_next;std::vector<MediaSegment> m_segments;double m_duration;
  bool m_cancelled,m_armed,m_fired,m_clock;unsigned int m_last,m_elapsed;
  bool EndsEpisode(const MediaSegment& segment)const {
-  return segment.type=="outro"&&m_duration>0&&segment.end>=m_duration-2;
+  // Some credits markers stop before a few seconds of unmarked padding.
+  const double maximumTrailingPadding=8;
+  return segment.type=="outro"&&!segment.followedByChapter&&segment.start<m_duration&&
+         m_duration>0&&segment.end>=m_duration-maximumTrailingPadding;
  }
 public:
  EpisodeAutoplay():m_duration(0),m_cancelled(false),m_armed(false),m_fired(false),m_clock(false),m_last(0),m_elapsed(0){}
@@ -39,7 +43,7 @@ public:
  bool TerminalOutro(double at)const {
   for(size_t n=0;n<m_segments.size();++n){
    const MediaSegment& segment=m_segments[n];
-   if(EndsEpisode(segment)&&at>=segment.start&&at<segment.end)return true;
+   if(EndsEpisode(segment)&&at>=segment.start&&at<m_duration)return true;
   }
   return false;
  }

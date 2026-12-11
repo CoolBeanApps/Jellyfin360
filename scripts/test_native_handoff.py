@@ -128,13 +128,17 @@ int main(){
  assert(g_application.opened.size()==1&&playBase==50&&autoSeeks==0&&JF360::requests.empty()&&preparedFinished==1&&quietOpens==1);
  assert(!quietEpisodeHandoff&&!heldEpisodeFrame);
  reset();d.id="episode";d.type="Episode";d.next="next";d.duration=1260;d.segments.clear();
- JF360::MediaSegment outro;outro.type="outro";outro.start=1200;outro.end=1260;d.segments.push_back(outro);
+ JF360::MediaSegment outro;outro.type="outro";outro.start=1200;outro.end=1255;d.segments.push_back(outro);
  prefs.autoSkipIntro=prefs.autoSkipRecap=prefs.autoSkipOutro=true;Play(d,1199,"480p",-1);
  JF360::UpdatePlaybackUI();assert(!pendingEpisodeNext&&automaticHandoffs==0);
  playBase=1200;g_application.player.buffering=true;JF360::UpdatePlaybackUI();assert(!pendingEpisodeNext);
- g_application.player.buffering=false;preloadPending=true;JF360::UpdatePlaybackUI();assert(!pendingEpisodeNext);
- preloadPending=false;JF360::UpdatePlaybackUI();assert(pendingEpisodeNext&&!home.flags["jf.autoplayvisible"]);
- JF360::CheckPlaybackError();JF360::UpdatePlaybackUI();JF360::CheckPlaybackError();assert(automaticHandoffs==1);
+ g_application.player.buffering=false;preloadPending=true;JF360::UpdatePlaybackUI();assert(!pendingEpisodeNext&&!pendingSegmentSkip);
+ preloadPending=false;JF360::UpdatePlaybackUI();assert(pendingEpisodeNext&&!pendingSegmentSkip&&!home.flags["jf.autoplayvisible"]);
+ JF360::CheckPlaybackError();JF360::UpdatePlaybackUI();JF360::CheckPlaybackError();assert(automaticHandoffs==1&&autoSeeks==0);
+ reset();d.segments.back().followedByChapter=true;
+ prefs.autoSkipIntro=prefs.autoSkipRecap=prefs.autoSkipOutro=true;Play(d,1200,"480p",-1);
+ JF360::UpdatePlaybackUI();assert(!pendingEpisodeNext&&pendingSegmentSkip);
+ JF360::CheckPlaybackError();assert(automaticHandoffs==1&&autoSeeks==1&&sought==1255);
  std::cout<<"Production cold start/fullscreen/pause/Play/PlaybackEnded/CheckPlaybackError passed: bounded retry, same resume point, video/audio separation, original fallback, decoder failure, intentional stop, metadata failure and existing no-StopPlaying handoff. Xbox decoder/output not simulated.\n";
 }
 '''
