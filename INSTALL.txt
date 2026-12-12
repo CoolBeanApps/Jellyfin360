@@ -1,4 +1,4 @@
-Unofficial JFin 360 0.23.0-dev.8 (Developer)
+Unofficial JFin 360 0.23.0-dev.9 (Developer)
 
 INSTALL
 Extract the ZIP and copy the complete Unofficial JFin 360 folder to your Xbox storage.
@@ -19,6 +19,12 @@ copy media/branding/GC4A463336.asset into that entry folder. Restart Aurora to
 reload the cover. If the entry keeps a saved title, set it to Jellyfin 360.
 
 THIS UPDATE
+- Settings > Controls & diagnostics > Report a bug generates a QR code for
+  Cool Bean Apps. Submit written details on your phone and send diagnostics
+  from your Xbox. The website joins them by report ID in either order.
+- The console shares a technical summary by default. A short list of known
+  diagnostic events is optional. The USB diagnostic export is still available.
+- Each report link is private and expires 24 hours after its first submission.
 - The expanded sidebar now highlights the whole focused row, including the
   text for Home, Search, Server, Settings and Exit app.
 - Open Settings > Connection & updates > Application updates, check for updates,
