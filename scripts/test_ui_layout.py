@@ -14,6 +14,31 @@ def label(g,name):return g.find('control[label="$INFO[Window(Home).Property(jf.%
 fonts={f.findtext('name'):int(f.findtext('size')) for f in E.parse(K/'Fonts.xml').find('fontset').findall('font')}
 ttf=K/'fonts/LiberationSans-Regular.ttf';face=TTFont(ttf);head=face['head'];em=head.unitsPerEm
 def native_cell(size):return (head.yMax-head.yMin)*size//em
+
+def luminance(argb):
+    rgb = (int(argb[i:i+2], 16) / 255 for i in (2, 4, 6))
+    linear = (value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+              for value in rgb)
+    return sum(weight * value for weight, value in zip((0.2126, 0.7152, 0.0722), linear))
+
+with Image.open(K/'media'/'jf-button-focus.png') as focus_texture:
+    assert focus_texture.convert('RGBA').getpixel((focus_texture.width//2, focus_texture.height//2))[3] == 255
+rail_controls = c(90).findall("control")
+for control_id, caption in enumerate(("Home", "Search", "Server", "Settings", "Exit app"), 101):
+    button = c(control_id)
+    text = next(control for control in rail_controls if control.findtext("label") == caption)
+    focus = next((control for control in rail_controls
+                  if control.findtext("visible") == f"Control.HasFocus({control_id})"
+                  and control.findtext("texture") == "jf-button-focus.png"), None)
+    bx, by, bw, bh = box(button)
+    tx, ty, tw, th = box(text)
+    assert focus is not None, f"{caption} has no row highlight (button ends at x={bx+bw:g}, label starts at x={tx:g})"
+    fx, fy, fw, fh = box(focus)
+    assert fx <= bx and fx + fw >= tx + tw and (fy, fh) == (by, bh)
+    assert fy <= ty and fy + fh >= ty + th
+    assert rail_controls.index(focus) < rail_controls.index(button) < rail_controls.index(text)
+    tint = focus.find("texture").get("colordiffuse")
+    assert tint.startswith('ff') and (luminance(text.findtext("textcolor")) + 0.05) / (luminance(tint) + 0.05) >= 4.5
 hero=c(1191);title=label(hero,'herotitle');plot=label(hero,'heroplot');meta=label(hero,'herometa')
 assert bottom(title)<=box(plot)[1] and bottom(plot)+8<=box(meta)[1]
 assert c(1201) is None and c(1202) is None
@@ -73,4 +98,4 @@ report={'client_version':'0.11.0','hero_actions_to_shelf_gap_px':40,'home_descri
         'timeline_y_px':565,'timeline_height_px':6,'timeline_knob_center_y_px':568,'dpad_skip_seconds':10,
         'seek_feedback_ms':500,'rating_fill_alpha':153/255,'native_gpu_tested':False}
 if a.report:a.report.write_text(json.dumps(report,indent=2)+'\n')
-print('UI layout checks passed: hero gap, complete detail actions, font cells, all artwork focus rings/aspect ratios, search geometry and digit labels, equal-size progress textures, native right-aligned duration, rating slide/fade and 10-second D-pad mapping.')
+print('UI layout checks passed: sidebar row focus, hero gap, complete detail actions, font cells, all artwork focus rings/aspect ratios, search geometry and digit labels, equal-size progress textures, native right-aligned duration, rating slide/fade and 10-second D-pad mapping.')

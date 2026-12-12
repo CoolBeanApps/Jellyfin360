@@ -1,4 +1,4 @@
-Unofficial JFin 360 0.23.0-dev.6 (Developer)
+Unofficial JFin 360 0.23.0-dev.8 (Developer)
 
 INSTALL
 Extract the ZIP and copy the complete Unofficial JFin 360 folder to your Xbox storage.
@@ -19,6 +19,8 @@ copy media/branding/GC4A463336.asset into that entry folder. Restart Aurora to
 reload the cover. If the entry keeps a saved title, set it to Jellyfin 360.
 
 THIS UPDATE
+- The expanded sidebar now highlights the whole focused row, including the
+  text for Home, Search, Server, Settings and Exit app.
 - Open Settings > Connection & updates > Application updates, check for updates,
   then choose Previous versions to install an older release in your channel.
   To test Jellyfin sign-in on the earlier build, choose 0.22.0-dev.2.

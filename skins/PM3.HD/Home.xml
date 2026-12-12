@@ -4729,6 +4729,14 @@
         <animation effect="fade" start="0" end="100" time="220">Visible</animation>
         <animation effect="fade" start="100" end="0" time="220">Hidden</animation>
       </control>
+      <control type="image">
+        <posx>20</posx>
+        <posy>172</posy>
+        <width>304</width>
+        <height>50</height>
+        <visible>Control.HasFocus(101)</visible>
+        <texture border="9" colordiffuse="ff365a78">jf-button-focus.png</texture>
+      </control>
       <control type="button" id="101">
         <posx>20</posx>
         <posy>172</posy>
@@ -4744,7 +4752,7 @@
         <onright>601</onright>
         <onup>105</onup>
         <ondown>102</ondown>
-        <texturefocus>jf-nav-focus.png</texturefocus>
+        <texturefocus border="6">jf-transparent.png</texturefocus>
         <texturenofocus border="6">jf-transparent.png</texturenofocus>
       </control>
       <control type="image">
@@ -4777,6 +4785,14 @@
         <visible>Control.HasFocus(101) | [!StringCompare(Window(Home).Property(jf.rail),1) + StringCompare(Window(Home).Property(jf.mode),home)]</visible>
         <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texture>
       </control>
+      <control type="image">
+        <posx>20</posx>
+        <posy>236</posy>
+        <width>304</width>
+        <height>50</height>
+        <visible>Control.HasFocus(102)</visible>
+        <texture border="9" colordiffuse="ff365a78">jf-button-focus.png</texture>
+      </control>
       <control type="button" id="102">
         <posx>20</posx>
         <posy>236</posy>
@@ -4792,7 +4808,7 @@
         <onright>601</onright>
         <onup>101</onup>
         <ondown>103</ondown>
-        <texturefocus>jf-nav-focus.png</texturefocus>
+        <texturefocus border="6">jf-transparent.png</texturefocus>
         <texturenofocus border="6">jf-transparent.png</texturenofocus>
       </control>
       <control type="image">
@@ -4825,6 +4841,14 @@
         <visible>Control.HasFocus(102) | [!StringCompare(Window(Home).Property(jf.rail),1) + StringCompare(Window(Home).Property(jf.mode),search)]</visible>
         <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texture>
       </control>
+      <control type="image">
+        <posx>20</posx>
+        <posy>300</posy>
+        <width>304</width>
+        <height>50</height>
+        <visible>Control.HasFocus(103)</visible>
+        <texture border="9" colordiffuse="ff365a78">jf-button-focus.png</texture>
+      </control>
       <control type="button" id="103">
         <posx>20</posx>
         <posy>300</posy>
@@ -4840,7 +4864,7 @@
         <onright>601</onright>
         <onup>102</onup>
         <ondown>104</ondown>
-        <texturefocus>jf-nav-focus.png</texturefocus>
+        <texturefocus border="6">jf-transparent.png</texturefocus>
         <texturenofocus border="6">jf-transparent.png</texturenofocus>
       </control>
       <control type="image">
@@ -4873,6 +4897,14 @@
         <visible>Control.HasFocus(103) | [!StringCompare(Window(Home).Property(jf.rail),1) + StringCompare(Window(Home).Property(jf.mode),connect)]</visible>
         <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texture>
       </control>
+      <control type="image">
+        <posx>20</posx>
+        <posy>364</posy>
+        <width>304</width>
+        <height>50</height>
+        <visible>Control.HasFocus(104)</visible>
+        <texture border="9" colordiffuse="ff365a78">jf-button-focus.png</texture>
+      </control>
       <control type="button" id="104">
         <posx>20</posx>
         <posy>364</posy>
@@ -4888,7 +4920,7 @@
         <onright>601</onright>
         <onup>103</onup>
         <ondown>105</ondown>
-        <texturefocus>jf-nav-focus.png</texturefocus>
+        <texturefocus border="6">jf-transparent.png</texturefocus>
         <texturenofocus border="6">jf-transparent.png</texturenofocus>
       </control>
       <control type="image">
@@ -4921,6 +4953,14 @@
         <visible>Control.HasFocus(104) | [!StringCompare(Window(Home).Property(jf.rail),1) + StringCompare(Window(Home).Property(jf.mode),settings)]</visible>
         <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texture>
       </control>
+      <control type="image">
+        <posx>20</posx>
+        <posy>428</posy>
+        <width>304</width>
+        <height>50</height>
+        <visible>Control.HasFocus(105)</visible>
+        <texture border="9" colordiffuse="ff365a78">jf-button-focus.png</texture>
+      </control>
       <control type="button" id="105">
         <posx>20</posx>
         <posy>428</posy>
@@ -4936,7 +4976,7 @@
         <onright>601</onright>
         <onup>104</onup>
         <ondown>101</ondown>
-        <texturefocus>jf-nav-focus.png</texturefocus>
+        <texturefocus border="6">jf-transparent.png</texturefocus>
         <texturenofocus border="6">jf-transparent.png</texturenofocus>
       </control>
       <control type="image">
