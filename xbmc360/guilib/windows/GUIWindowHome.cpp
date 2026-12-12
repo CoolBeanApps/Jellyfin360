@@ -10,6 +10,7 @@ extern "C" DWORD __stdcall XexGetModuleHandle(const char* name,HANDLE* module);
 #include "jellyfin360/UpdateNative.h"
 #include "jellyfin360/Version.h"
 #include "jellyfin360/Diagnostics.h"
+#include "jellyfin360/BugReport.h"
 #include "jellyfin360/PlaybackQuality.h"
 #include "jellyfin360/VideoMetrics.h"
 #include "jellyfin360/PlaybackTimeline.h"
@@ -107,6 +108,221 @@ struct Preferences {
   std::string values[]={quality,accent,captionSize,captionStyle,minutes,loadingStatus?"true":"false",debugOverlay?"true":"false",introEnabled?"true":"false",savedBridge,savedName,savedArtwork,musicView,selector,musicRepeat==2?"2":musicRepeat==1?"1":"0",musicShuffle?"true":"false",stickDeadzone==35?"35":stickDeadzone==45?"45":stickDeadzone==65?"65":stickDeadzone==75?"75":"55",autoplayEpisodes?"true":"false",liveFavorites?"true":"false",captionColor,captionFont,autoSkipIntro?"true":"false",autoSkipRecap?"true":"false",autoSkipOutro?"true":"false",preloadEpisodes?"true":"false"};
   for(size_t i=0;i<sizeof(names)/sizeof(names[0]);i++){TiXmlElement* e=new TiXmlElement(names[i]);e->LinkEndChild(new TiXmlText(values[i].c_str()));r->LinkEndChild(e);}if(!d.SaveFile("D:\\jellyfin360-settings.xml"))JF360::NoticeUI("Could not save preferences.","Check that the app folder is writable.");Apply();}
 } prefs;
+const int BUG_REPORT_WINDOW = 13711;
+const char BUG_REPORT_QR[] = "D:\\jfin360-report-qr.png";
+
+class BugReportDialog : public CGUIDialog {
+  struct Job {
+    JF360::BugReport::Operation operation;
+    JF360::BugReport::Report report;
+    std::string text;
+    JF360::BugReport::Response response;
+    volatile LONG cancel, done;
+    Job(JF360::BugReport::Operation type, const JF360::BugReport::Report& report)
+      :operation(type),report(report),cancel(0),done(0){}
+    static DWORD WINAPI Run(LPVOID opaque) {
+      Job& job = *static_cast<Job*>(opaque);
+      try { job.response=JF360::BugReport::Request(job.operation,job.report,job.text,&job.cancel); }
+      catch (const std::exception&) { job.response.error="Could not complete the bug report request."; }
+      InterlockedExchange(&job.done,1);
+      return 0;
+    }
+  };
+
+  Job* m_job;
+  HANDLE m_thread;
+  JF360::BugReport::Report m_report;
+  std::string m_text;
+  DWORD m_pollAt, m_retryAt;
+  bool m_summary, m_excerpt, m_closing, m_blocked, m_phoneSaved, m_txtSaved;
+
+  bool CanSend() const {
+    return !m_report.id.empty() && !m_txtSaved && !m_blocked && !m_closing && !m_retryAt;
+  }
+  void RefreshControls() {
+    const bool uploading=m_job && m_job->operation==JF360::BugReport::UploadDiagnostics;
+    const bool canEdit=CanSend() && m_text.empty();
+    const int controls[]={11,12,13,14};
+    const bool enabled[]={canEdit,canEdit,CanSend()&&!m_job,!uploading&&!m_closing};
+    for (size_t n=0; n<sizeof(controls)/sizeof(controls[0]); ++n) {
+      CGUIControl* control=const_cast<CGUIControl*>(GetControl(controls[n]));
+      if (control) control->SetEnabled(enabled[n]);
+    }
+    Prop("jf.bugsummary",m_summary?"Technical summary: On":"Technical summary: Off");
+    Prop("jf.bugexcerpt",m_excerpt?"Recent diagnostic events: On":"Recent diagnostic events: Off");
+    Prop("jf.bugsend",m_text.empty()?"Send Xbox diagnostics":"Retry Xbox upload");
+    Prop("jf.bugclose",m_txtSaved?"Done":"Close");
+    Prop("jf.bugphone",m_phoneSaved?"Phone description saved":"Phone description awaiting submission");
+    Prop("jf.bugxbox",m_txtSaved?"Xbox diagnostics saved":"Xbox diagnostics ready to send");
+  }
+  void ClearQr() {
+    Prop("jf.bugqr","");
+    Prop("jf.bugcode","");
+    DeleteFileA(BUG_REPORT_QR);
+  }
+  bool ShowQr() {
+    try {
+      const std::string png=JF360::BugReport::QrPng(m_report);
+      if (png.empty()) return false;
+      FILE* file=std::fopen(BUG_REPORT_QR,"wb");
+      if (!file) return false;
+      bool saved=std::fwrite(png.data(),1,png.size(),file)==png.size();
+      if (std::fclose(file)!=0) saved=false;
+      if (!saved) { DeleteFileA(BUG_REPORT_QR); return false; }
+      Prop("jf.bugcode",m_report.id);
+      Prop("jf.bugqr",BUG_REPORT_QR);
+      return true;
+    }catch(const std::exception&) {
+      DeleteFileA(BUG_REPORT_QR);
+      return false;
+    }
+  }
+  std::string DiagnosticText() const {
+    std::string text="Unofficial JFin 360 diagnostic report\n\n";
+    text+="App version: " JF360_VERSION "\n";
+    text+="Report date (UTC): "+m_report.date+"\n";
+    if (m_summary) {
+      text+="Configured quality: "+prefs.quality+"\n";
+      text+=std::string("Update channel: ")+JF360::Update::ChannelId(JF360::GetUpdateView().settings.channel)+"\n";
+      text+="Previous session: "+JF360::BugReport::PreviousSessionState("D:\\jellyfin360-last-session.txt")+"\n";
+    }
+    if (m_excerpt) {
+      const std::string events=JF360::BugReport::SafeLogExcerpt("D:\\jellyfin360.log");
+      text+="\nRecent diagnostic events\n";
+      text+=events.empty()?"No matching diagnostic events.\n":events;
+    }
+    return text;
+  }
+  void Start(JF360::BugReport::Operation operation) {
+    if (m_job) return;
+    m_job=new Job(operation,m_report);
+    if (operation==JF360::BugReport::UploadDiagnostics) {
+      if (m_text.empty()) m_text=DiagnosticText();
+      m_job->text=m_text;  // Retry the same ID, date, and bytes.
+      Prop("jf.bugstatus","Sending Xbox diagnostics...");
+    }
+    m_thread=CreateThread(NULL,128*1024,Job::Run,m_job,0,NULL);
+    if (!m_thread) {
+      delete m_job;
+      m_job=NULL;
+      m_pollAt=GetTickCount()+5000;
+      Prop("jf.bugstatus","Could not start the report request.");
+    }
+    RefreshControls();
+  }
+  void Complete() {
+    WaitForSingleObject(m_thread,INFINITE);
+    CloseHandle(m_thread);
+    m_thread=NULL;
+    const bool upload=m_job->operation==JF360::BugReport::UploadDiagnostics;
+    const JF360::BugReport::Response response=m_job->response;
+    delete m_job;
+    m_job=NULL;
+    if (m_closing) { Close(); return; }
+
+    const DWORD now=GetTickCount();
+    const DWORD delay=response.httpStatus==429?(response.retryAfterSeconds?response.retryAfterSeconds:10)*1000:5000;
+    m_pollAt=now+delay;
+    if (response.httpStatus==410) {
+      m_blocked=true;
+      m_report=JF360::BugReport::Report();
+      ClearQr();
+      Prop("jf.bugstatus",response.error);
+    }else if (response.error.empty()) {
+      const bool firstUpload=!m_txtSaved && response.txtSaved;
+      m_phoneSaved=response.detailsSaved;
+      m_txtSaved=response.txtSaved;
+      if (m_phoneSaved && m_txtSaved)
+        Prop("jf.bugstatus","Your written report and Xbox diagnostics were saved together.");
+      else if (firstUpload)
+        Prop("jf.bugstatus","Xbox diagnostics received. You can still scan to add your written report.");
+      if (firstUpload) {
+        SET_CONTROL_FOCUS(14,0);
+      }
+    }else if (upload) {
+      if (response.httpStatus==429) m_retryAt=now+delay;
+      if (response.httpStatus==409) m_blocked=true;
+      Prop("jf.bugstatus",response.error);
+    }
+    RefreshControls();
+  }
+public:
+  BugReportDialog():CGUIDialog(BUG_REPORT_WINDOW,"JellyfinBugReport.xml"),m_job(NULL),m_thread(NULL),
+    m_pollAt(0),m_retryAt(0),m_summary(true),m_excerpt(false),m_closing(false),m_blocked(false),
+    m_phoneSaved(false),m_txtSaved(false){}
+  ~BugReportDialog() {
+    if (m_thread) {
+      InterlockedExchange(&m_job->cancel,1);
+      WaitForSingleObject(m_thread,INFINITE);
+      CloseHandle(m_thread);
+      delete m_job;
+    }
+  }
+  virtual bool OnBack(int) {
+    if (m_job) {
+      if (m_job->operation==JF360::BugReport::UploadDiagnostics) return true;
+      m_closing=true;
+      InterlockedExchange(&m_job->cancel,1);
+      Prop("jf.bugstatus","Closing report...");
+      RefreshControls();
+    }else {
+      m_closing=true;
+      Close();
+    }
+    return true;
+  }
+  virtual bool OnMessage(CGUIMessage& message) {
+    if (message.GetMessage()==GUI_MSG_WINDOW_INIT) {
+      const bool handled=CGUIDialog::OnMessage(message);
+      if (!GetControl(14)) return handled;
+      m_closing=m_excerpt=m_blocked=m_phoneSaved=m_txtSaved=false;
+      m_summary=true;
+      m_text.clear();
+      m_retryAt=0;
+      ClearQr();
+      m_report=JF360::BugReport::NewReport();
+      if (!m_report.id.empty() && ShowQr()) {
+        Prop("jf.bugstatus","Scan the QR code to add your written report.");
+      }else {
+        m_report=JF360::BugReport::Report();
+        Prop("jf.bugstatus","Could not create a report QR code. Check that app storage is writable.");
+      }
+      m_pollAt=GetTickCount()+5000;
+      RefreshControls();
+      return handled;
+    }
+    if (message.GetMessage()==GUI_MSG_WINDOW_DEINIT) ClearQr();
+    if (message.GetMessage()==GUI_MSG_CLICKED) {
+      const int id=message.GetSenderId();
+      if (id==14) return OnBack(0);
+      if (CanSend()) {
+        if (id==11 && m_text.empty()) m_summary=!m_summary;
+        if (id==12 && m_text.empty()) m_excerpt=!m_excerpt;
+        if (id==13 && !m_job) Start(JF360::BugReport::UploadDiagnostics);
+        RefreshControls();
+      }
+      return true;
+    }
+    return CGUIDialog::OnMessage(message);
+  }
+  virtual void FrameMove() {
+    CGUIDialog::FrameMove();
+    if (m_job && InterlockedCompareExchange(&m_job->done,0,0)) Complete();
+    const DWORD now=GetTickCount();
+    if (m_retryAt && (LONG)(now-m_retryAt)>=0) {
+      m_retryAt=0;
+      RefreshControls();
+    }
+    if (!m_job && !m_report.id.empty() && !m_closing && !(m_phoneSaved&&m_txtSaved) &&
+        (LONG)(now-m_pollAt)>=0) Start(JF360::BugReport::CheckReport);
+  }
+};
+
+void OpenBugReport() {
+  if (!g_windowManager.GetWindow(BUG_REPORT_WINDOW)) g_windowManager.Add(new BugReportDialog());
+  ((CGUIDialog*)g_windowManager.GetWindow(BUG_REPORT_WINDOW))->DoModal();
+}
+
 std::string liveSearch,liveView="channels";
 std::string LivePath(){return std::string("jellyfin://livetv/?favorites=")+(prefs.liveFavorites?"true":"false")+"&view="+liveView+"&term="+JF360::Encode(liveSearch);}
 
@@ -953,9 +1169,9 @@ void LogoSetting(){
  FILE* flag=fopen("D:\\theme\\logo.enabled","wb");bool saved=false;if(flag){saved=fputc(choice==1?'1':choice==2?'3':'2',flag)!=EOF;if(fclose(flag))saved=false;}
  if(!saved){JF360::NoticeUI("Could not save the logo preference.");return;}prefs.Apply();JF360::NoticeUI("App logo saved.","The startup logo changes on the next launch.");
 }
-const int settingsOrder[]={1401,1416,1422,1407,1410,1411,1412,1415,1402,1408,1418,1423,1424,1425,1426,1409,1420,1406,1419,1417,1413,1414,1404,1421};
+const int settingsOrder[]={1401,1416,1422,1407,1410,1411,1412,1415,1402,1408,1418,1423,1424,1425,1426,1409,1420,1406,1419,1417,1413,1414,1427,1404,1421};
 const int settingsCategoryFirst[]={1401,1402,1409,1420,1406,1417};
-int SettingsCategory(int id){if(id==1402||id==1408||id==1418||(id>=1423&&id<=1426))return 1;if(id==1409)return 2;if(id==1420)return 3;if(id==1406||id==1419)return 4;if(id==1417||id==1413||id==1414||id==1404||id==1421)return 5;return 0;}
+int SettingsCategory(int id){if(id==1402||id==1408||id==1418||(id>=1423&&id<=1426))return 1;if(id==1409)return 2;if(id==1420)return 3;if(id==1406||id==1419)return 4;if(id==1417||id==1413||id==1414||id==1427||id==1404||id==1421)return 5;return 0;}
 
 void Populate(const std::vector<JF360::Item>& data,CFileItemList* list){list->Clear();for(size_t i=0;i<data.size();i++){const JF360::Item& a=data[i];CFileItemPtr p(new CFileItem(a.label.c_str()));p->SetPath(a.path.c_str());p->SetThumbnailImage(a.thumb.c_str());p->m_bIsFolder=a.folder;p->SetProperty("jf.id",a.id.c_str());p->SetProperty("jf.type",a.type.c_str());p->SetProperty("jf.backdrop",a.backdrop.c_str());p->SetProperty("jf.logo",a.logo.c_str());p->SetProperty("jf.plot",a.plot.c_str());p->SetProperty("jf.resume",atof(a.resume.c_str())/10000000.0);p->SetProperty("jf.meta",(std::string(atoi(a.runtime.c_str())>0?a.runtime+" min   ":"")+a.rating+"   "+a.genres).c_str());p->SetProperty("jf.credits",a.credits.c_str());if(a.type=="TvChannel"){p->SetLabel2(a.plot.c_str());p->SetProperty("jf.tvnext",a.credits.c_str());}p->SetProperty("jf.series",a.series.c_str());p->SetProperty("jf.seriesid",a.seriesId.c_str());if(a.type=="Audio")p->SetProperty("jf.meta",(a.artist+(a.album.empty()?"":"  -  "+a.album)).c_str());p->GetVideoInfoTag()->m_strTitle=a.title.c_str();list->Add(p);}}
 bool ParseList(const TiXmlElement* root,CFileItemList* list){JF360::Config c;if(!JF360::Connection(c))return false;TiXmlPrinter p;root->Accept(&p);std::vector<JF360::Item> entries;std::string error;if(!JF360::ParseDirectory(p.CStr(),c,entries,error)){JF360::NoticeUI(error);return false;}Populate(entries,list);return true;}
@@ -1085,7 +1301,7 @@ void ShutdownDiagnostics(){ShutdownNextPreload();if(playing.type=="TvChannel"){C
 CGUIWindowHome::CGUIWindowHome():CGUIWindow(WINDOW_HOME,"Home.xml"),m_settingsCategory(0),m_started(false),m_browserId(610),m_pendingFocus(0),m_homeFocus(601),m_backdropDue(0),m_creditLine(0),m_episodeDue(0){m_loadOnDemand=false;for(int i=0;i<5;i++)m_rows[i]=new CFileItemList();m_browser=new CFileItemList();m_seasons=new CFileItemList();m_people=new CFileItemList();m_similar=new CFileItemList();}
 CGUIWindowHome::~CGUIWindowHome(){ShutdownNextPreload();CancelSearch();if(logoThread){InterlockedExchange(&logoJob->cancel,1);WaitForSingleObject(logoThread,INFINITE);CloseHandle(logoThread);delete logoJob;}if(episodeJob){InterlockedExchange(&episodeJob->cancel,1);WaitForSingleObject(episodeThread,INFINITE);CloseHandle(episodeThread);delete episodeJob;episodeJob=NULL;}if(relatedJob){InterlockedExchange(&relatedJob->cancel,1);WaitForSingleObject(relatedThread,INFINITE);CloseHandle(relatedThread);delete relatedJob;relatedJob=NULL;}if(brandingThread){InterlockedExchange(&brandingJob->cancel,1);WaitForSingleObject(brandingThread,INFINITE);CloseHandle(brandingThread);delete brandingJob;}for(int i=0;i<5;i++)delete m_rows[i];delete m_browser;delete m_seasons;delete m_people;delete m_similar;}
 void CGUIWindowHome::Mode(const char* mode,int focus){if(std::string(mode)!="seasons"&&episodeJob)InterlockedExchange(&episodeJob->cancel,1);m_mode=mode;SetProperty("jf.mode",mode);m_focusPath.clear();m_pendingBackdrop.clear();m_backdropDue=0;SetProperty("jf.herochanging",false);m_pendingFocus=focus;}
-void CGUIWindowHome::OnInitWindow(){CGUIWindow::OnInitWindow();if(!m_started){m_started=true;prefs.Load();JF360::InitializeUpdates();Prop("jf.reportsetting","Export diagnostics to USB...");try{JF360::Update::Store storage("D:\\");JF360::BeginDiagnosticSession(storage);}catch(const std::exception& e){JF360::CaptureLog(3,e.what());}JF360::CaptureLog(2,JF360_APP_NAME " " JF360_VERSION " started");HANDLE module=NULL;const char* names[]={"Jellyfin360-Direct-Playback-Test.xex","Jellyfin360-Direct.xex","default.xex"};for(int n=0;n<3;n++)if(XexGetModuleHandle(names[n],&module)==0&&module){JF360::CaptureLog(2,(std::string("Loaded executable module: ")+names[n]).c_str());localVideoTestPending=n==0;break;}Connect();Sound("startup.wav");}else{prefs.Apply();RefreshPlaybackReturn();}}
+void CGUIWindowHome::OnInitWindow(){CGUIWindow::OnInitWindow();if(!m_started){m_started=true;DeleteFileA(BUG_REPORT_QR);prefs.Load();JF360::InitializeUpdates();Prop("jf.reportsetting","Export diagnostics to USB...");try{JF360::Update::Store storage("D:\\");JF360::BeginDiagnosticSession(storage);}catch(const std::exception& e){JF360::CaptureLog(3,e.what());}JF360::CaptureLog(2,JF360_APP_NAME " " JF360_VERSION " started");HANDLE module=NULL;const char* names[]={"Jellyfin360-Direct-Playback-Test.xex","Jellyfin360-Direct.xex","default.xex"};for(int n=0;n<3;n++)if(XexGetModuleHandle(names[n],&module)==0&&module){JF360::CaptureLog(2,(std::string("Loaded executable module: ")+names[n]).c_str());localVideoTestPending=n==0;break;}Connect();Sound("startup.wav");}else{prefs.Apply();RefreshPlaybackReturn();}}
 void CGUIWindowHome::Connect(){JF360::Config c;bool saved=JF360::Connection(c);bool known=saved&&prefs.savedBridge==c.server+"|"+c.userId;
  SetProperty("jf.server",known&&!prefs.savedName.empty()?prefs.savedName.c_str():JF360_APP_NAME);SetProperty("jf.savedlabel",known&&!prefs.savedName.empty()?(std::string("Continue on ")+prefs.savedName).c_str():"Continue on saved server");
  SetProperty("jf.preview","");
@@ -1310,6 +1526,7 @@ bool CGUIWindowHome::OnMessage(CGUIMessage& msg){if(msg.GetMessage()==GUI_MSG_CL
  if(id>=1440&&id<=1445){SelectSettings(id-1440);return true;}
  if(id>=1423&&id<=1426){if(id==1423)prefs.autoSkipIntro=!prefs.autoSkipIntro;if(id==1424)prefs.autoSkipRecap=!prefs.autoSkipRecap;if(id==1425){prefs.autoSkipOutro=!prefs.autoSkipOutro;InterlockedExchange(&pendingEpisodeNext,0);}if(id==1426)prefs.preloadEpisodes=!prefs.preloadEpisodes;segmentSkipper.Clear();InterlockedExchange(&pendingSegmentSkip,0);prefs.Save();CancelNextPreload();return true;}
  if(id==1422){LogoSetting();return true;}
+ if(id==1427){OpenBugReport();return true;}
  if(id==1421){localVideoTestPending=true;return true;}
  if(id==1420){prefs.liveFavorites=!prefs.liveFavorites;prefs.Save();liveChannelsAt=0;return true;}
  if(id>=620&&id<=623){if(id==620)liveView="channels";else if(id==621)liveView="guide";else if(id==622){prefs.liveFavorites=!prefs.liveFavorites;prefs.Save();liveChannelsAt=0;}else {CStdString term=liveSearch.c_str();if(!CGUIDialogKeyboard::ShowAndGetInput(term,"Search TV channels (empty clears)",true))return true;liveSearch=term.c_str();}Browse(LivePath(),false);return true;}

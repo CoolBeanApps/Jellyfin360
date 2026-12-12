@@ -1110,6 +1110,8 @@
   </ImportGroup>
 <ItemGroup><ClCompile Include="jellyfin360\Protocol.cpp" />
     <ClCompile Include="jellyfin360\Diagnostics.cpp" />
+    <ClCompile Include="jellyfin360\BugReport.cpp" />
+    <ClCompile Include="jellyfin360\vendor\qrcodegen.cpp" />
     <ClCompile Include="jellyfin360\UpdateCore.cpp" />
     <ClCompile Include="jellyfin360\UpdateFiles.cpp" />
     <ClCompile Include="jellyfin360\UpdatePackage.cpp" />

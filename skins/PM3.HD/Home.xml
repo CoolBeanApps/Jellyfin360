@@ -1105,6 +1105,39 @@
             <visible>Control.HasFocus(1414)</visible>
           </control>
         </control>
+        <control type="group" id="4427">
+          <posx>0</posx>
+          <posy>0</posy>
+          <width>700</width>
+          <height>56</height>
+          <control type="button" id="1427">
+            <posx>0</posx>
+            <posy>0</posy>
+            <width>752</width>
+            <height>56</height>
+            <label>Report a bug</label>
+            <font>fontAction</font>
+            <textcolor>ffb7b7bf</textcolor>
+            <focusedcolor>ffffffff</focusedcolor>
+            <textoffsetx>20</textoffsetx>
+            <aligny>center</aligny>
+            <onleft>1445</onleft>
+            <onright>1427</onright>
+            <onup>1427</onup>
+            <ondown>1427</ondown>
+            <texturefocus>jf-clear.png</texturefocus>
+            <texturenofocus>jf-clear.png</texturenofocus>
+          </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),5)</visible>
+          <control type="image">
+            <posx>0.0</posx>
+            <posy>14.0</posy>
+            <width>3</width>
+            <height>28.0</height>
+            <texture colordiffuse="ffffffff">jf-white.png</texture>
+            <visible>Control.HasFocus(1427)</visible>
+          </control>
+        </control>
         <control type="group" id="4404">
           <posx>0</posx>
           <posy>0</posy>

@@ -10,7 +10,7 @@ for fs in actual.findall('fontset'):
   assert f.findtext('filename') in {'LiberationSans-Regular.ttf','LiberationMono-Regular.ttf'};assert f.findtext('aspect')=='1'
   assert (root/'fonts'/f.findtext('filename')).is_file()
 manager=(source/'xbmc360/guilib/GUIFontManager.cpp').read_text();assert 'GetSkinPath("Fonts.xml"' in manager
-names=['Home.xml','JellyfinControls.xml','JellyfinLoading.xml','JellyfinOptions.xml','JellyfinArtwork.xml','JellyfinCaptionStyle.xml','JellyfinCaptionColor.xml','JellyfinLiveFavorites.xml','VideoFullScreen.xml','DialogOK.xml','DialogKeyboard.xml','DialogSelect.xml','DialogVolumeBar.xml','DialogSeekBar.xml']
+names=['Home.xml','JellyfinControls.xml','JellyfinLoading.xml','JellyfinOptions.xml','JellyfinArtwork.xml','JellyfinCaptionStyle.xml','JellyfinCaptionColor.xml','JellyfinLiveFavorites.xml','JellyfinBugReport.xml','VideoFullScreen.xml','DialogOK.xml','DialogKeyboard.xml','DialogSelect.xml','DialogVolumeBar.xml','DialogSeekBar.xml']
 for name in names:
  r=E.parse(root/name).getroot();ids=[c.get('id') for c in r.findall('.//control') if c.get('id')];assert len(ids)==len(set(ids)),name
  for font in r.findall('.//font'):assert font.text in fonts,(name,font.text)
