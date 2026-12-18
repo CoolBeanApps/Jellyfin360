@@ -73,7 +73,10 @@ struct CGUIFont{void DrawText(float,float,unsigned,unsigned,const vecText& text,
 struct CGUIWindowFullScreen{void RenderFullScreen(){event("hud");}}screen;
 struct Windows{int current=WINDOW_HOME;int GetActiveWindow(){return current;}void UpdateModelessVisibility(){event("visibility");}void Render(){event("home");}void RenderDialogs(){event("dialogs");}void* GetWindow(int){return &screen;}}g_windowManager;
 struct RenderManager{int commits=0;void VideoFramePresented(){commits++;}CCriticalSection frame;CCriticalSection& FrameSection(){return frame;}void RenderUpdate(bool clear){assert(clear&&depths[&frame]&&depths[&g_graphicsContext]);event("video");}}g_renderManager;
-namespace JF360{bool mainVideo=false,opaqueArt=false;void RecordUIFrame(){}bool SearchPageActive(){return false;}bool MainThreadVideo(){return mainVideo;}bool OpaqueArtworkScreensaver(){return opaqueArt;}}
+struct LARGE_INTEGER{long long QuadPart;};
+bool QueryPerformanceFrequency(LARGE_INTEGER* v){v->QuadPart=1000;return true;}
+bool QueryPerformanceCounter(LARGE_INTEGER* v){static long long ticks=0;v->QuadPart=ticks+=4;return true;}
+namespace JF360{bool mainVideo=false,opaqueArt=false,debug=false;double draw=-1;void RecordUIFrame(double ms){draw=ms;}bool DebugOverlayVisible(){return debug;}bool SearchPageActive(){return false;}bool MainThreadVideo(){return mainVideo;}bool OpaqueArtworkScreensaver(){return opaqueArt;}}
 void Sleep(int){event("sleep");}struct Info{void ResetCache(){event("cache");}}g_infoManager;
 struct CApplication{Device* m_pd3dDevice=&device;bool video=true,paused=false;bool IsPlayingVideo(){return video;}bool IsPlaying(){return true;}bool IsPaused(){return paused;}void ResetScreenSaver(){event("screensaver");}void RenderMemoryStatus(){}void DoRender();void Render();void DoRenderFullScreen(){event("legacy overlay");}}g_application;
 namespace CTimeUtils{int timeGetTime(){return 0;}};
@@ -94,12 +97,67 @@ int main(){
  events.clear();g_windowManager.current=WINDOW_HOME;g_application.Render();assert(count("home")==0&&count("video")==1&&count("present")==1&&count("hud")==0);
  events.clear();g_windowManager.current=11000;g_application.Render();assert(count("home")==1&&count("video")==0&&count("present")==1);
  events.clear();g_windowManager.current=WINDOW_HOME;g_graphicsContext.full=false;JF360::mainVideo=false;g_application.video=false;g_application.Render();assert(count("home")==1&&count("video")==0&&count("present")==1);
+ JF360::debug=true;g_application.Render();assert(JF360::draw==4.0);JF360::debug=false;
  events.clear();JF360::mainVideo=true;g_application.video=true;device.presentResult=-1;int committed=g_renderManager.commits;g_application.Render();assert(g_renderManager.commits==committed);device.presentResult=0;
  assert(buildLabel==JF360_APP_NAME " " JF360_VERSION);
  events.clear();g_application.m_pd3dDevice=NULL;g_application.Render();assert(count("present")==0);
  std::cout<<"Production Application/ApplicationRenderer passed: one GUI-thread frame for video, HUD and dialogs; no Home draw under active video; paused/playing/menu/audio paths.\n";
 }
 ''';run('presentation_probe',app)
+display=(S/'Application.cpp').read_text()
+display=display[display.index('// Transfer the resolution information to our graphics context'):display.index('\n\tm_splash = new CSplash')]
+mode=r'''
+#include <cassert>
+#include <cstring>
+typedef int HRESULT;
+enum {HDTV_720p,HDTV_1080p,D3DDEVTYPE_HAL,D3DCREATE_HARDWARE_VERTEXPROCESSING,LOGWARNING,LOGFATAL};
+struct XVIDEO_MODE{int dwDisplayWidth,dwDisplayHeight;bool fIsWideScreen,fIsInterlaced;}output;
+void XGetVideoMode(XVIDEO_MODE* mode){*mode=output;}
+bool FAILED(HRESULT hr){return hr<0;}
+void Sleep(int){assert(false);}
+const int INFINITE=-1;
+#define TRUE true
+struct Settings{struct {char strMode[32];}m_ResInfo[2];}g_settings;
+struct GUI{int m_LookAndFeelResolution=HDTV_720p;}g_guiSettings;
+struct Params{int resolution=-1;bool depth=false;}m_d3dpp;
+struct Device{}device;
+Device* m_pd3dDevice=nullptr;
+struct Direct3D{
+ bool reject1080=false;
+ int attempts=0;
+ HRESULT CreateDevice(int,int,void*,int,Params* params,Device** result){
+  ++attempts;
+  if(params->resolution==HDTV_1080p){assert(!params->depth);if(reject1080)return -1;}
+  else assert(params->depth);
+  *result=&device;return 0;
+ }
+}direct3D;
+Direct3D* m_pD3D=&direct3D;
+struct Graphics{
+ bool cleared=false;
+ void SetD3DParameters(Params* params){assert(params==&m_d3dpp);}
+ void SetVideoResolution(int& resolution,bool depth,bool forceClear=false){
+  if(forceClear)assert(depth);m_d3dpp.resolution=resolution;m_d3dpp.depth=depth;
+ }
+ void SetD3DDevice(Device* selected){assert(selected==&device);}
+ void Clear(unsigned){cleared=true;}
+}g_graphicsContext;
+struct CGUITextureD3D{static void AllocateShared(Device* selected){assert(selected==&device);}};
+struct CLog{static void Log(int,const char*,...){}};
+void init(){
+'''+display+r'''
+}
+int main(){
+ output={1920,1080,true,false};init();
+ assert(m_d3dpp.resolution==HDTV_1080p&&!m_d3dpp.depth&&g_graphicsContext.cleared);
+ assert(std::strcmp(g_settings.m_ResInfo[HDTV_1080p].strMode,"1080p 16:9")==0);
+ direct3D.reject1080=true;g_graphicsContext.cleared=false;init();
+ assert(m_d3dpp.resolution==HDTV_720p&&m_d3dpp.depth&&!g_graphicsContext.cleared&&direct3D.attempts==3);
+ output={1920,1080,true,true};g_guiSettings.m_LookAndFeelResolution=HDTV_720p;direct3D.reject1080=false;init();
+ assert(m_d3dpp.resolution==HDTV_720p&&direct3D.attempts==4);
+}
+'''
+run('native_display_mode_probe',mode)
 rgb=locks+r'''
 typedef int HRESULT;const int S_OK=0,E_FAIL=-1;bool FAILED(HRESULT h){return h<0;}bool SUCCEEDED(HRESULT h){return h>=0;}
 struct YV12Image{unsigned char* plane[3];unsigned stride[3],width,height;};struct D3DLOCKED_RECT{int Pitch;void* pBits;};

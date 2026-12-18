@@ -11,10 +11,10 @@ namespace JF360 {
  bool OpaqueArtworkScreensaver();
  bool SearchPageActive();
  void ToggleDebugOverlay();
- void RecordUIFrame();
- bool DebugMetricsDue();
- void SetDebugGpuLoad(double percent);
- void PollPausedArtwork();
+ bool DebugOverlayVisible();
+ void RecordUIFrame(double drawMs);
+ void PollArtworkScreensaver();
+ bool ArtworkScreensaverArmed();
  bool PlaybackAction(int action); void PlaybackEnded(bool ended); void CheckPlaybackError();
  bool HandleMusicPlaybackEvent(const std::string& path,bool ended);
  int ControllerDeadzone();bool PlaybackButton(int button);bool EpisodeOverlay();

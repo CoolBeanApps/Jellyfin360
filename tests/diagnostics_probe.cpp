@@ -28,6 +28,8 @@ int main(int argc,char** argv){try{
    assert(JF360::DiagnosticDriveAllowed("Usb0:\\"));assert(JF360::DiagnosticDriveAllowed("Hdd1:"));assert(!JF360::DiagnosticDriveAllowed("Flash:"));assert(!JF360::DiagnosticDriveAllowed("HddX:"));assert(!JF360::DiagnosticDriveAllowed("http://server/"));
    assert(JF360::IsDirectArtwork("http://server:8096/Items/abc/Images/Primary?Format=Jpg&jf360_user=user"));
    assert(JF360::IsDirectArtwork("https://server/jellyfin/Items/abc/Images/Backdrop/0?MaxWidth=960"));
+   assert(JF360::IsDirectArtwork("https://server/jellyfin/Items/abc/Images/Backdrop/1?MaxWidth=960"));
+   assert(!JF360::IsDirectArtwork("https://server/jellyfin/Items/abc/Images/Backdrop/1/other"));
    assert(!JF360::IsDirectArtwork("http://server/Videos/abc/stream.ts"));
    assert(!JF360::IsDirectArtwork("http://server/Items/abc/Images/PrimaryNotAnImage"));
    assert(!JF360::IsDirectArtwork("ftp://server/Items/abc/Images/Primary"));

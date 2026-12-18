@@ -120,45 +120,139 @@ int main(){
 }
 ''')
 
- def test_paused_artwork_opens_after_one_minute(self):
+ def test_artwork_screensaver_opens_after_one_minute_and_consumes_wake_action(self):
   source=(R/'xbmc360/guilib/windows/GUIWindowHome.cpp').read_text()
-  poll=function(source,'void PollPausedArtwork()')
+  poll=function(source,'ArtworkIdle::Mode ArtworkIdleMode()')+function(source,'void PollArtworkScreensaver()')
+  wake=function(source,'bool ObserveInput(int action)')
+  app=(R/'xbmc360/Application.cpp').read_text()
+  idle_input=app[app.index('bool CApplication::OnAction(CAction &action)'):app.index('// Special case for switching between GUI & fullscreen mode.')]
   self.cpp(r'''
 #include <cassert>
 #include <string>
 #include <vector>
 #include "jellyfin360/TVState.h"
 using DWORD=unsigned;using LONG=int;
+using CStdString=std::string;
+using JF360::ArtworkIdle;
 DWORD timeNow=0;DWORD GetTickCount(){return timeNow;}
-const int ART_WINDOW=1,CONTROLS_WINDOW=2,OPTIONS_WINDOW=3,STYLE_WINDOW=4;
+enum{WINDOW_INVALID=-1,WINDOW_HOME=0,ART_WINDOW=1,CONTROLS_WINDOW=2,OPTIONS_WINDOW=3};
+enum{ACTION_NONE,ACTION_SELECT_ITEM,ACTION_ANALOG_MOVE,ACTION_ANALOG_FORWARD,ACTION_ANALOG_REWIND,
+ ACTION_ANALOG_SEEK_FORWARD,ACTION_ANALOG_SEEK_BACK,ACTION_SCROLL_UP,ACTION_SCROLL_DOWN,
+ ACTION_VOLUME_UP,ACTION_VOLUME_DOWN};
+struct Detail{std::string screensaverArt,backdrop,poster;};
+std::vector<Detail> showcase;
+Detail playing,hero;
 struct CGUIDialog{
  bool open=false;
  bool IsDialogRunning(){return open;}
  void Close(bool=false){open=false;}
  void Show(){open=true;}
 };
-using ArtworkDialog=CGUIDialog;
+struct ArtworkDialog:CGUIDialog{
+ const Detail* shown=nullptr;
+ void Start(const Detail& fallback){shown=&fallback;Show();}
+};
 struct Windows{
  CGUIDialog controls;
- CGUIDialog* art=nullptr;
+ int modal=WINDOW_INVALID,current=WINDOW_HOME;
+ ArtworkDialog* art=nullptr;
  CGUIDialog* GetWindow(int which){return which==ART_WINDOW?art:which==CONTROLS_WINDOW?&controls:nullptr;}
- void Add(CGUIDialog* dialog){art=dialog;}
+ int GetTopMostModalDialogID(){return modal;}
+ int GetActiveWindow(){return current;}
+ void Add(ArtworkDialog* dialog){art=dialog;}
  ~Windows(){delete art;}
 }g_windowManager;
+struct CGUIWindowHome{
+ CStdString mode="home";
+ CStdString GetProperty(const char*) const{return mode;}
+}home;
+const CGUIWindowHome* HomeWindow(){return &home;}
+struct CAction{
+ int id;float amount=1;
+ int GetID() const{return id;}
+ float GetAmount(int axis) const{return axis?0:amount;}
+};
 struct Player{bool buffering=false;bool IsBuffering(){return buffering;}}player;
-struct Application{Player* m_pPlayer=&player;bool paused=true;bool IsPaused(){return paused;}}g_application;
-struct Item{std::string id="fixture";}playing;
-std::vector<Item> showcase;
+struct CApplication{
+ Player* m_pPlayer=&player;bool playing=false,paused=false;
+ bool IsPaused(){return paused;}
+ bool IsPlaying(){return playing;}
+ bool OnAction(CAction&);
+}g_application;
 struct Prefs{int pauseMinutes=1;}prefs;
-bool active=true,busy=false,changing=false,videoStartPending=false;
-JF360::PausedIdle pausedIdle;
-'''+poll+r'''
+bool active=false,busy=false,changing=false,videoStartPending=false,introRunning=false;
+void* reportJob=nullptr;
+ArtworkIdle artworkIdle;
+'''+function(source,'const std::string& ArtworkImage(')+poll+'namespace JF360{'+wake+'}\n'+idle_input+r'''
+return false;}
 int main(){
+ PollArtworkScreensaver();
+ timeNow=60000;PollArtworkScreensaver();assert(!g_windowManager.art); // Empty library
+ showcase.push_back(Detail{"high-resolution backdrop","",""});
+ home.mode="browse";
+ PollArtworkScreensaver();
+ CAction drift{ACTION_VOLUME_DOWN,.08f};
+ timeNow=119999;assert(!g_application.OnAction(drift));
+ PollArtworkScreensaver();assert(!g_windowManager.art);
+ timeNow=120000;PollArtworkScreensaver();assert(g_windowManager.art->open);
+ assert(g_windowManager.art->shown==&hero);
+ assert(!g_application.OnAction(drift)&&g_windowManager.art->open);
+ assert(!JF360::ObserveInput(ACTION_NONE)&&g_windowManager.art->open);
+ CAction select{ACTION_SELECT_ITEM};
+ assert(g_application.OnAction(select)&&!g_windowManager.art->open);
+ assert(!g_application.OnAction(select));
+ timeNow=179999;PollArtworkScreensaver();assert(!g_windowManager.art->open);
+ timeNow=180000;PollArtworkScreensaver();assert(g_windowManager.art->open);
+ prefs.pauseMinutes=0;PollArtworkScreensaver();assert(!g_windowManager.art->open);
+ timeNow=250000;PollArtworkScreensaver();assert(!g_windowManager.art->open);
+
+ prefs.pauseMinutes=1;
+ g_windowManager.modal=OPTIONS_WINDOW;
+ PollArtworkScreensaver();timeNow=320000;PollArtworkScreensaver();assert(!g_windowManager.art->open);
+ g_windowManager.modal=WINDOW_INVALID;
+ home.mode="connect";
+ PollArtworkScreensaver();timeNow=390000;PollArtworkScreensaver();assert(!g_windowManager.art->open);
+
+ active=g_application.playing=true;
+ timeNow=460000;PollArtworkScreensaver();assert(!g_windowManager.art->open);
+ showcase.clear();playing.poster="current cover";
+ g_application.paused=player.buffering=true;
+ PollArtworkScreensaver();timeNow=530000;PollArtworkScreensaver();assert(!g_windowManager.art->open);
+ player.buffering=false;
+ g_windowManager.modal=CONTROLS_WINDOW;
  g_windowManager.controls.Show();
- PollPausedArtwork();timeNow=59999;PollPausedArtwork();assert(!g_windowManager.art);
- timeNow=60000;PollPausedArtwork();assert(g_windowManager.art->open&&!g_windowManager.controls.open);
- assert(showcase.size()==1);
- g_application.paused=false;PollPausedArtwork();assert(!g_windowManager.art->open);
+ PollArtworkScreensaver();timeNow=589999;PollArtworkScreensaver();assert(!g_windowManager.art->open);
+ timeNow=590000;PollArtworkScreensaver();assert(g_windowManager.art->open&&!g_windowManager.controls.open);
+ assert(showcase.empty()&&g_windowManager.art->shown==&playing);
+ g_application.paused=false;PollArtworkScreensaver();assert(!g_windowManager.art->open);
+
+ ArtworkIdle wrap;
+ assert(!wrap.Update(ArtworkIdle::Menu,0xffffffffu-100u,60000));
+ assert(wrap.Update(ArtworkIdle::Menu,60000,60000));
+}
+''')
+
+ def test_menu_focus_slide_retargets_continuously_and_settles(self):
+  self.cpp(r'''
+#include <cassert>
+#include "jellyfin360/MenuMotion.h"
+int main(){
+ JF360::MenuFocusSlide slide;
+ assert(slide.Update(172,0)==172);
+ assert(slide.Update(236,20)==172);
+ const float between=slide.Update(236,36);
+ assert(between>172&&between<236);
+ const float bounce=slide.Update(236,155);
+ assert(bounce>236&&bounce<=245);
+ assert(slide.Update(236,260)==236);
+ assert(slide.Update(428,300)==236);
+ const float moving=slide.Update(428,330);
+ assert(moving>236&&moving<428);
+ assert(slide.Update(172,330)==moving);
+ assert(slide.Update(172,485)>=163);
+ assert(slide.Update(172,580)==172);
+ slide.Reset();
+ assert(slide.Update(300,581)==300);
 }
 ''')
 

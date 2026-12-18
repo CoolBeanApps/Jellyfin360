@@ -24,6 +24,10 @@ def luminance(argb):
 with Image.open(K/'media'/'jf-button-focus.png') as focus_texture:
     assert focus_texture.convert('RGBA').getpixel((focus_texture.width//2, focus_texture.height//2))[3] == 255
 rail_controls = c(90).findall("control")
+moving_frame = c(106)
+assert moving_frame in rail_controls and box(moving_frame) == [20, 172, 304, 50]
+assert 'jf.rail' in moving_frame.findtext('visible') and 'jf.menuMotion' in moving_frame.findtext('visible')
+assert moving_frame.find('texture').get('pixelalign') == 'false'
 for control_id, caption in enumerate(("Home", "Search", "Server", "Settings", "Exit app"), 101):
     button = c(control_id)
     text = next(control for control in rail_controls if control.findtext("label") == caption)
@@ -39,10 +43,16 @@ for control_id, caption in enumerate(("Home", "Search", "Server", "Settings", "E
     assert rail_controls.index(focus) < rail_controls.index(button) < rail_controls.index(text)
     tint = focus.find("texture").get("colordiffuse")
     assert tint.startswith('ff') and (luminance(text.findtext("textcolor")) + 0.05) / (luminance(tint) + 0.05) >= 4.5
+    marker = next(control for control in rail_controls if control.findtext('texture') == 'jf-white.png'
+                  and f'Control.HasFocus({control_id})' in control.findtext('visible', ''))
+    assert '!StringCompare(Window(Home).Property(jf.menuMotion),1)' in marker.findtext('visible')
 hero=c(1191);title=label(hero,'herotitle');plot=label(hero,'heroplot');meta=label(hero,'herometa')
-assert bottom(title)<=box(plot)[1] and bottom(plot)+8<=box(meta)[1]
+assert bottom(title)<=box(plot)[1] and 2<=box(meta)[1]-bottom(plot)<=10
 assert c(1201) is None and c(1202) is None
 assert bottom(meta)+40<=box(c(1100))[1]
+shelves=c(1100)
+assert bottom(shelves)==720
+assert all(float(row.findtext('height'))<=box(shelves)[3] for row in shelves.findall('control'))
 assert not any('heroProgress' in (x.text or '') for x in home.findall('.//label'))
 assert float(title.findtext('height'))>=native_cell(fonts[title.findtext('font')])+round(fonts[title.findtext('font')]*2355/em)
 assert fonts[plot.findtext('font')]==16
@@ -53,6 +63,10 @@ for id in [600,601,602,603,604,610,611,612,1510]:
     assert (ax-rx,ay-ry,rw-aw,rh-ah)==(5,5,10,10)
     assert ring.findtext('visible')=='Control.HasFocus(%d)'%id
     assert ring.find('texture').get('colordiffuse')=='$INFO[Window(Home).Property(jf.selector)]'
+    for layer in (art,ring):
+        spring=layer.find('animation[@effect="zoom"]')
+        assert spring.get('tween')=='back' and spring.get('easing')=='out' and spring.text=='Focus'
+        assert spring.get('condition')=='StringCompare(Window(Home).Property(jf.menuMotion),1)'
     assert rw<float(lay.get('width')) and rh<float(lay.get('height'))
     text=lay.find('control[@type="label"]');assert box(text)[1]>=ry+rh+10
     assert bottom(text)<=float(lay.get('height'))

@@ -3,6 +3,7 @@
 #include "..\GUIWindow.h"
 #include <vector>
 #include <map>
+#include "jellyfin360/MenuMotion.h"
 class CFileItemList;class TiXmlElement;
 class CGUIWindowHome : public CGUIWindow {
 public:
@@ -20,9 +21,11 @@ private:
  void Seasons(const std::string& series,const std::string& season,const TiXmlElement* rows,const std::string& page="",const std::string& episodePage="");
  void SelectSeason(bool enter=false);void PlayEpisode(int selected);void SelectSettings(int category,bool focus=true);void QueueEpisodes(const std::string& path);void PollEpisodes();
  void PollBranding();void StartHome();
+ void UpdateRailFocus(int focused);
  void RefreshPlaybackReturn();void Details(const std::string& id); void Choose(int id); void Back();
  void MusicMenu();void PlayMusicList(bool shuffle);
  int m_settingsCategory;bool m_started; std::string m_mode,m_path,m_focusPath,m_pendingBackdrop;
+ JF360::MenuFocusSlide m_railFocus;
  std::string m_playbackReturn;
  std::vector<std::string> m_history; CFileItemList* m_rows[5];
  CFileItemList* m_seasons;std::string m_seriesId,m_seasonId,m_seasonPage,m_episodePath,m_episodeSent;unsigned long m_episodeDue;

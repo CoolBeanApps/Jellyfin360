@@ -13,7 +13,9 @@ inline bool IsDirectArtwork(const std::string& url) {
   size_t item=route.find("/Items/"), image=route.find("/Images/");
   if(item==std::string::npos||image==std::string::npos||image<=item+7)return false;
   std::string type=route.substr(image+8);
-  return type=="Primary"||type=="Backdrop"||type=="Backdrop/0"||type=="Thumb"||type=="Logo";
+  const bool indexedBackdrop=type.compare(0,9,"Backdrop/")==0&&type.size()>9&&
+    type.size()<=13&&type.find_first_not_of("0123456789",9)==std::string::npos;
+  return type=="Primary"||type=="Backdrop"||indexedBackdrop||type=="Thumb"||type=="Logo";
 }
 inline bool HasArtworkOption(const std::string& url, const std::string& option) {
   size_t position = url.find('?');

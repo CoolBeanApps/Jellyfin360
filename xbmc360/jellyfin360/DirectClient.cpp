@@ -634,18 +634,31 @@ std::string DirectClient::Artwork(const Json &item, const std::string &shape) {
   std::string id = item["Id"].Text(), type = "Primary", kind = item["Type"].Text();
   bool music = kind == "Audio" || kind == "AudioBook" || kind == "MusicAlbum" || kind == "MusicArtist";
   const bool screensaver = shape == "screensaver";
+  const bool detailBackdrop = shape == "detailbackdrop";
+  const bool backdrop = shape == "backdrop" || detailBackdrop;
+  const bool wide = shape == "wide";
+  std::string tag;
+  int backdropIndex = 0;
   if (item["CollectionType"].Text() == "livetv") return "";
   if (music && item["ImageTags"]["Primary"].kind == Json::Null && !item["AlbumId"].Text().empty())
     id = item["AlbumId"].Text();
-  if (!music && kind != "TvChannel" && (screensaver || shape == "backdrop" || (shape == "wide" && kind != "Episode"))) {
-    if (!item["BackdropImageTags"].array.empty())
+  if (wide && !music && kind != "TvChannel" && !item["ImageTags"]["Thumb"].Text().empty()) {
+    type = "Thumb";
+  } else if (!music && kind != "TvChannel" && (screensaver || backdrop || (wide && kind != "Episode"))) {
+    const std::vector<Json>& ownTags = item["BackdropImageTags"].array;
+    if (!ownTags.empty()) {
       type = "Backdrop";
-    else if (!item["ParentBackdropItemId"].Text().empty()) {
+      backdropIndex = detailBackdrop && ownTags.size() > 1 ? 1 : 0;
+      tag = ownTags[backdropIndex].Text();
+    } else if (!item["ParentBackdropItemId"].Text().empty()) {
       id = item["ParentBackdropItemId"].Text();
       type = "Backdrop";
+      const std::vector<Json>& parentTags = item["ParentBackdropImageTags"].array;
+      backdropIndex = detailBackdrop && parentTags.size() > 1 ? 1 : 0;
+      if (!parentTags.empty()) tag = parentTags[backdropIndex].Text();
     } else if (item["ImageTags"]["Thumb"].kind != Json::Null)
       type = "Thumb";
-    else if (shape == "backdrop" && !item["SeriesId"].Text().empty()) {
+    else if (backdrop && !item["SeriesId"].Text().empty()) {
       id = item["SeriesId"].Text();
       type = "Backdrop";
     }
@@ -653,8 +666,8 @@ std::string DirectClient::Artwork(const Json &item, const std::string &shape) {
   if (id.empty())
     return "";
   Params q;
-  q["MaxWidth"] = music ? "480" : shape == "backdrop" || shape == "episode" ? "960" : shape == "wide" ? "320" : "200";
-  q["MaxHeight"] = music ? "480" : shape == "backdrop" || shape == "episode" ? "540" : shape == "wide" ? "180" : "300";
+  q["MaxWidth"] = music ? "480" : backdrop || shape == "episode" ? "960" : wide ? "320" : "200";
+  q["MaxHeight"] = music ? "480" : backdrop || shape == "episode" ? "540" : wide ? "180" : "300";
   q["Quality"] = "80";
   q["jf360_user"] = config.userId;
   q["jf360_image"] = kind=="TvChannel"?"3":"2";
@@ -670,8 +683,11 @@ std::string DirectClient::Artwork(const Json &item, const std::string &shape) {
   // Keep channel transparency. Flattening a dark transparent logo to JPEG
   // creates a black tile in the player; the skin supplies a neutral backing.
   q["Format"] = kind=="TvChannel"?"Png":"Jpg";
-  if(!item["ImageTags"][type].Text().empty())q["Tag"]=item["ImageTags"][type].Text();
-  return With(config.server + "/Items/" + Id(id) + "/Images/" + type, q);
+  if (tag.empty()) tag = item["ImageTags"][type].Text();
+  if (!tag.empty()) q["Tag"] = tag;
+  std::string path = config.server + "/Items/" + Id(id) + "/Images/" + type;
+  if (backdropIndex) path += "/" + Number(backdropIndex);
+  return With(path, q);
 }
 std::string DirectClient::TitleLogo(const Json &item) {
   const std::string kind = item["Type"].Text();
@@ -960,9 +976,9 @@ std::string DirectClient::Details(const std::string &id, bool channel,std::vecto
   out += Tag("id", id) + Tag("type", type) + Tag("audiobook",type=="AudioBook"||audiobookIds.count(id)?"true":"false") + Tag("title", title) +
          Tag("plot", Plain(i["Overview"].Text("No description available."))) +
          Tag("poster", Artwork(i, type == "Episode" ? "wide" : "poster")) +
-         Tag("backdrop", Artwork(i, "backdrop")) + Tag("logo", TitleLogo(i)) +
+         Tag("backdrop", Artwork(i, "detailbackdrop")) + Tag("logo", TitleLogo(i)) +
          Tag("screensaverart", Artwork(i, "screensaver")) +
-         Tag("detailart", Artwork(i, type == "Episode" ? "episode" : "backdrop"));
+         Tag("detailart", Artwork(i, type == "Episode" ? "episode" : "detailbackdrop"));
   out += Tag("duration", Decimal(i["RunTimeTicks"].Numeric() / 10000000.0)) +
          Tag("runtime", Number(i["RunTimeTicks"].Numeric() / 600000000.0)) +
          Tag("year", i["ProductionYear"].Text()) + Tag("rating", i["OfficialRating"].Text()) +

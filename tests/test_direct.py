@@ -334,6 +334,27 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
         self.assertEqual([s.get("id") for s in home.findall("section")], ["views", "resume", "movies", "shows", "nextup"])
         self.assertTrue(home.findall("showcase/slide"))
 
+    def test_resume_cards_and_details_use_different_jellyfin_artwork(self):
+        original = copy.deepcopy(Fixture.episodes[1])
+        try:
+            episode = Fixture.episodes[1]
+            episode["ImageTags"]["Thumb"] = "episode-thumb"
+            episode["BackdropImageTags"] = ["episode-hero", "episode-alternate"]
+            home = self.request("/v1/home.xml")
+            card = home.find("section[@id='resume']/directory/item[id='e2']")
+            thumb = urlsplit(card.findtext("thumb"))
+            backdrop = urlsplit(card.findtext("backdrop"))
+            self.assertTrue(thumb.path.endswith("/e2/Images/Thumb"))
+            self.assertEqual(parse_qs(thumb.query)["Tag"], ["episode-thumb"])
+            self.assertTrue(backdrop.path.endswith("/e2/Images/Backdrop"))
+            detail = self.request("/v1/details.xml?id=e2")
+            alternate = urlsplit(detail.findtext("backdrop"))
+            self.assertTrue(alternate.path.endswith("/e2/Images/Backdrop/1"))
+            self.assertEqual(parse_qs(alternate.query)["Tag"], ["episode-alternate"])
+            self.assertTrue(urlsplit(detail.findtext("detailart")).path.endswith("/e2/Images/Primary"))
+        finally:
+            Fixture.episodes[1] = original
+
     def test_screensaver_requests_sharper_art_without_enlarging_home_images(self):
         home = self.request("/v1/home.xml")
         slide = home.find("showcase/slide[id='movie']")

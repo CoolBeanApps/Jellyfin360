@@ -153,10 +153,30 @@ bool CApplication::Create()
 	}
 
 	// Transfer the resolution information to our graphics context
+	XVIDEO_MODE displayMode;
+	XGetVideoMode(&displayMode);
+	bool fullHd = displayMode.dwDisplayWidth >= 1920 && displayMode.dwDisplayHeight >= 1080 &&
+	              displayMode.fIsWideScreen && !displayMode.fIsInterlaced;
+	if (fullHd)
+	{
+		g_guiSettings.m_LookAndFeelResolution = HDTV_1080p;
+		strcpy(g_settings.m_ResInfo[HDTV_1080p].strMode, "1080p 16:9");
+	}
 	g_graphicsContext.SetD3DParameters(&m_d3dpp);
-	g_graphicsContext.SetVideoResolution(g_guiSettings.m_LookAndFeelResolution, TRUE);
-
-	if(m_pD3D->CreateDevice(0, D3DDEVTYPE_HAL, NULL, D3DCREATE_HARDWARE_VERTEXPROCESSING, &m_d3dpp, &m_pd3dDevice) != S_OK)
+	// The flat GUI and video pass fit one 1080p color buffer in eDRAM without depth.
+	g_graphicsContext.SetVideoResolution(g_guiSettings.m_LookAndFeelResolution, !fullHd);
+	HRESULT deviceResult = m_pD3D->CreateDevice(0, D3DDEVTYPE_HAL, NULL,
+	    D3DCREATE_HARDWARE_VERTEXPROCESSING, &m_d3dpp, &m_pd3dDevice);
+	if (FAILED(deviceResult) && fullHd)
+	{
+		CLog::Log(LOGWARNING, "1080p device creation failed (0x%08x); retrying at 720p", deviceResult);
+		fullHd = false;
+		g_guiSettings.m_LookAndFeelResolution = HDTV_720p;
+		g_graphicsContext.SetVideoResolution(g_guiSettings.m_LookAndFeelResolution, TRUE);
+		deviceResult = m_pD3D->CreateDevice(0, D3DDEVTYPE_HAL, NULL,
+		    D3DCREATE_HARDWARE_VERTEXPROCESSING, &m_d3dpp, &m_pd3dDevice);
+	}
+	if(FAILED(deviceResult))
 	{
 		CLog::Log(LOGFATAL, "Unable to create D3D Device!");
 		Sleep(INFINITE); // die
@@ -167,8 +187,10 @@ bool CApplication::Create()
 	// Allocate shared GPU resources (shaders, vertex declarations) once
 	CGUITextureD3D::AllocateShared(m_pd3dDevice);
 
-	// Set GUI res and force the clear of the screen
-	g_graphicsContext.SetVideoResolution(g_guiSettings.m_LookAndFeelResolution, TRUE, true);
+	// The forced legacy clear includes depth. Clear the color buffer alone in 1080p mode.
+	g_graphicsContext.SetVideoResolution(g_guiSettings.m_LookAndFeelResolution, !fullHd, !fullHd);
+	if (fullHd)
+		g_graphicsContext.Clear(0xff000000);
 
 	m_splash = new CSplash(JF360::StartupLogo());
 	m_splash->Start();
@@ -193,6 +215,7 @@ bool CApplication::Create()
 	CLog::Log(LOGNOTICE, "Load settings...");	
 	if(!g_settings.Load())
 		FatalErrorHandler(true);
+	g_guiSettings.m_LookAndFeelResolution = g_graphicsContext.GetVideoResolution();
 
 	// The Jellyfin artwork saver owns idle presentation, including old profiles.
 	g_guiSettings.SetInt("screensaver.time", 60);
@@ -675,7 +698,7 @@ void CApplication::ProcessSlow()
     JF360::UpdatePlaybackUI();
     // Xbox system dimming is separate from XBMC's own screensaver timer.
     static bool heldSystemScreenSaver=false;
-    bool hold=JF360::ActivePlayback();
+    bool hold=JF360::ActivePlayback()||JF360::ArtworkScreensaverArmed();
     if(hold!=heldSystemScreenSaver){XEnableScreenSaver(hold?FALSE:TRUE);heldSystemScreenSaver=hold;}
     if(hold){ResetScreenSaverWindow();ResetScreenSaver();}
 	// Check our network state every 15 seconds or when net status changes
@@ -1107,7 +1130,8 @@ bool CApplication::OnAction(CAction &action)
 {
  const int id=action.GetID();
  const bool analog=id==ACTION_ANALOG_MOVE||id==ACTION_ANALOG_FORWARD||id==ACTION_ANALOG_REWIND||
-   id==ACTION_ANALOG_SEEK_FORWARD||id==ACTION_ANALOG_SEEK_BACK||id==ACTION_SCROLL_UP||id==ACTION_SCROLL_DOWN;
+   id==ACTION_ANALOG_SEEK_FORWARD||id==ACTION_ANALOG_SEEK_BACK||id==ACTION_SCROLL_UP||id==ACTION_SCROLL_DOWN||
+   id==ACTION_VOLUME_UP||id==ACTION_VOLUME_DOWN;
  const float x=action.GetAmount(0),y=action.GetAmount(1);
  if((!analog||x*x+y*y>=0.04f)&&JF360::ObserveInput(id))return true;
 	// Special case for switching between GUI & fullscreen mode.
@@ -1295,7 +1319,7 @@ void CApplication::FrameMove()
 	// Process input actions
 	ProcessGamepad(frameTime);
 
-	JF360::PollPausedArtwork();
+	JF360::PollArtworkScreensaver();
 	g_windowManager.FrameMove();
 }
 
@@ -1473,6 +1497,11 @@ void CApplication::DoRender()
 	if(!m_pd3dDevice)
 		return;
 
+	LARGE_INTEGER drawStarted;
+	drawStarted.QuadPart = 0;
+	if (JF360::DebugOverlayVisible())
+		QueryPerformanceCounter(&drawStarted);
+
 	g_graphicsContext.Lock();
 	g_graphicsContext.TLock();
 
@@ -1513,18 +1542,20 @@ void CApplication::DoRender()
 
 	m_pd3dDevice->EndScene();
 
+ double drawMs = -1;
+ if (drawStarted.QuadPart)
+ {
+  static LARGE_INTEGER frequency;
+  if (!frequency.QuadPart) QueryPerformanceFrequency(&frequency);
+  LARGE_INTEGER drawEnded;
+  if (frequency.QuadPart && QueryPerformanceCounter(&drawEnded))
+   drawMs = (drawEnded.QuadPart - drawStarted.QuadPart) * 1000.0 / frequency.QuadPart;
+ }
  HRESULT presented=m_pd3dDevice->Present(NULL,NULL,NULL,NULL);
  if(SUCCEEDED(presented)){
-  JF360::RecordUIFrame();
+  JF360::RecordUIFrame(drawMs);
   if(drawVideo)g_renderManager.VideoFramePresented();
  }
-#ifdef HAS_XBOX_D3D
- if(JF360::DebugMetricsDue()){
-  const float frames=m_pd3dDevice->GetCounter(D3DCOUNTER_FRAMECOUNT);
-  const float idle=m_pd3dDevice->GetCounter(D3DCOUNTER_FRAME_GPU_IDLE_PERCENT);
-  JF360::SetDebugGpuLoad(frames>0&&idle>=0&&idle<=100?100-idle:-1);
- }
-#endif
  if(FAILED(presented))CLog::Log(LOGERROR,"Jellyfin360 Present failed: 0x%08x",presented);
 
 	g_graphicsContext.TUnlock();

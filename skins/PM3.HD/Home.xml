@@ -173,7 +173,7 @@
       <height>720</height>
       <visible>StringCompare(Window(Home).Property(jf.mode),settings)</visible>
       <animation type="Visible" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">
-        <effect type="slide" start="12,0" end="0,0" time="240" tween="cubic" easing="out" />
+        <effect type="slide" start="12,0" end="0,0" time="280" tween="back" easing="out" />
         <effect type="fade" start="40" end="100" time="190" />
       </animation>
       <control type="button" id="1440">
@@ -331,6 +331,7 @@
             <ondown>1401</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
           <control type="image">
@@ -364,6 +365,7 @@
             <ondown>1416</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
           <control type="image">
@@ -397,6 +399,7 @@
             <ondown>1422</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
           <control type="image">
@@ -430,6 +433,7 @@
             <ondown>1407</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
           <control type="image">
@@ -463,6 +467,7 @@
             <ondown>1410</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
           <control type="image">
@@ -496,6 +501,7 @@
             <ondown>1411</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
           <control type="image">
@@ -529,6 +535,7 @@
             <ondown>1412</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
           <control type="image">
@@ -562,6 +569,7 @@
             <ondown>1415</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
           <control type="image">
@@ -595,6 +603,7 @@
             <ondown>1429</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
           <control type="image">
@@ -639,6 +648,7 @@
             <ondown>1402</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),1)</visible>
           <control type="image">
@@ -672,6 +682,7 @@
             <ondown>1428</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),1)</visible>
           <control type="image">
@@ -705,6 +716,7 @@
             <ondown>1408</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),1)</visible>
           <control type="image">
@@ -739,6 +751,7 @@
             <ondown>1423</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),1)</visible>
           <control type="image">
@@ -783,6 +796,7 @@
             <ondown>1409</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),2)</visible>
           <control type="image">
@@ -827,6 +841,7 @@
             <ondown>1420</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),3)</visible>
           <control type="image">
@@ -871,6 +886,7 @@
             <ondown>1406</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),4)</visible>
           <control type="image">
@@ -905,6 +921,7 @@
             <ondown>1419</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),4)</visible>
           <control type="image">
@@ -949,6 +966,7 @@
             <ondown>1417</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),5)</visible>
           <control type="image">
@@ -982,6 +1000,7 @@
             <ondown>1427</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),5)</visible>
           <control type="image">
@@ -1048,6 +1067,7 @@
             <ondown>1421</ondown>
             <texturefocus>jf-clear.png</texturefocus>
             <texturenofocus>jf-clear.png</texturenofocus>
+            <animation effect="slide" start="-8,0" end="0,0" time="220" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <visible>StringCompare(Window(Home).Property(jf.settingscategory),5)</visible>
           <control type="image">
@@ -1131,7 +1151,7 @@
       <height>720</height>
       <visible>StringCompare(Window(Home).Property(jf.mode),home)</visible>
       <animation type="Visible" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">
-        <effect type="slide" start="0,16" end="0,0" time="240" tween="cubic" easing="out" />
+        <effect type="slide" start="0,16" end="0,0" time="280" tween="back" easing="out" />
         <effect type="fade" start="40" end="100" time="190" />
       </animation>
       <animation effect="fade" start="0" end="100" time="250">Visible</animation>
@@ -1154,9 +1174,9 @@
         </control>
         <control type="label">
           <posx>136</posx>
-          <posy>106</posy>
+          <posy>102</posy>
           <width>720</width>
-          <height>72</height>
+          <height>70</height>
           <label>$INFO[Window(Home).Property(jf.herotitle)]</label>
           <font>fontHomeTitle</font>
           <textcolor>fff4f4f7</textcolor>
@@ -1165,20 +1185,20 @@
           <wrapmultiline>true</wrapmultiline>
           <visible>[IsEmpty(Window(Home).Property(jf.herologo))]</visible>
         </control>
-        <control type="textbox">
+        <control type="textbox" id="1192">
           <posx>136</posx>
-          <posy>182</posy>
+          <posy>180</posy>
           <width>550</width>
-          <height>96</height>
+          <height>104</height>
           <label>$INFO[Window(Home).Property(jf.heroplot)]</label>
           <font>fontHomeBody</font>
           <textcolor>fff4f4f7</textcolor>
           <shadowcolor>b0000000</shadowcolor>
           <autoscroll>false</autoscroll>
         </control>
-        <control type="label">
+        <control type="label" id="1193">
           <posx>136</posx>
-          <posy>286</posy>
+          <posy>290</posy>
           <width>690</width>
           <height>26</height>
           <label>$INFO[Window(Home).Property(jf.herometa)]</label>
@@ -1190,9 +1210,9 @@
       </control>
       <control type="grouplist" id="1100">
         <posx>128</posx>
-        <posy>414</posy>
+        <posy>369</posy>
         <width>1112</width>
-        <height>286</height>
+        <height>351</height>
         <orientation>vertical</orientation>
         <itemgap>18</itemgap>
         <usecontrolcoords>true</usecontrolcoords>
@@ -1260,6 +1280,7 @@
                 <visible>Control.HasFocus(601)</visible>
                 <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
                 <animation effect="fade" start="0" end="100" time="140">Visible</animation>
+                <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
               </control>
               <control type="image">
                 <posx>10</posx>
@@ -1268,6 +1289,7 @@
                 <height>144</height>
                 <texture fallback="$INFO[Window(Home).Property(jf.fallbackwide)]" background="true" diffuse="jf-card-mask-256x144.png">$INFO[ListItem.Thumb]</texture>
                 <aspectratio>scale</aspectratio>
+                <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
               </control>
               <control type="label">
                 <posx>10</posx>
@@ -1348,6 +1370,7 @@
                 <visible>Control.HasFocus(600)</visible>
                 <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
                 <animation effect="fade" start="0" end="100" time="140">Visible</animation>
+                <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
               </control>
               <control type="image">
                 <posx>10</posx>
@@ -1356,6 +1379,7 @@
                 <height>144</height>
                 <texture fallback="$INFO[Window(Home).Property(jf.fallbackwide)]" background="true" diffuse="jf-card-mask-256x144.png">$INFO[ListItem.Thumb]</texture>
                 <aspectratio>scale</aspectratio>
+                <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
               </control>
               <control type="label">
                 <posx>10</posx>
@@ -1436,6 +1460,7 @@
                 <visible>Control.HasFocus(602)</visible>
                 <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
                 <animation effect="fade" start="0" end="100" time="140">Visible</animation>
+                <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
               </control>
               <control type="image">
                 <posx>10</posx>
@@ -1444,6 +1469,7 @@
                 <height>204</height>
                 <texture fallback="$INFO[Window(Home).Property(jf.fallbackposter)]" background="true" diffuse="jf-card-mask-136x204.png">$INFO[ListItem.Thumb]</texture>
                 <aspectratio>scale</aspectratio>
+                <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
               </control>
               <control type="label">
                 <posx>10</posx>
@@ -1524,6 +1550,7 @@
                 <visible>Control.HasFocus(603)</visible>
                 <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
                 <animation effect="fade" start="0" end="100" time="140">Visible</animation>
+                <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
               </control>
               <control type="image">
                 <posx>10</posx>
@@ -1532,6 +1559,7 @@
                 <height>204</height>
                 <texture fallback="$INFO[Window(Home).Property(jf.fallbackposter)]" background="true" diffuse="jf-card-mask-136x204.png">$INFO[ListItem.Thumb]</texture>
                 <aspectratio>scale</aspectratio>
+                <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
               </control>
               <control type="label">
                 <posx>10</posx>
@@ -1612,6 +1640,7 @@
                 <visible>Control.HasFocus(604)</visible>
                 <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
                 <animation effect="fade" start="0" end="100" time="140">Visible</animation>
+                <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
               </control>
               <control type="image">
                 <posx>10</posx>
@@ -1620,6 +1649,7 @@
                 <height>144</height>
                 <texture fallback="$INFO[Window(Home).Property(jf.fallbackwide)]" background="true" diffuse="jf-card-mask-256x144.png">$INFO[ListItem.Thumb]</texture>
                 <aspectratio>scale</aspectratio>
+                <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
               </control>
               <control type="label">
                 <posx>10</posx>
@@ -1659,7 +1689,7 @@
       <height>720</height>
       <visible>StringCompare(Window(Home).Property(jf.mode),browse)</visible>
       <animation type="Visible" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">
-        <effect type="slide" start="18,0" end="0,0" time="240" tween="cubic" easing="out" />
+        <effect type="slide" start="18,0" end="0,0" time="280" tween="back" easing="out" />
         <effect type="fade" start="40" end="100" time="190" />
       </animation>
       <animation effect="fade" start="0" end="100" time="250">Visible</animation>
@@ -1721,6 +1751,7 @@
             <visible>Control.HasFocus(610)</visible>
             <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
             <animation effect="fade" start="0" end="100" time="140">Visible</animation>
+            <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <control type="image">
             <posx>10</posx>
@@ -1729,6 +1760,7 @@
             <height>228</height>
             <texture fallback="$INFO[Window(Home).Property(jf.fallbackposter)]" background="true" diffuse="jf-card-mask-152x228.png">$INFO[ListItem.Thumb]</texture>
             <aspectratio>scale</aspectratio>
+            <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <control type="label">
             <posx>10</posx>
@@ -1789,6 +1821,7 @@
             <visible>Control.HasFocus(611)</visible>
             <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
             <animation effect="fade" start="0" end="100" time="140">Visible</animation>
+            <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <control type="image">
             <posx>10</posx>
@@ -1797,6 +1830,7 @@
             <height>144</height>
             <texture fallback="$INFO[Window(Home).Property(jf.fallbackwide)]" background="true" diffuse="jf-card-mask-256x144.png">$INFO[ListItem.Thumb]</texture>
             <aspectratio>scale</aspectratio>
+            <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <control type="label">
             <posx>10</posx>
@@ -1869,6 +1903,7 @@
             <visible>Control.HasFocus(612)</visible>
             <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
             <animation effect="fade" start="0" end="100" time="140">Visible</animation>
+            <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <control type="image">
             <posx>10</posx>
@@ -1877,6 +1912,7 @@
             <height>172</height>
             <texture fallback="$INFO[Window(Home).Property(jf.fallbackposter)]" background="true" diffuse="jf-card-mask-172x172.png">$INFO[ListItem.Thumb]</texture>
             <aspectratio>scale</aspectratio>
+            <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <control type="label">
             <posx>10</posx>
@@ -1956,6 +1992,7 @@
             <height>46</height>
             <texture background="true" fallback="jf-square-fallback.png">$INFO[ListItem.Thumb]</texture>
             <aspectratio>keep</aspectratio>
+            <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <control type="label">
             <posx>78</posx>
@@ -2221,6 +2258,7 @@
             <height>54</height>
             <aspectratio>keep</aspectratio>
             <texture background="true">$INFO[ListItem.Thumb]</texture>
+            <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <control type="label">
             <posx>116</posx>
@@ -2800,7 +2838,7 @@
       <height>720</height>
       <visible>StringCompare(Window(Home).Property(jf.mode),detail)</visible>
       <animation type="Visible" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">
-        <effect type="slide" start="22,0" end="0,0" time="240" tween="cubic" easing="out" />
+        <effect type="slide" start="22,0" end="0,0" time="280" tween="back" easing="out" />
         <effect type="fade" start="40" end="100" time="190" />
       </animation>
       <animation effect="fade" start="0" end="100" time="320">Visible</animation>
@@ -3098,6 +3136,7 @@
                 <height>182</height>
                 <visible>Control.HasFocus(1336)</visible>
                 <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
+                <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
               </control>
               <control type="image">
                 <posx>10</posx>
@@ -3106,6 +3145,7 @@
                 <height>172</height>
                 <aspectratio>scale</aspectratio>
                 <texture background="true" fallback="jf-poster-fallback.png" diffuse="jf-card-mask-144x172.png">$INFO[ListItem.Thumb]</texture>
+                <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
               </control>
               <control type="label">
                 <posx>10</posx>
@@ -3222,6 +3262,7 @@
                 <visible>Control.HasFocus(1337)</visible>
                 <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
                 <animation effect="fade" start="0" end="100" time="140">Visible</animation>
+                <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
               </control>
               <control type="image">
                 <posx>10</posx>
@@ -3230,6 +3271,7 @@
                 <height>204</height>
                 <texture fallback="$INFO[Window(Home).Property(jf.fallbackposter)]" background="true" diffuse="jf-card-mask-136x204.png">$INFO[ListItem.Thumb]</texture>
                 <aspectratio>scale</aspectratio>
+                <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
               </control>
               <control type="label">
                 <posx>10</posx>
@@ -3291,7 +3333,7 @@
       <height>720</height>
       <visible>StringCompare(Window(Home).Property(jf.mode),search)</visible>
       <animation type="Visible" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">
-        <effect type="slide" start="0,16" end="0,0" time="240" tween="cubic" easing="out" />
+        <effect type="slide" start="0,16" end="0,0" time="280" tween="back" easing="out" />
         <effect type="fade" start="40" end="100" time="190" />
       </animation>
       <animation effect="fade" start="0" end="100" time="220">Visible</animation>
@@ -4495,6 +4537,7 @@
             <visible>Control.HasFocus(1510)</visible>
             <texture border="16" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-selector.png</texture>
             <animation effect="fade" start="0" end="100" time="140">Visible</animation>
+            <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <control type="image">
             <posx>10</posx>
@@ -4503,6 +4546,7 @@
             <height>204</height>
             <texture fallback="$INFO[Window(Home).Property(jf.fallbackposter)]" background="true" diffuse="jf-card-mask-136x204.png">$INFO[ListItem.Thumb]</texture>
             <aspectratio>scale</aspectratio>
+            <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <control type="label">
             <posx>10</posx>
@@ -4667,6 +4711,7 @@
         <width>26</width>
         <height>26</height>
         <texture>jf-icon-home.png</texture>
+        <animation effect="zoom" start="100" end="114" center="auto" time="220" tween="back" easing="out" condition="Control.HasFocus(101) + StringCompare(Window(Home).Property(jf.menuMotion),1)">Conditional</animation>
       </control>
       <control type="label">
         <posx>90</posx>
@@ -4688,7 +4733,7 @@
         <posy>181</posy>
         <width>3</width>
         <height>32</height>
-        <visible>Control.HasFocus(101) | [!StringCompare(Window(Home).Property(jf.rail),1) + StringCompare(Window(Home).Property(jf.mode),home)]</visible>
+        <visible>[Control.HasFocus(101) + !StringCompare(Window(Home).Property(jf.menuMotion),1)] | [!StringCompare(Window(Home).Property(jf.rail),1) + StringCompare(Window(Home).Property(jf.mode),home)]</visible>
         <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texture>
       </control>
       <control type="image">
@@ -4723,6 +4768,7 @@
         <width>26</width>
         <height>26</height>
         <texture>jf-icon-search.png</texture>
+        <animation effect="zoom" start="100" end="114" center="auto" time="220" tween="back" easing="out" condition="Control.HasFocus(102) + StringCompare(Window(Home).Property(jf.menuMotion),1)">Conditional</animation>
       </control>
       <control type="label">
         <posx>90</posx>
@@ -4744,7 +4790,7 @@
         <posy>245</posy>
         <width>3</width>
         <height>32</height>
-        <visible>Control.HasFocus(102) | [!StringCompare(Window(Home).Property(jf.rail),1) + StringCompare(Window(Home).Property(jf.mode),search)]</visible>
+        <visible>[Control.HasFocus(102) + !StringCompare(Window(Home).Property(jf.menuMotion),1)] | [!StringCompare(Window(Home).Property(jf.rail),1) + StringCompare(Window(Home).Property(jf.mode),search)]</visible>
         <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texture>
       </control>
       <control type="image">
@@ -4779,6 +4825,7 @@
         <width>26</width>
         <height>26</height>
         <texture>jf-icon-server.png</texture>
+        <animation effect="zoom" start="100" end="114" center="auto" time="220" tween="back" easing="out" condition="Control.HasFocus(103) + StringCompare(Window(Home).Property(jf.menuMotion),1)">Conditional</animation>
       </control>
       <control type="label">
         <posx>90</posx>
@@ -4800,7 +4847,7 @@
         <posy>309</posy>
         <width>3</width>
         <height>32</height>
-        <visible>Control.HasFocus(103) | [!StringCompare(Window(Home).Property(jf.rail),1) + StringCompare(Window(Home).Property(jf.mode),connect)]</visible>
+        <visible>[Control.HasFocus(103) + !StringCompare(Window(Home).Property(jf.menuMotion),1)] | [!StringCompare(Window(Home).Property(jf.rail),1) + StringCompare(Window(Home).Property(jf.mode),connect)]</visible>
         <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texture>
       </control>
       <control type="image">
@@ -4835,6 +4882,7 @@
         <width>26</width>
         <height>26</height>
         <texture>jf-icon-settings.png</texture>
+        <animation effect="zoom" start="100" end="114" center="auto" time="220" tween="back" easing="out" condition="Control.HasFocus(104) + StringCompare(Window(Home).Property(jf.menuMotion),1)">Conditional</animation>
       </control>
       <control type="label">
         <posx>90</posx>
@@ -4856,7 +4904,7 @@
         <posy>373</posy>
         <width>3</width>
         <height>32</height>
-        <visible>Control.HasFocus(104) | [!StringCompare(Window(Home).Property(jf.rail),1) + StringCompare(Window(Home).Property(jf.mode),settings)]</visible>
+        <visible>[Control.HasFocus(104) + !StringCompare(Window(Home).Property(jf.menuMotion),1)] | [!StringCompare(Window(Home).Property(jf.rail),1) + StringCompare(Window(Home).Property(jf.mode),settings)]</visible>
         <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texture>
       </control>
       <control type="image">
@@ -4891,6 +4939,7 @@
         <width>26</width>
         <height>26</height>
         <texture>jf-icon-exit.png</texture>
+        <animation effect="zoom" start="100" end="114" center="auto" time="220" tween="back" easing="out" condition="Control.HasFocus(105) + StringCompare(Window(Home).Property(jf.menuMotion),1)">Conditional</animation>
       </control>
       <control type="label">
         <posx>90</posx>
@@ -4912,8 +4961,16 @@
         <posy>437</posy>
         <width>3</width>
         <height>32</height>
-        <visible>Control.HasFocus(105)</visible>
+        <visible>[Control.HasFocus(105) + !StringCompare(Window(Home).Property(jf.menuMotion),1)]</visible>
         <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-white.png</texture>
+      </control>
+      <control type="image" id="106">
+        <posx>20</posx>
+        <posy>172</posy>
+        <width>304</width>
+        <height>50</height>
+        <visible>StringCompare(Window(Home).Property(jf.rail),1) + StringCompare(Window(Home).Property(jf.menuMotion),1)</visible>
+        <texture border="9" pixelalign="false" colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-selector.png</texture>
       </control>
       <control type="label">
         <posx>36</posx>
@@ -5214,7 +5271,7 @@
     <control type="group" id="1900">
       <visible>StringCompare(Window(Home).Property(jf.mode),seasons)</visible>
       <animation type="Visible" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">
-        <effect type="slide" start="18,0" end="0,0" time="240" tween="cubic" easing="out" />
+        <effect type="slide" start="18,0" end="0,0" time="280" tween="back" easing="out" />
         <effect type="fade" start="40" end="100" time="190" />
       </animation>
       <control type="image">
@@ -5399,6 +5456,7 @@
             <height>117</height>
             <texture fallback="$INFO[Window(Home).Property(jf.fallbackwide)]" background="true">$INFO[ListItem.Thumb]</texture>
             <aspectratio>keep</aspectratio>
+            <animation effect="zoom" start="91" end="100" center="auto" time="260" tween="back" easing="out" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">Focus</animation>
           </control>
           <control type="label">
             <posx>240</posx>
