@@ -72,11 +72,19 @@ assert not any('jf.playlabel' in (n.text or '') for n in detail.findall('control
 assert c(1320).find('autoscroll').get('delay')=='5000' and c(1301).findtext('ondown')=='1336'
 keys=[c(1600+n) for n in range(40)]
 for n,key in enumerate(keys):
-    assert box(key)==[136+(n%10)*42,190+(n//10)*52,38,44]
+    assert box(key)==[136+(n%10)*42,112+(n//10)*52,38,44]
     if n<10:assert key.findtext('label')=='$INFO[Window(Home).Property(jf.key%d)]'%n
     assert box(key)[3]>=native_cell(fonts[key.findtext('font')])+12
 assert max(box(k)[0]+box(k)[2] for k in keys)+40<=box(c(1510))[0]
 assert box(c(1510))[1]+box(c(1510))[3]<=700
+search_background=next(n for n in home.findall('controls/control[@type="image"]')
+                       if n.findtext('visible')=='StringCompare(Window(Home).Property(jf.mode),search)')
+assert box(search_background)==[0,0,1280,720] and search_background.find('texture').get('colordiffuse')=='ff000000'
+assert '!StringCompare(Window(Home).Property(jf.mode),search)' in home.findtext('controls/control[label="$INFO[Window(Home).Property(jf.server)]"]/visible')
+debug=E.parse(K/'JellyfinDebug.xml')
+dx,dy,dw,dh=box(debug.find('controls/control[@type="image"]'))
+assert dx>640 and dy<30 and dx+dw<=1280 and 0.15<=dw*dh/(1280*720)<=0.20
+assert c(1400).find('animation[@type="Visible"]').get('condition')=='StringCompare(Window(Home).Property(jf.menuMotion),1)'
 for id in [21,22]:
     progress=player.find('.//control[@id="%d"]'%id)
     assert box(progress)==[74,565,1132,6]

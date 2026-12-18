@@ -75,18 +75,38 @@ CGUIWindowHome* HomeWindow(){return (CGUIWindowHome*)g_windowManager.GetWindow(W
 void Prop(const char* key,const std::string& value){CGUIWindowHome* w=HomeWindow();if(w)w->SetProperty(key,value.c_str());}
 struct Preferences {
  std::string quality,accent,selector,captionSize,captionStyle,captionColor,captionFont,musicView,savedBridge,savedName,savedArtwork;
- int pauseMinutes,musicRepeat,stickDeadzone;bool loadingStatus,debugOverlay,introEnabled,musicShuffle,autoplayEpisodes,liveFavorites,autoSkipIntro,autoSkipRecap,autoSkipOutro,preloadEpisodes;
- Preferences():quality("480p"),accent("ff00b4e8"),selector("ffffffff"),captionSize("medium"),captionStyle("shadow"),captionColor("ffffffff"),captionFont("regular"),musicView("cover"),pauseMinutes(5),musicRepeat(0),stickDeadzone(55),loadingStatus(false),debugOverlay(false),introEnabled(true),musicShuffle(false),autoplayEpisodes(true),liveFavorites(false),autoSkipIntro(false),autoSkipRecap(false),autoSkipOutro(false),preloadEpisodes(true){}
+ std::map<std::string,int> videoBitrates;
+ int pauseMinutes,musicRepeat,stickDeadzone;
+ bool menuMotion,introEnabled,musicShuffle,autoplayEpisodes,liveFavorites,skipSections,preloadEpisodes;
+ int VideoBitrate(const std::string& preset) const{
+  const JF360::QualityPreset* quality=JF360::FindVideoQuality(preset);
+  if(!quality)return 0;
+  std::map<std::string,int>::const_iterator configured=videoBitrates.find(preset);
+  return configured==videoBitrates.end()?quality->bitrate:configured->second;
+ }
+ Preferences():quality("480p"),accent("ff00b4e8"),selector("ffffffff"),captionSize("medium"),captionStyle("shadow"),captionColor("ffffffff"),captionFont("regular"),musicView("cover"),pauseMinutes(1),musicRepeat(0),stickDeadzone(55),menuMotion(true),introEnabled(true),musicShuffle(false),autoplayEpisodes(true),liveFavorites(false),skipSections(false),preloadEpisodes(true){}
  void Load(){TiXmlDocument d;if(d.LoadFile("D:\\jellyfin360-settings.xml")){const TiXmlElement* r=d.RootElement();quality=T(r,"quality");accent=T(r,"accent");selector=JF360::SelectorColor(T(r,"selector"));
   if(!T(r,"captionSize").empty())captionSize=T(r,"captionSize");if(!T(r,"captionStyle").empty())captionStyle=T(r,"captionStyle");if(!T(r,"pauseMinutes").empty())pauseMinutes=atoi(T(r,"pauseMinutes").c_str());
   if(!T(r,"musicView").empty())musicView=T(r,"musicView");
   liveFavorites=T(r,"liveFavorites")=="true";
-  autoSkipIntro=T(r,"autoSkipIntro")=="true";autoSkipRecap=T(r,"autoSkipRecap")=="true";autoSkipOutro=T(r,"autoSkipOutro")=="true";preloadEpisodes=T(r,"preloadEpisodes")!="false";
+  const std::string skip=T(r,"skipSections");
+  // A partially enabled legacy setup should never start skipping more segments on upgrade.
+  skipSections=skip.empty()?(T(r,"autoSkipIntro")=="true"&&T(r,"autoSkipRecap")=="true"&&T(r,"autoSkipOutro")=="true"):skip=="true";
+  preloadEpisodes=T(r,"preloadEpisodes")!="false";
+  menuMotion=T(r,"menuMotion")!="false";
+  unsigned count;
+  const JF360::QualityPreset* presets=JF360::VideoQualities(count);
+  for(unsigned i=0;i<count;++i){
+   const std::string key=std::string("videoBitrate")+presets[i].id;
+   const int bps=JF360::ValidVideoBitrate(T(r,key.c_str()));
+   if(bps)videoBitrates[presets[i].id]=bps;
+  }
   if(!T(r,"captionColor").empty())captionColor=T(r,"captionColor");else if(captionStyle=="yellow")captionColor="ffffe66d";
   if(!T(r,"captionFont").empty())captionFont=T(r,"captionFont");
   musicRepeat=atoi(T(r,"musicRepeat").c_str());musicShuffle=T(r,"musicShuffle")=="true";if(!T(r,"stickDeadzone").empty())stickDeadzone=atoi(T(r,"stickDeadzone").c_str());autoplayEpisodes=T(r,"autoplayEpisodes")!="false";
-  loadingStatus=T(r,"loadingStatus")=="true";debugOverlay=T(r,"debugOverlay")=="true";introEnabled=T(r,"introEnabled")!="false";savedBridge=T(r,"savedBridge");savedName=T(r,"savedName");savedArtwork=T(r,"savedArtwork");
+  introEnabled=T(r,"introEnabled")!="false";savedBridge=T(r,"savedBridge");savedName=T(r,"savedName");savedArtwork=T(r,"savedArtwork");
  }
+  if(quality=="2160p")quality="1080p";
   if(!JF360::FindVideoQuality(quality))quality="480p";
   if(accent.size()!=8||accent.find_first_not_of("0123456789abcdefABCDEF")!=std::string::npos)accent="ff00b4e8";
   if(accent=="ffeb526b")accent="ffe50914";
@@ -97,16 +117,32 @@ struct Preferences {
   if(captionFont!="regular"&&captionFont!="bold"&&captionFont!="mono")captionFont="regular";
   if(musicView!="split"&&musicView!="cover"&&musicView!="backdrop")musicView="cover";
   if(musicRepeat<0||musicRepeat>2)musicRepeat=0;if(stickDeadzone!=35&&stickDeadzone!=45&&stickDeadzone!=55&&stickDeadzone!=65&&stickDeadzone!=75)stickDeadzone=55;
-  if(pauseMinutes!=0&&pauseMinutes!=5&&pauseMinutes!=10)pauseMinutes=5;Apply();
+  if(pauseMinutes!=0&&pauseMinutes!=1&&pauseMinutes!=5&&pauseMinutes!=10)pauseMinutes=1;Apply();
  }
- void Apply(){Prop("jf.autoSkipIntroSetting",autoSkipIntro?"1":"0");Prop("jf.autoSkipRecapSetting",autoSkipRecap?"1":"0");Prop("jf.autoSkipOutroSetting",autoSkipOutro?"1":"0");Prop("jf.preloadSetting",preloadEpisodes?"Prepare next episode: On":"Prepare next episode: Off");Prop("jf.buildlabel",JF360_VERSION "  |  Xbox 360");Prop("jf.tvfavorites",liveFavorites?"Favorites only: On":"Favorites only: Off");char zone[80];_snprintf(zone,sizeof(zone),"Left stick dead zone: %d%%",stickDeadzone);Prop("jf.deadzoneSetting",zone);Prop("jf.autoplaySetting",autoplayEpisodes?"Autoplay next episode: On":"Autoplay next episode: Off");Prop("jf.musicView",musicView);Prop("jf.musicViewLabel",musicView=="split"?"Split view":musicView=="backdrop"?"Backdrop view":"Cover view");unsigned rgb=strtoul(accent.c_str()+2,NULL,16);unsigned luma=(((rgb>>16)&255)*2126+((rgb>>8)&255)*7152+(rgb&255)*722)/10000;Prop("jf.accentText",luma>135?"ff101014":"ffffffff");Prop("jf.accent",accent);Prop("jf.selector",selector);const char* selectorName=selector=="ffffffff"?"White":selector=="ff00b4e8"?"Jellyfin blue":selector=="ffaa5cc3"?"Purple":selector=="ff43d69a"?"Green":selector=="ffffa640"?"Orange":selector=="ffe50914"?"Netflix red":"Custom";Prop("jf.selectorName",selectorName);for(int key=0;key<10;key++){char property[24];_snprintf(property,sizeof(property),"jf.key%d",key);Prop(property,std::string(1,"1234567890"[key]));}Prop("jf.quality",quality);Prop("jf.captionSize",captionSize);Prop("jf.captionStyle",captionStyle);Prop("jf.captionColor",captionColor);Prop("jf.captionFont",captionFont);Prop("jf.captionShadow",captionStyle=="shadow"?"ff000000":"00000000");Prop("jf.logosetting",std::string("App logo: ")+(JF360::LogoMode()=='1'?"Custom PNG":JF360::LogoMode()=='3'?"Hidden":"Server"));Prop("jf.applogo",JF360::StartupLogo());Prop("jf.saverSetting",pauseMinutes==0?"Off":pauseMinutes==10?"After 10 minutes paused":"After 5 minutes paused");
-  Prop("jf.loadingStatus",loadingStatus?"true":"false");Prop("jf.loadingSetting",loadingStatus?"Loading status text: On":"Loading status text: Off");Prop("jf.debugSetting",debugOverlay?"Debug overlay: On":"Debug overlay: Off");Prop("jf.introSetting",introEnabled?"Custom intro: On":"Custom intro: Off");
+ void Apply(){
+  Prop("jf.menuMotion",menuMotion?"1":"0");
+  Prop("jf.motionSetting",menuMotion?"Menu motion  On":"Menu motion  Off");
+  Prop("jf.buildlabel",JF360_VERSION "  |  Xbox 360");
+  Prop("jf.tvfavorites",liveFavorites?"Favorites only: On":"Favorites only: Off");
+  char zone[80];_snprintf(zone,sizeof(zone),"Left stick dead zone: %d%%",stickDeadzone);Prop("jf.deadzoneSetting",zone);
+  char pause[80];
+  if(pauseMinutes)_snprintf(pause,sizeof(pause),"Paused artwork  %d min",pauseMinutes);
+  Prop("jf.pauseArtworkSetting",pauseMinutes?pause:"Paused artwork  Off");
+  Prop("jf.musicView",musicView);Prop("jf.musicViewLabel",musicView=="split"?"Split view":musicView=="backdrop"?"Backdrop view":"Cover view");unsigned rgb=strtoul(accent.c_str()+2,NULL,16);unsigned luma=(((rgb>>16)&255)*2126+((rgb>>8)&255)*7152+(rgb&255)*722)/10000;Prop("jf.accentText",luma>135?"ff101014":"ffffffff");Prop("jf.accent",accent);Prop("jf.selector",selector);const char* selectorName=selector=="ffffffff"?"White":selector=="ff00b4e8"?"Jellyfin blue":selector=="ffaa5cc3"?"Purple":selector=="ff43d69a"?"Green":selector=="ffffa640"?"Orange":selector=="ffe50914"?"Netflix red":"Custom";Prop("jf.selectorName",selectorName);for(int key=0;key<10;key++){char property[24];_snprintf(property,sizeof(property),"jf.key%d",key);Prop(property,std::string(1,"1234567890"[key]));}Prop("jf.quality",quality);Prop("jf.captionSize",captionSize);Prop("jf.captionStyle",captionStyle);Prop("jf.captionColor",captionColor);Prop("jf.captionFont",captionFont);Prop("jf.captionShadow",captionStyle=="shadow"?"ff000000":"00000000");Prop("jf.logosetting",std::string("App logo: ")+(JF360::LogoMode()=='1'?"Custom PNG":JF360::LogoMode()=='3'?"Hidden":"Server"));Prop("jf.applogo",JF360::StartupLogo());Prop("jf.saverSetting",pauseMinutes==0?"Off":pauseMinutes==10?"After 10 minutes paused":"After 5 minutes paused");
+  Prop("jf.introSetting",introEnabled?"Custom intro: On":"Custom intro: Off");
   const char* files[]={"background.png","fallback-wide.png","fallback-poster.png"};const char* properties[]={"jf.themebackground","jf.fallbackwide","jf.fallbackposter"};const char* defaults[]={"jf-background.png","jf-wide-fallback.png","jf-poster-fallback.png"};for(int i=0;i<3;i++){std::string path=std::string("D:\\theme\\")+files[i];Prop(properties[i],XFILE::CFile::Exists(path.c_str())?path:defaults[i]);}
  }
  void Save(){TiXmlDocument d;TiXmlElement* r=new TiXmlElement("settings");d.LinkEndChild(r);char minutes[8];_snprintf(minutes,sizeof(minutes),"%d",pauseMinutes);
-  const char* names[]={"quality","accent","captionSize","captionStyle","pauseMinutes","loadingStatus","debugOverlay","introEnabled","savedBridge","savedName","savedArtwork","musicView","selector","musicRepeat","musicShuffle","stickDeadzone","autoplayEpisodes","liveFavorites","captionColor","captionFont","autoSkipIntro","autoSkipRecap","autoSkipOutro","preloadEpisodes"};
-  std::string values[]={quality,accent,captionSize,captionStyle,minutes,loadingStatus?"true":"false",debugOverlay?"true":"false",introEnabled?"true":"false",savedBridge,savedName,savedArtwork,musicView,selector,musicRepeat==2?"2":musicRepeat==1?"1":"0",musicShuffle?"true":"false",stickDeadzone==35?"35":stickDeadzone==45?"45":stickDeadzone==65?"65":stickDeadzone==75?"75":"55",autoplayEpisodes?"true":"false",liveFavorites?"true":"false",captionColor,captionFont,autoSkipIntro?"true":"false",autoSkipRecap?"true":"false",autoSkipOutro?"true":"false",preloadEpisodes?"true":"false"};
-  for(size_t i=0;i<sizeof(names)/sizeof(names[0]);i++){TiXmlElement* e=new TiXmlElement(names[i]);e->LinkEndChild(new TiXmlText(values[i].c_str()));r->LinkEndChild(e);}if(!d.SaveFile("D:\\jellyfin360-settings.xml"))JF360::NoticeUI("Could not save preferences.","Check that the app folder is writable.");Apply();}
+  const char* names[]={"quality","accent","captionSize","captionStyle","pauseMinutes","menuMotion","introEnabled","savedBridge","savedName","savedArtwork","musicView","selector","musicRepeat","musicShuffle","stickDeadzone","autoplayEpisodes","liveFavorites","captionColor","captionFont","skipSections","preloadEpisodes"};
+  std::string values[]={quality,accent,captionSize,captionStyle,minutes,menuMotion?"true":"false",introEnabled?"true":"false",savedBridge,savedName,savedArtwork,musicView,selector,musicRepeat==2?"2":musicRepeat==1?"1":"0",musicShuffle?"true":"false",stickDeadzone==35?"35":stickDeadzone==45?"45":stickDeadzone==65?"65":stickDeadzone==75?"75":"55",autoplayEpisodes?"true":"false",liveFavorites?"true":"false",captionColor,captionFont,skipSections?"true":"false",preloadEpisodes?"true":"false"};
+  for(size_t i=0;i<sizeof(names)/sizeof(names[0]);i++){TiXmlElement* e=new TiXmlElement(names[i]);e->LinkEndChild(new TiXmlText(values[i].c_str()));r->LinkEndChild(e);}
+  for(std::map<std::string,int>::const_iterator i=videoBitrates.begin();i!=videoBitrates.end();++i){
+   const std::string key="videoBitrate"+i->first;
+   char bitrate[16];_snprintf(bitrate,sizeof(bitrate),"%d",i->second);
+   TiXmlElement* e=new TiXmlElement(key.c_str());
+   e->LinkEndChild(new TiXmlText(bitrate));r->LinkEndChild(e);
+  }
+  if(!d.SaveFile("D:\\jellyfin360-settings.xml"))JF360::NoticeUI("Could not save preferences.","Check that the app folder is writable.");Apply();}
 } prefs;
 const int BUG_REPORT_WINDOW = 13711;
 const char BUG_REPORT_QR[] = "D:\\jfin360-report-qr.png";
@@ -349,6 +385,7 @@ std::string searchText,searchSent,searchForced;DWORD searchDue=0;
 std::string playQuality="480p",playSession;
 int playSubtitle=-1,playAudio=-1;
 double playBase=0,sourceFrameRate=0;
+int playVideoBitrate=0;
 bool active=false,changing=false,videoStartPending=false;volatile LONG mainVideoOwner=0;
 bool localVideoTestPending=false;bool playbackRecoveryUsed=false;DWORD playOpenedAt=0;double recoveryPosition=0;
 std::string Clock(double seconds){int t=(int)(seconds<0?0:seconds);char b[48];if(t>=3600)_snprintf(b,sizeof(b),"%d:%02d:%02d",t/3600,t/60%60,t%60);else _snprintf(b,sizeof(b),"%d:%02d",t/60,t%60);return b;}
@@ -477,18 +514,20 @@ struct NextPreloadJob {
  JF360::Config config;
  std::string owner,ownerSession,id,quality,details,playback,stream,session;
  volatile LONG cancel,done,finished,claimed;
- bool ok,skipIntro,skipRecap;
+ bool ok,skipSections;
+ int bitrate;
  double start;
  DWORD readyAt,scopeAt;
- NextPreloadJob():cancel(0),done(0),finished(0),claimed(0),ok(false),skipIntro(false),skipRecap(false),start(0),readyAt(0),scopeAt(0){}
+ NextPreloadJob():cancel(0),done(0),finished(0),claimed(0),ok(false),skipSections(false),bitrate(0),start(0),readyAt(0),scopeAt(0){}
 };
 NextPreloadJob* nextPreloadJob=NULL;HANDLE nextPreloadThread=NULL;std::string preloadAttemptSession;
 DWORD WINAPI PrepareNextEpisode(LPVOID context){
  NextPreloadJob* job=(NextPreloadJob*)context;std::string response,error;long status=0;
  try {
   std::string route="/v1/preload.xml?id="+JF360::Encode(job->id)+"&quality="+JF360::Encode(job->quality);
-  if(job->skipIntro)route+="&skipintro=true";
-  if(job->skipRecap)route+="&skiprecap=true";
+  char bps[16];_snprintf(bps,sizeof(bps),"%d",job->bitrate);
+  route+=std::string("&bitrate=")+bps;
+  if(job->skipSections)route+="&skipintro=true&skiprecap=true";
   bool ok=JF360::DirectFetch(job->config,route,response,error,status,20,&job->cancel);
   TiXmlDocument doc;
   if(ok&&response.find("<!DOCTYPE")==std::string::npos&&response.find("<!ENTITY")==std::string::npos){
@@ -524,7 +563,7 @@ bool MatchesNextPreparation(const std::string& id){
  NextPreloadJob* job=nextPreloadJob;
  return job&&!job->cancel&&!job->claimed&&!job->finished&&job->id==id&&
         job->owner==playing.id&&job->ownerSession==playSession&&job->quality==prefs.quality&&
-        job->skipIntro==prefs.autoSkipIntro&&job->skipRecap==prefs.autoSkipRecap&&prefs.preloadEpisodes;
+        job->skipSections==prefs.skipSections&&job->bitrate==prefs.VideoBitrate(job->quality)&&prefs.preloadEpisodes;
 }
 bool NextPreloadPending(const std::string& id){
  return MatchesNextPreparation(id)&&!InterlockedCompareExchange(&nextPreloadJob->done,0,0);
@@ -556,7 +595,7 @@ void PollNextPreload(){
  }
  bool handingOff=pendingEpisodeNext&&pendingEpisodeItem==playing.id;
  bool due=!changing&&playing.type=="Episode"&&prefs.preloadEpisodes&&prefs.autoplayEpisodes&&
-          (handingOff||(active&&episodeAutoplay.PreloadDue(Position(),prefs.autoSkipOutro)));
+          (handingOff||(active&&episodeAutoplay.PreloadDue(Position(),prefs.skipSections)));
  if(nextPreloadJob&&(!due||!MatchesNextPreparation(playing.next)))CancelNextPreload();
  if(!due){preloadAttemptSession.clear();return;}
  if(nextPreloadJob||!active||busy||videoStartPending||g_application.IsPaused()||!g_renderManager.HasPresentedFrame()||
@@ -564,7 +603,7 @@ void PollNextPreload(){
  JF360::Config config;if(!JF360::Connection(config))return;
  nextPreloadJob=new NextPreloadJob();nextPreloadJob->config=config;nextPreloadJob->owner=playing.id;
  nextPreloadJob->ownerSession=playSession;nextPreloadJob->id=playing.next;nextPreloadJob->quality=prefs.quality;preloadAttemptSession=playSession;
- nextPreloadJob->skipIntro=prefs.autoSkipIntro;nextPreloadJob->skipRecap=prefs.autoSkipRecap;
+ nextPreloadJob->skipSections=prefs.skipSections;nextPreloadJob->bitrate=prefs.VideoBitrate(nextPreloadJob->quality);
  nextPreloadThread=CreateThread(NULL,0,PrepareNextEpisode,nextPreloadJob,0,NULL);
  if(!nextPreloadThread){delete nextPreloadJob;nextPreloadJob=NULL;}
  else SetThreadPriority(nextPreloadThread,THREAD_PRIORITY_BELOW_NORMAL);
@@ -775,7 +814,7 @@ void Play(const Detail& item,double seconds,const std::string& quality,int subti
  int selectedAudio=audio==-2?(item.id==playing.id&&(active||keepVideo||recovery)?playAudio:-1):audio;
  Detail requested=item;bool wasLive=active&&playing.type=="TvChannel";if(requested.type=="TvChannel")seconds=0;seconds=JF360::ClampPlaybackTime(seconds,requested.duration);
  if(requested.type=="Episode"&&seconds==0)
-  seconds=JF360::AfterSkippedOpening(requested.segments,seconds,requested.duration,prefs.autoSkipIntro,prefs.autoSkipRecap);
+  seconds=JF360::AfterSkippedOpening(requested.segments,seconds,requested.duration,prefs.skipSections,prefs.skipSections);
  bool paused=retainPaused||(keepVideo&&active&&g_application.IsPaused()&&g_application.m_pPlayer&&!g_application.m_pPlayer->IsBuffering());
  videoTransition=keepVideo&&g_windowManager.GetActiveWindow()==WINDOW_FULLSCREEN_VIDEO;
  CGUIWindowHome* home=HomeWindow();if(home){home->SetProperty("jf.videoload",videoTransition);home->SetProperty("jf.playback",true);}
@@ -786,6 +825,8 @@ void Play(const Detail& item,double seconds,const std::string& quality,int subti
  std::string q=requested.type=="Audio"?"audio":quality;if(serverSubtitle>=0&&q=="original")q="480p";
  char start[64],sub[32],audioTrack[20];_snprintf(audioTrack,sizeof(audioTrack),"%d",selectedAudio);_snprintf(start,sizeof(start),"%.0f",seconds*10000000);_snprintf(sub,sizeof(sub),"%d",serverSubtitle);
  std::string route="/v1/prepare.xml?id="+JF360::Encode(requested.id)+"&quality="+q+"&start="+start+"&subtitle="+sub+"&audio="+audioTrack;
+ const int wantedBitrate=prefs.VideoBitrate(q);
+ if(wantedBitrate){char bps[16];_snprintf(bps,sizeof(bps),"%d",wantedBitrate);route+=std::string("&bitrate=")+bps;}
  TiXmlDocument doc;std::string error;JF360::CaptureLog(2,("Prepare playback: "+requested.title+" quality="+q+" position="+Clock(seconds)).c_str());
  bool preloaded=TakeNextPreparation(requested.id,q,seconds,serverSubtitle,selectedAudio,doc);CancelNextPreload();
  if(requested.type=="Episode"&&requested.id!=playing.id){
@@ -801,7 +842,7 @@ void Play(const Detail& item,double seconds,const std::string& quality,int subti
  // PlayFile sets m_bPlaybackStarting before DVDPlayer::OpenFile closes the old stream.
  // Calling StopPlaying here queues an old STOPPED event that deletes the new player.
  InterlockedExchange(&pendingNext,0);InterlockedExchange(&pendingEpisodeNext,0);InterlockedExchange(&pendingEpisodeReturn,0);InterlockedExchange(&pendingLiveReturn,0);
- MergeMediaMetadata(root,requested);active=false;videoStartPending=false;playing=requested;playAudio=root->FirstChildElement("audioindex")?atoi(T(root,"audioindex").c_str()):selectedAudio;playQuality=q;playSubtitle=subtitle;playBurnSubtitle=serverSubtitle;captions.swap(requestedCaptions);captionItem=requested.id;captionTrack=native?subtitle:-1;playSession=T(root,"session");sourceFrameRate=atof(T(root,"sourcefps").c_str());playBase=q=="original"?0:seconds;
+ MergeMediaMetadata(root,requested);active=false;videoStartPending=false;playing=requested;playAudio=root->FirstChildElement("audioindex")?atoi(T(root,"audioindex").c_str()):selectedAudio;playQuality=q;playSubtitle=subtitle;playBurnSubtitle=serverSubtitle;captions.swap(requestedCaptions);captionItem=requested.id;captionTrack=native?subtitle:-1;playSession=T(root,"session");sourceFrameRate=atof(T(root,"sourcefps").c_str());playVideoBitrate=atoi(T(root,"videobitrate").c_str());playBase=q=="original"?0:seconds;
  {CSingleLock lock(logLock);lastPlayerError.clear();lastErrorTime=0;}InterlockedExchange(&pendingFailure,0);
  CFileItem file(requested.title.c_str());file.SetPath(stream.c_str());file.m_bIsFolder=false;file.SetProperty("jellyfin360",true);
  if(requested.type=="Audio"){file.SetMimeType("audio/mpeg");file.GetMusicInfoTag()->SetTitle(requested.title.c_str());file.GetMusicInfoTag()->SetArtist(requested.artist.c_str());file.GetMusicInfoTag()->SetAlbum(requested.album.c_str());file.GetMusicInfoTag()->SetDuration((int)requested.duration);file.GetMusicInfoTag()->SetLoaded();file.SetThumbnailImage(requested.poster.c_str());}
@@ -849,7 +890,61 @@ void ChooseChapter(){
  for(size_t n=0;n<playing.chapters.size();++n){labels.push_back(Clock(playing.chapters[n])+"  "+playing.chapterNames[n]);if(playing.chapters[n]<=at)current=(int)n;}
  int choice=CompactSelect("Chapters",labels,current);if(choice>=0&&choice<(int)playing.chapters.size())SeekAbsolute(playing.chapters[choice]);
 }
-void Quality(bool restart){unsigned count;const JF360::QualityPreset* all=JF360::VideoQualities(count);std::vector<std::string> labels;int initial=0;const std::string& current=restart?playQuality:prefs.quality;for(unsigned n=0;n<count;++n){labels.push_back(all[n].label);if(current==all[n].id)initial=n;}int choice=restart?CompactSelect("Server conversion quality",labels,initial):Select("Playback quality",labels);if(choice<0||(unsigned)choice>=count)return;if(choice==0){std::vector<std::string> confirm;confirm.push_back("Use experimental 4K conversion");confirm.push_back("Cancel");if(Select("4K may exceed Xbox 360 playback capacity",confirm)!=0)return;}prefs.quality=all[choice].id;prefs.Save();if(restart&&active&&playQuality!=prefs.quality)Play(playing,Position(),prefs.quality,playSubtitle,true);}
+std::string QualityBitrateLabel(const JF360::QualityPreset& preset){
+ char value[56];
+ _snprintf(value,sizeof(value),"%s  /  %.2f Mbps video",preset.label,prefs.VideoBitrate(preset.id)/1000000.0);
+ return value;
+}
+void Quality(bool restart){
+ unsigned count;const JF360::QualityPreset* all=JF360::VideoQualities(count);
+ std::vector<std::string> labels;int initial=0;
+ const std::string& current=restart?playQuality:prefs.quality;
+ for(unsigned n=0;n<count;++n){labels.push_back(QualityBitrateLabel(all[n]));if(current==all[n].id)initial=n;}
+ int choice=restart?CompactSelect("Playback resolution",labels,initial):Select("Playback resolution",labels);
+ if(choice<0||(unsigned)choice>=count)return;
+ prefs.quality=all[choice].id;prefs.Save();
+ if(restart&&active&&(playQuality!=prefs.quality||playVideoBitrate!=prefs.VideoBitrate(prefs.quality)))
+  Play(playing,Position(),prefs.quality,playSubtitle,true);
+}
+void CustomVideoBitrates(){
+ unsigned count;const JF360::QualityPreset* all=JF360::VideoQualities(count);
+ std::vector<std::string> labels;
+ for(unsigned n=0;n<count;++n)labels.push_back(QualityBitrateLabel(all[n]));
+ const int choice=Select("Custom video bitrate",labels);
+ if(choice<0||(unsigned)choice>=count)return;
+ const char* id=all[choice].id;
+ CStdString input,heading;
+ input.Format("%.3f",prefs.VideoBitrate(id)/1000000.0);
+ heading.Format("%s video Mbps  |  Clear for default",id);
+ if(!CGUIDialogKeyboard::ShowAndGetInput(input,heading,true))return;
+ if(input.IsEmpty())prefs.videoBitrates.erase(id);
+ else{
+  const int bps=JF360::VideoBitrateFromMbps(input.c_str());
+  if(!bps){JF360::NoticeUI("Enter 0.25 to 20 Mbps, or leave the field empty for the default.");return;}
+  prefs.videoBitrates[id]=bps;
+ }
+ prefs.Save();CancelNextPreload();
+}
+void EpisodeAutomation(){
+ int selected=0;
+ for(;;){
+  std::vector<std::string> labels;
+  labels.push_back(prefs.skipSections?"Skip sections  On":"Skip sections  Off");
+  labels.push_back(prefs.preloadEpisodes?"Prepare next episode  On":"Prepare next episode  Off");
+  labels.push_back(prefs.autoplayEpisodes?"Autoplay next episode  On":"Autoplay next episode  Off");
+  labels.push_back("Done");
+  selected=CompactSelect("Episode automation",labels,selected);
+  if(selected<0||selected>=3)return;
+  if(selected==0)prefs.skipSections=!prefs.skipSections;
+  if(selected==1)prefs.preloadEpisodes=!prefs.preloadEpisodes;
+  if(selected==2)prefs.autoplayEpisodes=!prefs.autoplayEpisodes;
+  segmentSkipper.Clear();
+  InterlockedExchange(&pendingSegmentSkip,0);
+  InterlockedExchange(&pendingEpisodeNext,0);
+  CancelNextPreload();
+  prefs.Save();
+ }
+}
 
 void Subtitles(bool restart){
  Detail& d=restart?playing:detail;int initial=0;for(size_t i=0;i<d.subIds.size();i++)if(d.subIds[i]==playSubtitle)initial=(int)i;
@@ -1145,11 +1240,86 @@ public:UpdateNoticeDialog():CGUIDialog(UPDATE_NOTICE_WINDOW,"JellyfinUpdateNotic
  virtual void FrameMove(){CGUIDialog::FrameMove();if((LONG)(GetTickCount()-until)>=0)Close();}
 };
 void PollUpdateNotice(){if(JF360::IsBusy()||changing||introRunning)return;std::string version=JF360::TakeUpdateNotice();if(version.empty())return;if(!g_windowManager.GetWindow(UPDATE_NOTICE_WINDOW))g_windowManager.Add(new UpdateNoticeDialog());((UpdateNoticeDialog*)g_windowManager.GetWindow(UPDATE_NOTICE_WINDOW))->Announce(version);}
+JF360::PresentedFrameRate uiFrameRate;
+unsigned uiFrameSerial=0;
+DWORD debugGpuAt=0;
+double debugGpuPercent=-1;
+bool debugVisible=false;
+std::string Metric(double value,const char* unit,int decimals=0){
+ if(value<0)return "--";
+ char output[32];_snprintf(output,sizeof(output),"%.*f%s",decimals,value,unit);
+ return output;
+}
+ULONGLONG FileTimeTicks(const FILETIME& value){
+ return (static_cast<ULONGLONG>(value.dwHighDateTime)<<32)|value.dwLowDateTime;
+}
 class DebugDialog:public CGUIDialog {
- DWORD refreshed;
-public:DebugDialog():CGUIDialog(DEBUG_WINDOW,"JellyfinDebug.xml"),refreshed(0){m_renderOrder=100;}
+ DWORD refreshed,networkAt;
+ unsigned lastBytes;
+ ULONGLONG lastCpuTicks;
+ double receiveMbps;
+ std::string networkSession;
+public:
+ DebugDialog():CGUIDialog(DEBUG_WINDOW,"JellyfinDebug.xml"),refreshed(0),networkAt(0),
+   lastBytes(0),lastCpuTicks(0),receiveMbps(-1){m_renderOrder=100;}
  virtual bool OnAction(const CAction&){return false;}
- virtual void FrameMove(){CGUIDialog::FrameMove();DWORD now=GetTickCount();if(refreshed&&(DWORD)(now-refreshed)<250)return;refreshed=now;std::string text;{CSingleLock lock(logLock);for(size_t n=0;n<debugLines.size();n++)text+=debugLines[n]+"\n";}Prop("jf.debugmetrics",PlaybackMetrics());Prop("jf.debugtext",text);}
+ virtual bool OnMessage(CGUIMessage& msg){
+  if(msg.GetMessage()==GUI_MSG_WINDOW_INIT){refreshed=networkAt=0;lastCpuTicks=0;receiveMbps=-1;networkSession.clear();}
+  return CGUIDialog::OnMessage(msg);
+ }
+ virtual void FrameMove(){
+  CGUIDialog::FrameMove();
+  const DWORD now=GetTickCount(),elapsed=now-refreshed;
+  if(refreshed&&elapsed<500)return;
+  FILETIME created,exited,kernel,user;
+  double cpu=-1;
+  if(GetThreadTimes(GetCurrentThread(),&created,&exited,&kernel,&user)){
+   const ULONGLONG ticks=FileTimeTicks(kernel)+FileTimeTicks(user);
+   if(refreshed&&ticks>=lastCpuTicks)cpu=min(100.0,(ticks-lastCpuTicks)/(100.0*elapsed));
+   lastCpuTicks=ticks;
+  }
+  refreshed=now;
+  const unsigned bytes=XFILE::CCurlFile::MediaBytesReceived();
+  const std::string session=active?playSession:"";
+  if(!networkAt||session!=networkSession){
+   networkSession=session;networkAt=now;lastBytes=bytes;receiveMbps=-1;
+  }else if(now-networkAt>=1500){
+   receiveMbps=session.empty()?-1:(bytes-lastBytes)*0.008/(now-networkAt);
+   networkAt=now;lastBytes=bytes;
+  }
+  MEMORYSTATUS memory;ZeroMemory(&memory,sizeof(memory));memory.dwLength=sizeof(memory);GlobalMemoryStatus(&memory);
+  XVIDEO_MODE mode;XGetVideoMode(&mode);
+  const double uiFps=uiFrameRate.FPS(now);
+  std::string metrics="GPU "+Metric(debugGpuPercent,"%")+"    UI CPU "+Metric(cpu,"%")+"    RAM "+Metric(memory.dwMemoryLoad,"%")+
+    "\nUI "+Metric(uiFps>0?uiFps:-1," FPS",1)+"  /  Display "+Metric(mode.RefreshRate>0?mode.RefreshRate:-1," Hz",1);
+  if(active&&g_application.m_pPlayer&&playing.type!="Audio"){
+   CStdString info;g_application.m_pPlayer->GetVideoInfo(info);
+   const std::string decoder=info.c_str();
+   size_t size=decoder.find("size:");
+   std::string resolution=playQuality;
+   if(size!=std::string::npos){
+    const std::string actual=decoder.substr(size+5,decoder.find(',',size)-size-5);
+    if(actual!="0x0")resolution=actual;
+   }
+   const double presented=g_renderManager.PresentedFPS(),nominal=JF360::DecodedFrameRate(decoder);
+   char drops[20];_snprintf(drops,sizeof(drops),"%u",JF360::DroppedVideoFrames(decoder));
+   metrics+="\n"+resolution+"    Video "+Metric(presented>0?presented:-1," FPS",1)+
+     " / "+Metric(nominal>0?nominal:-1,"",1)+"    Drops "+drops;
+   metrics+="\nRX "+Metric(receiveMbps," Mbps",2)+"    Video target "+Metric(playVideoBitrate/1000000.0," Mbps",2);
+  }else if(active){
+   metrics+="\nAudio    RX "+Metric(receiveMbps," Mbps",2);
+  }
+  std::string log;
+  {
+   CSingleLock lock(logLock);
+   const size_t start=debugLines.size()>4?debugLines.size()-4:0;
+   for(size_t i=start;i<debugLines.size();++i){
+    if(!log.empty())log+='\n';
+    log+=debugLines[i];
+   }
+  }
+  Prop("jf.debugmetrics",metrics);Prop("jf.debugtext",log);
+ }
 };
 CGUISound introSound;
 bool LocalAsset(const std::string& path,bool gif,unsigned& duration){XFILE::CFile f;if(!f.Open(path.c_str(),READ_NO_CACHE))return false;__int64 length=f.GetLength();if(length<=0||length>(gif?4:2)*1024*1024)return false;std::vector<unsigned char> bytes((size_t)length);size_t at=0;while(at<bytes.size()){unsigned n=f.Read(&bytes[at],bytes.size()-at);if(!n)return false;at+=n;}return gif?JF360::IntroGif(&bytes[0],bytes.size(),duration):JF360::IntroWav(&bytes[0],bytes.size(),&duration);}
@@ -1185,9 +1355,9 @@ void LogoSetting(){
  FILE* flag=fopen("D:\\theme\\logo.enabled","wb");bool saved=false;if(flag){saved=fputc(choice==1?'1':choice==2?'3':'2',flag)!=EOF;if(fclose(flag))saved=false;}
  if(!saved){JF360::NoticeUI("Could not save the logo preference.");return;}prefs.Apply();JF360::NoticeUI("App logo saved.","The startup logo changes on the next launch.");
 }
-const int settingsOrder[]={1401,1416,1422,1407,1410,1411,1412,1415,1402,1408,1418,1423,1424,1425,1426,1409,1420,1406,1419,1417,1413,1414,1427,1404,1421};
+const int settingsOrder[]={1401,1416,1422,1407,1410,1411,1412,1415,1429,1402,1428,1408,1423,1409,1420,1406,1419,1417,1427,1404,1421};
 const int settingsCategoryFirst[]={1401,1402,1409,1420,1406,1417};
-int SettingsCategory(int id){if(id==1402||id==1408||id==1418||(id>=1423&&id<=1426))return 1;if(id==1409)return 2;if(id==1420)return 3;if(id==1406||id==1419)return 4;if(id==1417||id==1413||id==1414||id==1427||id==1404||id==1421)return 5;return 0;}
+int SettingsCategory(int id){if(id==1402||id==1408||id==1423||id==1428)return 1;if(id==1409)return 2;if(id==1420)return 3;if(id==1406||id==1419)return 4;if(id==1417||id==1427||id==1404||id==1421)return 5;return 0;}
 
 void Populate(const std::vector<JF360::Item>& data,CFileItemList* list){list->Clear();for(size_t i=0;i<data.size();i++){const JF360::Item& a=data[i];CFileItemPtr p(new CFileItem(a.label.c_str()));p->SetPath(a.path.c_str());p->SetThumbnailImage(a.thumb.c_str());p->m_bIsFolder=a.folder;p->SetProperty("jf.id",a.id.c_str());p->SetProperty("jf.type",a.type.c_str());p->SetProperty("jf.backdrop",a.backdrop.c_str());p->SetProperty("jf.logo",a.logo.c_str());p->SetProperty("jf.plot",a.plot.c_str());p->SetProperty("jf.resume",atof(a.resume.c_str())/10000000.0);p->SetProperty("jf.meta",(std::string(atoi(a.runtime.c_str())>0?a.runtime+" min   ":"")+a.rating+"   "+a.genres).c_str());p->SetProperty("jf.credits",a.credits.c_str());if(a.type=="TvChannel"){p->SetLabel2(a.plot.c_str());p->SetProperty("jf.tvnext",a.credits.c_str());}p->SetProperty("jf.series",a.series.c_str());p->SetProperty("jf.seriesid",a.seriesId.c_str());if(a.type=="Audio")p->SetProperty("jf.meta",(a.artist+(a.album.empty()?"":"  -  "+a.album)).c_str());p->GetVideoInfoTag()->m_strTitle=a.title.c_str();list->Add(p);}}
 bool ParseList(const TiXmlElement* root,CFileItemList* list){JF360::Config c;if(!JF360::Connection(c))return false;TiXmlPrinter p;root->Accept(&p);std::vector<JF360::Item> entries;std::string error;if(!JF360::ParseDirectory(p.CStr(),c,entries,error)){JF360::NoticeUI(error);return false;}Populate(entries,list);return true;}
@@ -1205,6 +1375,19 @@ bool Request(const std::string& route,TiXmlDocument& doc,std::string& error){Con
   else error="Jellyfin returned an empty metadata response.";
   CaptureLog(4,error.c_str());return false;
  }if(job.response.find("<!DOCTYPE")!=std::string::npos||job.response.find("<!ENTITY")!=std::string::npos){error="Unsupported local metadata.";return false;}doc.Parse(job.response.c_str());if(doc.Error()){error="Invalid local metadata.";return false;}return true;}
+bool SearchPageActive(){
+ CGUIWindowHome* home=HomeWindow();
+ return home&&home->GetProperty("jf.mode")=="search";
+}
+void ToggleDebugOverlay(){
+ DebugDialog* debug=static_cast<DebugDialog*>(g_windowManager.GetWindow(DEBUG_WINDOW));
+ if(!debug){debug=new DebugDialog();g_windowManager.Add(debug);}
+ if(debug->IsDialogRunning()){debug->Close(true);debugVisible=false;}
+ else{debugGpuAt=0;debugGpuPercent=-1;debug->Show();debugVisible=debug->IsDialogRunning();}
+}
+void RecordUIFrame(){uiFrameRate.Presented(++uiFrameSerial,GetTickCount());}
+bool DebugMetricsDue(){return debugVisible&&GetTickCount()-debugGpuAt>=500;}
+void SetDebugGpuLoad(double percent){debugGpuAt=GetTickCount();debugGpuPercent=percent;}
 bool MainThreadVideo(){return InterlockedCompareExchange(&mainVideoOwner,0,0)!=0;}
 bool OpaqueArtworkScreensaver(){
  ArtworkDialog* artwork=static_cast<ArtworkDialog*>(g_windowManager.GetWindow(ART_WINDOW));
@@ -1237,8 +1420,8 @@ void UpdatePlaybackUI(){
  bool buffering=g_application.m_pPlayer&&g_application.m_pPlayer->IsBuffering();
  bool video=active&&!changing&&!busy&&!videoStartPending&&playing.type!="Audio"&&g_windowManager.GetActiveWindow()==WINDOW_FULLSCREEN_VIDEO;
  bool held=!video||g_application.IsPaused()||buffering;double at=Position();
- bool creditsAutoplay=prefs.autoplayEpisodes&&prefs.autoSkipOutro;
- bool skipAll=prefs.autoSkipIntro&&prefs.autoSkipRecap&&prefs.autoSkipOutro;
+ bool creditsAutoplay=prefs.autoplayEpisodes&&prefs.skipSections;
+ bool skipAll=prefs.skipSections;
  if(video){
   bool terminalNext=episodeAutoplay.TerminalOutro(at)&&!playing.next.empty()&&prefs.autoplayEpisodes;
   // Let the current episode keep playing if the next stream is still preparing.
@@ -1249,7 +1432,7 @@ void UpdatePlaybackUI(){
    pendingEpisodeItem=playing.id;
    InterlockedExchange(&pendingEpisodeNext,1);
   }else if(!terminalNext||!creditsAutoplay){
-   double target=segmentSkipper.Update(playing.id,playing.segments,at,held,prefs.autoSkipIntro,prefs.autoSkipRecap,prefs.autoSkipOutro);
+   double target=segmentSkipper.Update(playing.id,playing.segments,at,held,prefs.skipSections,prefs.skipSections,prefs.skipSections);
    if(target>0){pendingSegmentEnd=target;pendingSegmentSession=playSession;pendingSegmentType=segmentSkipper.Kind();InterlockedExchange(&pendingSegmentSkip,1);}
   }
  }else if(changing||busy)episodeAutoplay.Update(at,true,creditsAutoplay,GetTickCount(),skipAll);
@@ -1261,9 +1444,11 @@ void UpdatePlaybackUI(){
  }
  if(video&&!buffering&&g_application.IsPaused()&&!pauseControlsShown){pauseControlsShown=true;CGUIDialog* dialog=(CGUIDialog*)g_windowManager.GetWindow(CONTROLS_WINDOW);if(!dialog||!dialog->IsDialogRunning())Controls();}else if(!g_application.IsPaused()||buffering)pauseControlsShown=false;
 
- if(prefs.debugOverlay){if(!g_windowManager.GetWindow(DEBUG_WINDOW))g_windowManager.Add(new DebugDialog());CGUIDialog* debug=(CGUIDialog*)g_windowManager.GetWindow(DEBUG_WINDOW);if(!debug->IsDialogRunning())debug->Show();}else{CGUIDialog* debug=(CGUIDialog*)g_windowManager.GetWindow(DEBUG_WINDOW);if(debug)debug->Close(true);}
  if(musicOpen&&active&&playing.type=="Audio"&&!changing){musicOpen=false;if(!g_windowManager.GetWindow(MUSIC_WINDOW))g_windowManager.Add(new MusicWindow());g_windowManager.ActivateWindow(MUSIC_WINDOW);}
- bool paused=active&&!busy&&!changing&&g_application.IsPaused()&&g_application.m_pPlayer&&!g_application.m_pPlayer->IsBuffering();
+}
+void PollPausedArtwork(){
+ const bool paused=active&&!busy&&!changing&&!videoStartPending&&g_application.m_pPlayer&&
+                   g_application.IsPaused()&&!g_application.m_pPlayer->IsBuffering();
  if(pausedIdle.Update(paused&&prefs.pauseMinutes>0,GetTickCount(),prefs.pauseMinutes*60000)){
   if(showcase.empty()&&!playing.id.empty())showcase.push_back(playing);
   if(!g_windowManager.GetWindow(ART_WINDOW))g_windowManager.Add(new ArtworkDialog());
@@ -1285,12 +1470,12 @@ bool HandleMusicPlaybackEvent(const std::string& path,bool ended){
 }
 void CheckPlaybackError(){
  if(!changing&&!IsBusy()&&!g_application.IsPaused()&&(!g_application.m_pPlayer||!g_application.m_pPlayer->IsBuffering())&&InterlockedExchange(&pendingSegmentSkip,0)){
-  bool enabled=pendingSegmentType=="intro"?prefs.autoSkipIntro:pendingSegmentType=="recap"?prefs.autoSkipRecap:prefs.autoSkipOutro;
+  bool enabled=prefs.skipSections;
   if(active&&enabled&&pendingSegmentSession==playSession&&!g_application.IsPaused()&&
      episodeAutoplay.SegmentEnd(pendingSegmentType,Position())==pendingSegmentEnd){
    double target=pendingSegmentEnd;
    if(pendingSegmentType!="outro")
-    target=AfterSkippedOpening(playing.segments,target,playing.duration,prefs.autoSkipIntro,prefs.autoSkipRecap);
+    target=AfterSkippedOpening(playing.segments,target,playing.duration,prefs.skipSections,prefs.skipSections);
    SeekAbsolute(target);
   }
  }
@@ -1544,7 +1729,9 @@ bool CGUIWindowHome::OnMessage(CGUIMessage& msg){if(msg.GetMessage()==GUI_MSG_CL
  if(id==1336||id==1337){CFileItemList* items=id==1336?m_people:m_similar;CGUIBaseContainer* control=(CGUIBaseContainer*)GetControl(id);int selected=control?control->GetSelectedItem():-1;if(selected>=0&&selected<items->Size())Browse(items->Get(selected)->GetPath().c_str());return true;}
  if(id==1304){std::string target=detail.type=="Series"?detail.id:detail.seasonId.empty()?detail.seriesId:detail.seasonId;if(!target.empty())Browse("jellyfin://folder/"+target+"/");return true;}if(id==1305){Detail next;if(!detail.next.empty()&&ReadDetail(detail.next,next))Play(next,0,prefs.quality,-1);return true;}
  if(id>=1440&&id<=1445){SelectSettings(id-1440);return true;}
- if(id>=1423&&id<=1426){if(id==1423)prefs.autoSkipIntro=!prefs.autoSkipIntro;if(id==1424)prefs.autoSkipRecap=!prefs.autoSkipRecap;if(id==1425){prefs.autoSkipOutro=!prefs.autoSkipOutro;InterlockedExchange(&pendingEpisodeNext,0);}if(id==1426)prefs.preloadEpisodes=!prefs.preloadEpisodes;segmentSkipper.Clear();InterlockedExchange(&pendingSegmentSkip,0);prefs.Save();CancelNextPreload();return true;}
+ if(id==1423){EpisodeAutomation();return true;}
+ if(id==1428){CustomVideoBitrates();return true;}
+ if(id==1429){prefs.menuMotion=!prefs.menuMotion;prefs.Save();return true;}
  if(id==1422){LogoSetting();return true;}
  if(id==1427){OpenBugReport();return true;}
  if(id==1421){localVideoTestPending=true;return true;}
@@ -1560,9 +1747,17 @@ bool CGUIWindowHome::OnMessage(CGUIMessage& msg){if(msg.GetMessage()==GUI_MSG_CL
   else if(id==1805)SelectPreviousUpdate(u);
   else if(id==1806){JF360::CancelUpdate();m_pendingFocus=1802;}else{prefs.Apply();Mode("settings",1419);}return true;
  }
- if(id==1417){std::vector<std::string> labels;labels.push_back("35% - light filtering");labels.push_back("45% - normal");labels.push_back("55% - drift protection");labels.push_back("65% - strong filtering");labels.push_back("75% - very strong filtering");int chosen=Select("Left stick dead zone",labels);if(chosen>=0&&chosen<5){prefs.stickDeadzone=35+chosen*10;prefs.Save();}return true;}if(id==1418){prefs.autoplayEpisodes=!prefs.autoplayEpisodes;prefs.Save();return true;}
- if(id==1416){std::vector<std::string> names;const char* labels[]={"White","Jellyfin blue","Purple","Green","Orange","Netflix red"};const char* colors[]={"ffffffff","ff00b4e8","ffaa5cc3","ff43d69a","ffffa640","ffe50914"};for(int n=0;n<6;n++)names.push_back(labels[n]);int n=Select("Selector color",names);if(n>=0&&n<6){prefs.selector=colors[n];prefs.Save();}return true;}if(id==1410){ImportAsset(false);return true;}if(id==1411){ImportAsset(true);return true;}if(id==1412){ImportAsset(false,true);return true;}if(id==1413){prefs.loadingStatus=!prefs.loadingStatus;prefs.Save();return true;}if(id==1414){prefs.debugOverlay=!prefs.debugOverlay;prefs.Save();return true;}if(id==1415){prefs.introEnabled=!prefs.introEnabled;prefs.Save();return true;}
- if(id==1408){std::vector<std::string> labels;labels.push_back("After 5 minutes paused");labels.push_back("After 10 minutes paused");labels.push_back("Off");int n=Select("Paused artwork screensaver",labels);if(n>=0&&n<3){prefs.pauseMinutes=n==0?5:n==1?10:0;prefs.Save();pausedIdle.Input(GetTickCount());}return true;}if(id==1409){CaptionStyle();return true;}
+ if(id==1417){std::vector<std::string> labels;labels.push_back("35% - light filtering");labels.push_back("45% - normal");labels.push_back("55% - drift protection");labels.push_back("65% - strong filtering");labels.push_back("75% - very strong filtering");int chosen=Select("Left stick dead zone",labels);if(chosen>=0&&chosen<5){prefs.stickDeadzone=35+chosen*10;prefs.Save();}return true;}
+ if(id==1416){std::vector<std::string> names;const char* labels[]={"White","Jellyfin blue","Purple","Green","Orange","Netflix red"};const char* colors[]={"ffffffff","ff00b4e8","ffaa5cc3","ff43d69a","ffffa640","ffe50914"};for(int n=0;n<6;n++)names.push_back(labels[n]);int n=Select("Selector color",names);if(n>=0&&n<6){prefs.selector=colors[n];prefs.Save();}return true;}if(id==1410){ImportAsset(false);return true;}if(id==1411){ImportAsset(true);return true;}if(id==1412){ImportAsset(false,true);return true;}if(id==1415){prefs.introEnabled=!prefs.introEnabled;prefs.Save();return true;}
+ if(id==1408){
+  const int minutes[]={1,5,10,0};std::vector<std::string> labels;
+  labels.push_back("After 1 minute paused");labels.push_back("After 5 minutes paused");
+  labels.push_back("After 10 minutes paused");labels.push_back("Off");
+  int n=Select("Paused artwork screensaver",labels);
+  if(n>=0&&n<4){prefs.pauseMinutes=minutes[n];prefs.Save();pausedIdle.Input(GetTickCount());}
+  return true;
+ }
+ if(id==1409){CaptionStyle();return true;}
  if(id==101){Home();return true;}if(id==102){Search();return true;}if(id==103){Connect();return true;}if(id==104||id==1003){Settings();return true;}if(id==105){ExitApp();return true;}if(id==1001){StartHome();return true;}if(id==1002){CancelSearch();if(JF360::Setup())StartHome();return true;}if(id==1301){if(detail.type=="Series"){if(!detail.continueId.empty()){Detail latest;if(ReadDetail(detail.continueId,latest))Play(latest,detail.resume,prefs.quality,-1);}else Browse("jellyfin://folder/"+detail.id+"/");}else if(detail.book)StartBook(detail,false);else if(detail.type=="Audio")StartMusic(detail.id,"",prefs.musicShuffle);else Play(detail,detail.resume,prefs.quality,playSubtitle);return true;}if(id==1302){if(detail.book)StartBook(detail,true);else if(detail.type=="Audio")StartMusic(detail.id,"",prefs.musicShuffle);else Play(detail,0,prefs.quality,playSubtitle);return true;}if(id==1401){std::vector<std::string> names;const char* a[]={"Jellyfin blue","Purple","Green","Orange","Netflix red","White"};const char* colors[]={"ff00b4e8","ffaa5cc3","ff43d69a","ffffa640","ffe50914","fff4f4f7"};for(int n=0;n<6;n++)names.push_back(a[n]);int n=Select("Accent color",names);if(n>=0&&n<6){prefs.accent=colors[n];prefs.Save();}return true;}if(id==1402){Quality(false);return true;}if(id==1407){JF360::NoticeUI("Add PNG images inside the app's theme folder.","background.png, fallback-wide.png, fallback-poster.png; optional startup.wav, transition.wav, intro.gif.");return true;}if(id==1404){SaveReport();return true;}if(id==1406){Connect();return true;}}
  if(msg.GetMessage()==GUI_MSG_WINDOW_INIT){bool r=CGUIWindow::OnMessage(msg);if(!msg.GetStringParam().IsEmpty())Browse(msg.GetStringParam().c_str());return r;}return CGUIWindow::OnMessage(msg);}
 void CGUIWindowHome::FrameMove(){

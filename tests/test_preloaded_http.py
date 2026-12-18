@@ -23,7 +23,9 @@ ADAPTERS=r'''
 #define __int64 int64_t
 #define __stat64 stat
 #define SOCKET_ERROR -1
-typedef unsigned DWORD;
+typedef unsigned DWORD;typedef int32_t LONG;
+LONG InterlockedExchangeAdd(volatile LONG* p,LONG v){return __sync_fetch_and_add(p,v);}
+LONG InterlockedCompareExchange(volatile LONG* p,LONG a,LONG b){return __sync_val_compare_and_swap(p,b,a);}
 std::atomic<unsigned> clockOffset(0);
 DWORD GetTickCount(){return (unsigned)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count()+clockOffset;}
 void Sleep(unsigned ms){std::this_thread::sleep_for(std::chrono::milliseconds(ms));}
@@ -72,6 +74,7 @@ int main(int argc,char** argv){assert(argc==3);curl_global_init(CURL_GLOBAL_DEFA
   assert(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-at).count()<1500);return 0;
  }
  assert(XFILE::CCurlFile::Preload(url,&cancel));
+ assert(XFILE::CCurlFile::MediaBytesReceived()==0);
  assert(preloadedFile&&preloadedFile->m_state->m_buffer.getSize()==3*512*1024);
  assert(preloadedFile->m_state->m_buffer.getMaxReadSize()>=512*1024&&preloadedFile->m_state->m_buffer.getMaxReadSize()<=512*1024+CURL_MAX_WRITE_SIZE);
  assert(preloadedFile->m_state->m_overflowSize==0);
@@ -84,6 +87,7 @@ int main(int argc,char** argv){assert(argc==3);curl_global_init(CURL_GLOBAL_DEFA
   size_t total=0;char bytes[16384];unsigned n;
   while((n=stream.Read(bytes,sizeof(bytes)))>0){for(unsigned i=0;i<n;++i)assert((unsigned char)bytes[i]==((total+i)%256));total+=n;}
   assert(total==2*1024*1024&&stream.GetPosition()==(int64_t)total);
+  assert(XFILE::CCurlFile::MediaBytesReceived()>0&&XFILE::CCurlFile::MediaBytesReceived()<=total);
  }
  XFILE::CCurlFile::DiscardPreload(url);curl_global_cleanup();return 0;
 }

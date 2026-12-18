@@ -714,6 +714,20 @@ void CApplication::ProcessSlow()
 // case of the analog sticks which can produce more than 1 key event.)
 bool CApplication::ProcessGamepad(float frameTime)
 {
+	const WORD debugButtons = XINPUT_GAMEPAD_LEFT_THUMB | XINPUT_GAMEPAD_RIGHT_THUMB;
+	bool debugChord = false;
+	for (DWORD pad=0; pad<XUSER_MAX_COUNT; ++pad)
+		if (m_Gamepads[pad].bConnected && (m_Gamepads[pad].wButtons & debugButtons)==debugButtons)
+			debugChord = true;
+	static bool debugChordHeld = false;
+	const bool debugPressed = debugChord && !debugChordHeld;
+	debugChordHeld = debugChord;
+	if (debugChord)
+	{
+		if (debugPressed) JF360::ToggleDebugOverlay();
+		return true;
+	}
+
 	// Handle the gamepad button presses.  We check for button down,
 	// then call OnKey() which handles the translation to actions, and sends the
 	// action to our window manager's OnAction() function, which filters the messages
@@ -1091,7 +1105,11 @@ bool CApplication::OnKey(CKey& key) // FIXME : Needs updating to match!
 
 bool CApplication::OnAction(CAction &action)
 {
- if(JF360::ObserveInput(action.GetID()))return true;
+ const int id=action.GetID();
+ const bool analog=id==ACTION_ANALOG_MOVE||id==ACTION_ANALOG_FORWARD||id==ACTION_ANALOG_REWIND||
+   id==ACTION_ANALOG_SEEK_FORWARD||id==ACTION_ANALOG_SEEK_BACK||id==ACTION_SCROLL_UP||id==ACTION_SCROLL_DOWN;
+ const float x=action.GetAmount(0),y=action.GetAmount(1);
+ if((!analog||x*x+y*y>=0.04f)&&JF360::ObserveInput(id))return true;
 	// Special case for switching between GUI & fullscreen mode.
 	if (action.GetID() == ACTION_SHOW_GUI)
 	{ 
@@ -1277,6 +1295,7 @@ void CApplication::FrameMove()
 	// Process input actions
 	ProcessGamepad(frameTime);
 
+	JF360::PollPausedArtwork();
 	g_windowManager.FrameMove();
 }
 
@@ -1441,6 +1460,7 @@ void CApplication::DoRenderFullScreen()
 namespace {
 void RenderJellyfinBuildLabel(){
  int window=g_windowManager.GetActiveWindow();if(window!=WINDOW_HOME&&window!=13705)return;
+ if(window==WINDOW_HOME&&JF360::SearchPageActive())return;
  CGUIFont* font=g_fontManager.GetFont("fontSmall");if(!font)return;
  const char* label=JF360_APP_NAME " " JF360_VERSION;vecText text;for(const char* c=label;*c;c++)text.push_back((unsigned char)*c);
  g_graphicsContext.SetRenderingResolution(g_graphicsContext.GetVideoResolution(),false);
@@ -1482,6 +1502,7 @@ void CApplication::DoRender()
    CGUIWindowFullScreen* screen=(CGUIWindowFullScreen*)g_windowManager.GetWindow(WINDOW_FULLSCREEN_VIDEO);if(screen)screen->RenderFullScreen();
   }
  }else if(!bridgeVideo) g_windowManager.Render();
+ RenderJellyfinBuildLabel();
  // Dialogs share this same backbuffer and Present call.
  g_windowManager.RenderDialogs();
 
@@ -1489,12 +1510,21 @@ void CApplication::DoRender()
 	g_graphicsContext.SetRenderingResolution(g_graphicsContext.GetVideoResolution(), false);
 
 	RenderMemoryStatus();
- RenderJellyfinBuildLabel();
 
 	m_pd3dDevice->EndScene();
 
  HRESULT presented=m_pd3dDevice->Present(NULL,NULL,NULL,NULL);
- if(drawVideo&&SUCCEEDED(presented))g_renderManager.VideoFramePresented();
+ if(SUCCEEDED(presented)){
+  JF360::RecordUIFrame();
+  if(drawVideo)g_renderManager.VideoFramePresented();
+ }
+#ifdef HAS_XBOX_D3D
+ if(JF360::DebugMetricsDue()){
+  const float frames=m_pd3dDevice->GetCounter(D3DCOUNTER_FRAMECOUNT);
+  const float idle=m_pd3dDevice->GetCounter(D3DCOUNTER_FRAME_GPU_IDLE_PERCENT);
+  JF360::SetDebugGpuLoad(frames>0&&idle>=0&&idle<=100?100-idle:-1);
+ }
+#endif
  if(FAILED(presented))CLog::Log(LOGERROR,"Jellyfin360 Present failed: 0x%08x",presented);
 
 	g_graphicsContext.TUnlock();

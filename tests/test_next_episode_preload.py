@@ -19,6 +19,7 @@ PREAMBLE = r'''
 #include <vector>
 #include <cmath>
 #include <cstdlib>
+#include <cstdio>
 #include <cassert>
 #include <iostream>
 #include "guilib/tinyxml/tinyxml.h"
@@ -26,6 +27,7 @@ PREAMBLE = r'''
 #include "jellyfin360/SeriesPlayback.h"
 typedef unsigned DWORD;typedef long LONG;typedef void* LPVOID;typedef std::thread* HANDLE;
 #define WINAPI
+#define _snprintf snprintf
 #define INFINITE 0xffffffff
 const int THREAD_PRIORITY_BELOW_NORMAL=0;
 std::atomic<DWORD> clockNow(1000);DWORD GetTickCount(){return clockNow.load();}
@@ -44,12 +46,12 @@ std::string Query(const std::string& s,const char*){size_t p=s.find("jf360_sessi
 bool SameServer(const std::string& server,const std::string& url){return url.find(server+"/")==0;}
 void CaptureLog(int,const char*){}
 void DiscardNextPreparation(const Config&,const std::string& s){if(!s.empty())releaseCount++;}
-bool openingSkip=false;
+bool openingSkip=false,skipRequested=true;
 bool DirectFetch(const Config&,const std::string& route,std::string& body,std::string&,long&,long,volatile long* cancel){
  fetchCount++;fetchEntered=true;
  while(!releaseFetch.load()&&!*cancel)Sleep(1);
  if(*cancel||failFetch)return false;
- assert(route==std::string("/v1/preload.xml?id=two&quality=480p")+(openingSkip?"&skipintro=true&skiprecap=true":""));
+ assert(route==std::string("/v1/preload.xml?id=two&quality=480p&bitrate=1800000")+(skipRequested?"&skipintro=true&skiprecap=true":""));
  body=std::string("<next><start>")+(openingSkip?"42.125":"0.000")+
       "</start><details><id>two</id><type>Episode</type></details><playback><session>warm2</session><url>http://fixture/Videos/two/stream.ts?jf360_session=warm2</url></playback></next>";return true;
 }
@@ -59,7 +61,7 @@ namespace XFILE {struct CCurlFile {
  static void DiscardPreload(const std::string& s){if(!s.empty())discardCount++;}
 };}
 struct Detail{std::string id="one",next="two",type="Episode";}playing;
-struct Preferences{std::string quality="480p";bool preloadEpisodes=true,autoSkipIntro=false,autoSkipRecap=false,autoSkipOutro=true,autoplayEpisodes=true;}prefs;
+struct Preferences{std::string quality="480p";bool preloadEpisodes=true,skipSections=true,autoplayEpisodes=true;int bitrate=1800000;int VideoBitrate(const std::string&)const{return bitrate;}}prefs;
 bool active=true,changing=false,busy=false,videoStartPending=false;std::string playSession="old",pendingEpisodeItem;
 volatile LONG pendingEpisodeNext=0;double position=1155;double Position(){return position;}
 struct Player{bool buffering=false;bool IsBuffering(){return buffering;}}player;
@@ -86,13 +88,13 @@ int main(int argc,char** argv){assert(argc==2);std::string mode=argv[1];
   g_renderManager.presented=false;PollNextPreload();assert(!nextPreloadJob);g_renderManager.presented=true;
   prefs.preloadEpisodes=false;PollNextPreload();assert(!nextPreloadJob);prefs.preloadEpisodes=true;
   prefs.autoplayEpisodes=false;PollNextPreload();assert(!nextPreloadJob);prefs.autoplayEpisodes=true;
-  prefs.autoSkipOutro=false;PollNextPreload();assert(!nextPreloadJob);position=1215;
+  prefs.skipSections=false;JF360::skipRequested=false;PollNextPreload();assert(!nextPreloadJob);position=1215;
  }
  if(mode=="cancel-fetch")releaseFetch=false;
  if(mode=="cancel-buffer")releaseBuffer=false;
  if(mode=="failure")failFetch=true;
  if(mode=="buffer-failure")failBuffer=true;
- if(mode=="opening"){JF360::openingSkip=true;prefs.autoSkipIntro=prefs.autoSkipRecap=true;}
+ if(mode=="opening"){JF360::openingSkip=true;prefs.skipSections=true;}
  auto start=std::chrono::steady_clock::now();PollNextPreload();
  assert(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-start).count()<100);
  assert(nextPreloadJob);Wait(fetchEntered);
@@ -131,7 +133,7 @@ int main(int argc,char** argv){assert(argc==2);std::string mode=argv[1];
   else if(mode=="stop")active=false;
   else if(mode=="timeout")clockNow+=60001;
   else if(mode=="seek")position=100;
-  else if(mode=="settings")prefs.autoSkipRecap=true;
+  else if(mode=="settings")prefs.skipSections=false;
   else assert(false);
   clockNow+=1001;PollNextPreload();Finished();assert(!NextPreloadReady("two")&&releaseCount==1);
  }

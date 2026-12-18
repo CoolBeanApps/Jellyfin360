@@ -51,6 +51,7 @@ public:
     // Keep one bounded opening buffer and its HTTP connection for the next episode.
     static bool Preload(const std::string& url, volatile long* cancel);
     static void DiscardPreload(const std::string& url);
+    static unsigned int MediaBytesReceived();
 
     // Inner read state — manages the curl multi session
     class CReadState
@@ -70,6 +71,7 @@ public:
         unsigned int    m_overflowSize;
         int             m_stillRunning;
         bool            m_cancelled;
+        bool            m_measureMedia;
         volatile long*  m_backgroundCancel;
         unsigned int    m_backgroundDeadline;
         int64_t         m_fileSize;

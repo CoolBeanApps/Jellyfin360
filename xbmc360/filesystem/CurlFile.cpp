@@ -48,6 +48,7 @@ CCriticalSection preloadLock;
 CCurlFile* preloadedFile=NULL;
 std::string preloadedUrl,preloadedAuthorization;
 DWORD preloadedAt=0;
+volatile LONG mediaBytesReceived=0;
 }
 
 #define XMIN(a,b) ((a)<(b)?(a):(b))
@@ -114,6 +115,7 @@ CCurlFile::CReadState::CReadState()
     m_fileSize = 0;
     m_bufferSize = 0;
     m_cancelled = false;
+    m_measureMedia = false;
     m_backgroundCancel = NULL;
     m_backgroundDeadline = 0;
     m_bFirstLoop = true;
@@ -202,6 +204,7 @@ size_t CCurlFile::CReadState::WriteCallback(char *buffer, size_t size, size_t ni
         m_overflowSize += amount;
     }
 
+    if (m_measureMedia) InterlockedExchangeAdd(&mediaBytesReceived,(LONG)(size*nitems));
     return size * nitems;
 }
 
@@ -559,6 +562,7 @@ void CCurlFile::SetCommonOptions(CReadState* state)
     curl_easy_reset(h);
     curl_slist_free_all(state->m_directHeaders);state->m_directHeaders=NULL;
     std::string authorization=JF360::MediaAuthorization(m_url.c_str());
+    state->m_measureMedia=!m_background&&!authorization.empty()&&JF360::IsMediaPath(m_url.c_str());
     if(!authorization.empty()){
         state->m_directHeaders=curl_slist_append(NULL,("Authorization: "+authorization).c_str());
         curl_easy_setopt(h,CURLOPT_HTTPHEADER,state->m_directHeaders);
@@ -631,6 +635,7 @@ bool CCurlFile::Open(const CURL& url)
         }
         if(ready){
             CReadState* unused=m_state;m_state=ready->m_state;ready->m_state=unused;
+            m_state->m_measureMedia=true;
             m_url=ready->m_url;m_opened=ready->m_opened;m_seekable=ready->m_seekable;
             m_multisession=ready->m_multisession;m_bufferSize=ready->m_bufferSize;m_httpresponse=ready->m_httpresponse;
             ready->m_opened=false;delete ready;
@@ -754,6 +759,11 @@ void CCurlFile::DiscardPreload(const std::string& url)
         if(preloadedFile&&preloadedUrl==url){old=preloadedFile;preloadedFile=NULL;preloadedUrl.clear();preloadedAuthorization.clear();}
     }
     delete old;
+}
+
+unsigned int CCurlFile::MediaBytesReceived()
+{
+    return (unsigned int)InterlockedCompareExchange(&mediaBytesReceived,0,0);
 }
 unsigned int CCurlFile::Read(void* lpBuf, int64_t uiBufSize)
 {

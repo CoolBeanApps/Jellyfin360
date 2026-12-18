@@ -73,7 +73,7 @@ struct CGUIFont{void DrawText(float,float,unsigned,unsigned,const vecText& text,
 struct CGUIWindowFullScreen{void RenderFullScreen(){event("hud");}}screen;
 struct Windows{int current=WINDOW_HOME;int GetActiveWindow(){return current;}void UpdateModelessVisibility(){event("visibility");}void Render(){event("home");}void RenderDialogs(){event("dialogs");}void* GetWindow(int){return &screen;}}g_windowManager;
 struct RenderManager{int commits=0;void VideoFramePresented(){commits++;}CCriticalSection frame;CCriticalSection& FrameSection(){return frame;}void RenderUpdate(bool clear){assert(clear&&depths[&frame]&&depths[&g_graphicsContext]);event("video");}}g_renderManager;
-namespace JF360{bool mainVideo=false,opaqueArt=false;bool MainThreadVideo(){return mainVideo;}bool OpaqueArtworkScreensaver(){return opaqueArt;}}
+namespace JF360{bool mainVideo=false,opaqueArt=false;void RecordUIFrame(){}bool SearchPageActive(){return false;}bool MainThreadVideo(){return mainVideo;}bool OpaqueArtworkScreensaver(){return opaqueArt;}}
 void Sleep(int){event("sleep");}struct Info{void ResetCache(){event("cache");}}g_infoManager;
 struct CApplication{Device* m_pd3dDevice=&device;bool video=true,paused=false;bool IsPlayingVideo(){return video;}bool IsPlaying(){return true;}bool IsPaused(){return paused;}void ResetScreenSaver(){event("screensaver");}void RenderMemoryStatus(){}void DoRender();void Render();void DoRenderFullScreen(){event("legacy overlay");}}g_application;
 namespace CTimeUtils{int timeGetTime(){return 0;}};

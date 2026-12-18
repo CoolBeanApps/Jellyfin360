@@ -18,17 +18,5 @@
       <texture colordiffuse="$INFO[Window(Home).Property(jf.accent)]">jf-spinner.png</texture>
       <animation effect="rotate" start="0" end="360" center="auto" time="1100" loop="true" condition="true">Conditional</animation>
     </control>
-    <control type="label">
-      <posx>340</posx>
-      <posy>424</posy>
-      <width>600</width>
-      <height>48</height>
-      <label>$INFO[Window(Home).Property(jf.phase)]</label>
-      <font>font18</font>
-      <textcolor>fff4f4f7</textcolor>
-      <aligny>center</aligny>
-      <align>center</align>
-      <visible>StringCompare(Window(Home).Property(jf.loadingStatus),true)</visible>
-    </control>
   </controls>
 </window>

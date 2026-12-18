@@ -17,7 +17,7 @@
       <height>720</height>
       <texture fallback="jf-background.png">$INFO[Window(Home).Property(jf.themebackground)]</texture>
       <aspectratio>scale</aspectratio>
-      <visible>!StringCompare(Window(Home).Property(jf.mode),seasons) + !StringCompare(Window(Home).Property(jf.mode),detail)</visible>
+      <visible>!StringCompare(Window(Home).Property(jf.mode),seasons) + !StringCompare(Window(Home).Property(jf.mode),detail) + !StringCompare(Window(Home).Property(jf.mode),search)</visible>
     </control>
     <control type="image">
       <posx>0</posx>
@@ -27,7 +27,7 @@
       <texture background="true">$INFO[Window(Home).Property(jf.backdrop)]</texture>
       <aspectratio>scale</aspectratio>
       <fadetime>750</fadetime>
-      <visible>!StringCompare(Window(Home).Property(jf.mode),seasons) + !StringCompare(Window(Home).Property(jf.mode),detail)</visible>
+      <visible>!StringCompare(Window(Home).Property(jf.mode),seasons) + !StringCompare(Window(Home).Property(jf.mode),detail) + !StringCompare(Window(Home).Property(jf.mode),search)</visible>
     </control>
     <control type="image">
       <posx>0</posx>
@@ -35,7 +35,7 @@
       <width>1280</width>
       <height>720</height>
       <texture>jf-hero-shade.png</texture>
-      <visible>!StringCompare(Window(Home).Property(jf.mode),seasons) + !StringCompare(Window(Home).Property(jf.mode),detail)</visible>
+      <visible>!StringCompare(Window(Home).Property(jf.mode),seasons) + !StringCompare(Window(Home).Property(jf.mode),detail) + !StringCompare(Window(Home).Property(jf.mode),search)</visible>
     </control>
     <control type="image">
       <posx>0</posx>
@@ -56,7 +56,7 @@
       <shadowcolor>b0000000</shadowcolor>
       <aligny>center</aligny>
       <scroll>true</scroll>
-      <visible>!StringCompare(Window(Home).Property(jf.mode),seasons)</visible>
+      <visible>!StringCompare(Window(Home).Property(jf.mode),seasons) + !StringCompare(Window(Home).Property(jf.mode),search)</visible>
     </control>
     <control type="group" id="1000">
       <posx>0</posx>
@@ -172,6 +172,10 @@
       <width>1280</width>
       <height>720</height>
       <visible>StringCompare(Window(Home).Property(jf.mode),settings)</visible>
+      <animation type="Visible" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">
+        <effect type="slide" start="12,0" end="0,0" time="240" tween="cubic" easing="out" />
+        <effect type="fade" start="40" end="100" time="190" />
+      </animation>
       <control type="button" id="1440">
         <posx>136</posx>
         <posy>104</posy>
@@ -569,6 +573,39 @@
             <visible>Control.HasFocus(1415)</visible>
           </control>
         </control>
+        <control type="group" id="4429">
+          <posx>0</posx>
+          <posy>0</posy>
+          <width>700</width>
+          <height>56</height>
+          <control type="button" id="1429">
+            <posx>0</posx>
+            <posy>0</posy>
+            <width>752</width>
+            <height>56</height>
+            <label>$INFO[Window(Home).Property(jf.motionSetting)]</label>
+            <font>fontAction</font>
+            <textcolor>ffb7b7bf</textcolor>
+            <focusedcolor>ffffffff</focusedcolor>
+            <textoffsetx>20</textoffsetx>
+            <aligny>center</aligny>
+            <onleft>1440</onleft>
+            <onright>1429</onright>
+            <onup>1429</onup>
+            <ondown>1429</ondown>
+            <texturefocus>jf-clear.png</texturefocus>
+            <texturenofocus>jf-clear.png</texturenofocus>
+          </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),0)</visible>
+          <control type="image">
+            <posx>0.0</posx>
+            <posy>14.0</posy>
+            <width>3</width>
+            <height>28.0</height>
+            <texture colordiffuse="ffffffff">jf-white.png</texture>
+            <visible>Control.HasFocus(1429)</visible>
+          </control>
+        </control>
         <control type="group" id="4402">
           <posx>0</posx>
           <posy>0</posy>
@@ -590,7 +627,7 @@
             <posy>48</posy>
             <width>752</width>
             <height>56</height>
-            <label>Quality: $INFO[Window(Home).Property(jf.quality)]</label>
+            <label>Resolution  $INFO[Window(Home).Property(jf.quality)]</label>
             <font>fontAction</font>
             <textcolor>ffb7b7bf</textcolor>
             <focusedcolor>ffffffff</focusedcolor>
@@ -613,6 +650,39 @@
             <visible>Control.HasFocus(1402)</visible>
           </control>
         </control>
+        <control type="group" id="4428">
+          <posx>0</posx>
+          <posy>0</posy>
+          <width>700</width>
+          <height>56</height>
+          <control type="button" id="1428">
+            <posx>0</posx>
+            <posy>0</posy>
+            <width>752</width>
+            <height>56</height>
+            <label>Custom video bitrate</label>
+            <font>fontAction</font>
+            <textcolor>ffb7b7bf</textcolor>
+            <focusedcolor>ffffffff</focusedcolor>
+            <textoffsetx>20</textoffsetx>
+            <aligny>center</aligny>
+            <onleft>1441</onleft>
+            <onright>1428</onright>
+            <onup>1428</onup>
+            <ondown>1428</ondown>
+            <texturefocus>jf-clear.png</texturefocus>
+            <texturenofocus>jf-clear.png</texturenofocus>
+          </control>
+          <visible>StringCompare(Window(Home).Property(jf.settingscategory),1)</visible>
+          <control type="image">
+            <posx>0.0</posx>
+            <posy>14.0</posy>
+            <width>3</width>
+            <height>28.0</height>
+            <texture colordiffuse="ffffffff">jf-white.png</texture>
+            <visible>Control.HasFocus(1428)</visible>
+          </control>
+        </control>
         <control type="group" id="4408">
           <posx>0</posx>
           <posy>0</posy>
@@ -623,7 +693,7 @@
             <posy>0</posy>
             <width>752</width>
             <height>56</height>
-            <label>Paused artwork screensaver</label>
+            <label>$INFO[Window(Home).Property(jf.pauseArtworkSetting)]</label>
             <font>fontAction</font>
             <textcolor>ffb7b7bf</textcolor>
             <focusedcolor>ffffffff</focusedcolor>
@@ -646,56 +716,18 @@
             <visible>Control.HasFocus(1408)</visible>
           </control>
         </control>
-        <control type="group" id="4418">
-          <posx>0</posx>
-          <posy>0</posy>
-          <width>700</width>
-          <height>56</height>
-          <control type="button" id="1418">
-            <posx>0</posx>
-            <posy>0</posy>
-            <width>752</width>
-            <height>56</height>
-            <label>$INFO[Window(Home).Property(jf.autoplaySetting)]</label>
-            <font>fontAction</font>
-            <textcolor>ffb7b7bf</textcolor>
-            <focusedcolor>ffffffff</focusedcolor>
-            <textoffsetx>20</textoffsetx>
-            <aligny>center</aligny>
-            <onleft>1441</onleft>
-            <onright>1418</onright>
-            <onup>1418</onup>
-            <ondown>1418</ondown>
-            <texturefocus>jf-clear.png</texturefocus>
-            <texturenofocus>jf-clear.png</texturenofocus>
-          </control>
-          <visible>StringCompare(Window(Home).Property(jf.settingscategory),1)</visible>
-          <control type="image">
-            <posx>0.0</posx>
-            <posy>14.0</posy>
-            <width>3</width>
-            <height>28.0</height>
-            <texture colordiffuse="ffffffff">jf-white.png</texture>
-            <visible>Control.HasFocus(1418)</visible>
-          </control>
-        </control>
+
         <control type="group" id="4423">
           <posx>0</posx>
           <posy>0</posy>
           <width>700</width>
           <height>56</height>
-          <control type="radiobutton" id="1423">
+          <control type="button" id="1423">
             <posx>0</posx>
             <posy>0</posy>
             <width>752</width>
             <height>56</height>
-            <label>Automatically skip intros</label>
-            <selected>StringCompare(Window(Home).Property(jf.autoSkipIntroSetting),1)</selected>
-            <radioposx>530</radioposx>
-            <radiowidth>24</radiowidth>
-            <radioheight>24</radioheight>
-            <textureradioon>jf-checkbox-on.png</textureradioon>
-            <textureradiooff>jf-checkbox-off.png</textureradiooff>
+            <label>Episode automation</label>
             <font>fontAction</font>
             <textcolor>ffb7b7bf</textcolor>
             <focusedcolor>ffffffff</focusedcolor>
@@ -716,117 +748,6 @@
             <height>28.0</height>
             <texture colordiffuse="ffffffff">jf-white.png</texture>
             <visible>Control.HasFocus(1423)</visible>
-          </control>
-        </control>
-        <control type="group" id="4424">
-          <posx>0</posx>
-          <posy>0</posy>
-          <width>700</width>
-          <height>56</height>
-          <control type="radiobutton" id="1424">
-            <posx>0</posx>
-            <posy>0</posy>
-            <width>752</width>
-            <height>56</height>
-            <label>Automatically skip recaps</label>
-            <selected>StringCompare(Window(Home).Property(jf.autoSkipRecapSetting),1)</selected>
-            <radioposx>530</radioposx>
-            <radiowidth>24</radiowidth>
-            <radioheight>24</radioheight>
-            <textureradioon>jf-checkbox-on.png</textureradioon>
-            <textureradiooff>jf-checkbox-off.png</textureradiooff>
-            <font>fontAction</font>
-            <textcolor>ffb7b7bf</textcolor>
-            <focusedcolor>ffffffff</focusedcolor>
-            <textoffsetx>20</textoffsetx>
-            <aligny>center</aligny>
-            <onleft>1441</onleft>
-            <onright>1424</onright>
-            <onup>1424</onup>
-            <ondown>1424</ondown>
-            <texturefocus>jf-clear.png</texturefocus>
-            <texturenofocus>jf-clear.png</texturenofocus>
-          </control>
-          <visible>StringCompare(Window(Home).Property(jf.settingscategory),1)</visible>
-          <control type="image">
-            <posx>0.0</posx>
-            <posy>14.0</posy>
-            <width>3</width>
-            <height>28.0</height>
-            <texture colordiffuse="ffffffff">jf-white.png</texture>
-            <visible>Control.HasFocus(1424)</visible>
-          </control>
-        </control>
-        <control type="group" id="4425">
-          <posx>0</posx>
-          <posy>0</posy>
-          <width>700</width>
-          <height>56</height>
-          <control type="radiobutton" id="1425">
-            <posx>0</posx>
-            <posy>0</posy>
-            <width>752</width>
-            <height>56</height>
-            <label>Automatically skip outros</label>
-            <selected>StringCompare(Window(Home).Property(jf.autoSkipOutroSetting),1)</selected>
-            <radioposx>530</radioposx>
-            <radiowidth>24</radiowidth>
-            <radioheight>24</radioheight>
-            <textureradioon>jf-checkbox-on.png</textureradioon>
-            <textureradiooff>jf-checkbox-off.png</textureradiooff>
-            <font>fontAction</font>
-            <textcolor>ffb7b7bf</textcolor>
-            <focusedcolor>ffffffff</focusedcolor>
-            <textoffsetx>20</textoffsetx>
-            <aligny>center</aligny>
-            <onleft>1441</onleft>
-            <onright>1425</onright>
-            <onup>1425</onup>
-            <ondown>1425</ondown>
-            <texturefocus>jf-clear.png</texturefocus>
-            <texturenofocus>jf-clear.png</texturenofocus>
-          </control>
-          <visible>StringCompare(Window(Home).Property(jf.settingscategory),1)</visible>
-          <control type="image">
-            <posx>0.0</posx>
-            <posy>14.0</posy>
-            <width>3</width>
-            <height>28.0</height>
-            <texture colordiffuse="ffffffff">jf-white.png</texture>
-            <visible>Control.HasFocus(1425)</visible>
-          </control>
-        </control>
-        <control type="group" id="4426">
-          <posx>0</posx>
-          <posy>0</posy>
-          <width>700</width>
-          <height>56</height>
-          <control type="button" id="1426">
-            <posx>0</posx>
-            <posy>0</posy>
-            <width>752</width>
-            <height>56</height>
-            <label>$INFO[Window(Home).Property(jf.preloadSetting)]</label>
-            <font>fontAction</font>
-            <textcolor>ffb7b7bf</textcolor>
-            <focusedcolor>ffffffff</focusedcolor>
-            <textoffsetx>20</textoffsetx>
-            <aligny>center</aligny>
-            <onleft>1441</onleft>
-            <onright>1426</onright>
-            <onup>1426</onup>
-            <ondown>1426</ondown>
-            <texturefocus>jf-clear.png</texturefocus>
-            <texturenofocus>jf-clear.png</texturenofocus>
-          </control>
-          <visible>StringCompare(Window(Home).Property(jf.settingscategory),1)</visible>
-          <control type="image">
-            <posx>0.0</posx>
-            <posy>14.0</posy>
-            <width>3</width>
-            <height>28.0</height>
-            <texture colordiffuse="ffffffff">jf-white.png</texture>
-            <visible>Control.HasFocus(1426)</visible>
           </control>
         </control>
         <control type="group" id="4409">
@@ -1039,72 +960,6 @@
             <visible>Control.HasFocus(1417)</visible>
           </control>
         </control>
-        <control type="group" id="4413">
-          <posx>0</posx>
-          <posy>0</posy>
-          <width>700</width>
-          <height>56</height>
-          <control type="button" id="1413">
-            <posx>0</posx>
-            <posy>0</posy>
-            <width>752</width>
-            <height>56</height>
-            <label>$INFO[Window(Home).Property(jf.loadingSetting)]</label>
-            <font>fontAction</font>
-            <textcolor>ffb7b7bf</textcolor>
-            <focusedcolor>ffffffff</focusedcolor>
-            <textoffsetx>20</textoffsetx>
-            <aligny>center</aligny>
-            <onleft>1445</onleft>
-            <onright>1413</onright>
-            <onup>1413</onup>
-            <ondown>1413</ondown>
-            <texturefocus>jf-clear.png</texturefocus>
-            <texturenofocus>jf-clear.png</texturenofocus>
-          </control>
-          <visible>StringCompare(Window(Home).Property(jf.settingscategory),5)</visible>
-          <control type="image">
-            <posx>0.0</posx>
-            <posy>14.0</posy>
-            <width>3</width>
-            <height>28.0</height>
-            <texture colordiffuse="ffffffff">jf-white.png</texture>
-            <visible>Control.HasFocus(1413)</visible>
-          </control>
-        </control>
-        <control type="group" id="4414">
-          <posx>0</posx>
-          <posy>0</posy>
-          <width>700</width>
-          <height>56</height>
-          <control type="button" id="1414">
-            <posx>0</posx>
-            <posy>0</posy>
-            <width>752</width>
-            <height>56</height>
-            <label>$INFO[Window(Home).Property(jf.debugSetting)]</label>
-            <font>fontAction</font>
-            <textcolor>ffb7b7bf</textcolor>
-            <focusedcolor>ffffffff</focusedcolor>
-            <textoffsetx>20</textoffsetx>
-            <aligny>center</aligny>
-            <onleft>1445</onleft>
-            <onright>1414</onright>
-            <onup>1414</onup>
-            <ondown>1414</ondown>
-            <texturefocus>jf-clear.png</texturefocus>
-            <texturenofocus>jf-clear.png</texturenofocus>
-          </control>
-          <visible>StringCompare(Window(Home).Property(jf.settingscategory),5)</visible>
-          <control type="image">
-            <posx>0.0</posx>
-            <posy>14.0</posy>
-            <width>3</width>
-            <height>28.0</height>
-            <texture colordiffuse="ffffffff">jf-white.png</texture>
-            <visible>Control.HasFocus(1414)</visible>
-          </control>
-        </control>
         <control type="group" id="4427">
           <posx>0</posx>
           <posy>0</posy>
@@ -1275,6 +1130,10 @@
       <width>1280</width>
       <height>720</height>
       <visible>StringCompare(Window(Home).Property(jf.mode),home)</visible>
+      <animation type="Visible" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">
+        <effect type="slide" start="0,16" end="0,0" time="240" tween="cubic" easing="out" />
+        <effect type="fade" start="40" end="100" time="190" />
+      </animation>
       <animation effect="fade" start="0" end="100" time="250">Visible</animation>
       <animation effect="fade" start="100" end="0" time="250">Hidden</animation>
       <control type="group" id="1191">
@@ -1799,6 +1658,10 @@
       <width>1280</width>
       <height>720</height>
       <visible>StringCompare(Window(Home).Property(jf.mode),browse)</visible>
+      <animation type="Visible" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">
+        <effect type="slide" start="18,0" end="0,0" time="240" tween="cubic" easing="out" />
+        <effect type="fade" start="40" end="100" time="190" />
+      </animation>
       <animation effect="fade" start="0" end="100" time="250">Visible</animation>
       <animation effect="fade" start="100" end="0" time="250">Hidden</animation>
       <control type="label">
@@ -2936,6 +2799,10 @@
       <width>1280</width>
       <height>720</height>
       <visible>StringCompare(Window(Home).Property(jf.mode),detail)</visible>
+      <animation type="Visible" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">
+        <effect type="slide" start="22,0" end="0,0" time="240" tween="cubic" easing="out" />
+        <effect type="fade" start="40" end="100" time="190" />
+      </animation>
       <animation effect="fade" start="0" end="100" time="320">Visible</animation>
       <animation effect="fade" start="100" end="0" time="320">Hidden</animation>
       <control type="grouplist" id="1340">
@@ -3409,24 +3276,30 @@
         </control>
       </control>
     </control>
+    <control type="image">
+        <posx>0</posx>
+        <posy>0</posy>
+        <width>1280</width>
+        <height>720</height>
+        <texture colordiffuse="ff000000">jf-white.png</texture>
+        <visible>StringCompare(Window(Home).Property(jf.mode),search)</visible>
+      </control>
     <control type="group" id="1500">
       <posx>0</posx>
       <posy>0</posy>
       <width>1280</width>
       <height>720</height>
       <visible>StringCompare(Window(Home).Property(jf.mode),search)</visible>
+      <animation type="Visible" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">
+        <effect type="slide" start="0,16" end="0,0" time="240" tween="cubic" easing="out" />
+        <effect type="fade" start="40" end="100" time="190" />
+      </animation>
       <animation effect="fade" start="0" end="100" time="220">Visible</animation>
       <animation effect="fade" start="100" end="0" time="220">Hidden</animation>
-      <control type="image">
-        <posx>112</posx>
-        <posy>92</posy>
-        <width>1168</width>
-        <height>628</height>
-        <texture colordiffuse="f5111116">jf-background.png</texture>
-      </control>
+
       <control type="label">
         <posx>136</posx>
-        <posy>116</posy>
+        <posy>38</posy>
         <width>414</width>
         <height>60</height>
         <label>$INFO[Window(Home).Property(jf.searchquery)]</label>
@@ -3438,7 +3311,7 @@
       </control>
       <control type="button" id="1600">
         <posx>136</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <label>$INFO[Window(Home).Property(jf.key0)]</label>
@@ -3457,7 +3330,7 @@
       </control>
       <control type="image">
         <posx>136</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3465,7 +3338,7 @@
       </control>
       <control type="button" id="1601">
         <posx>178</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <label>$INFO[Window(Home).Property(jf.key1)]</label>
@@ -3484,7 +3357,7 @@
       </control>
       <control type="image">
         <posx>178</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3492,7 +3365,7 @@
       </control>
       <control type="button" id="1602">
         <posx>220</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <label>$INFO[Window(Home).Property(jf.key2)]</label>
@@ -3511,7 +3384,7 @@
       </control>
       <control type="image">
         <posx>220</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3519,7 +3392,7 @@
       </control>
       <control type="button" id="1603">
         <posx>262</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <label>$INFO[Window(Home).Property(jf.key3)]</label>
@@ -3538,7 +3411,7 @@
       </control>
       <control type="image">
         <posx>262</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3546,7 +3419,7 @@
       </control>
       <control type="button" id="1604">
         <posx>304</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <label>$INFO[Window(Home).Property(jf.key4)]</label>
@@ -3565,7 +3438,7 @@
       </control>
       <control type="image">
         <posx>304</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3573,7 +3446,7 @@
       </control>
       <control type="button" id="1605">
         <posx>346</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <label>$INFO[Window(Home).Property(jf.key5)]</label>
@@ -3592,7 +3465,7 @@
       </control>
       <control type="image">
         <posx>346</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3600,7 +3473,7 @@
       </control>
       <control type="button" id="1606">
         <posx>388</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <label>$INFO[Window(Home).Property(jf.key6)]</label>
@@ -3619,7 +3492,7 @@
       </control>
       <control type="image">
         <posx>388</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3627,7 +3500,7 @@
       </control>
       <control type="button" id="1607">
         <posx>430</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <label>$INFO[Window(Home).Property(jf.key7)]</label>
@@ -3646,7 +3519,7 @@
       </control>
       <control type="image">
         <posx>430</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3654,7 +3527,7 @@
       </control>
       <control type="button" id="1608">
         <posx>472</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <label>$INFO[Window(Home).Property(jf.key8)]</label>
@@ -3673,7 +3546,7 @@
       </control>
       <control type="image">
         <posx>472</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3681,7 +3554,7 @@
       </control>
       <control type="button" id="1609">
         <posx>514</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <label>$INFO[Window(Home).Property(jf.key9)]</label>
@@ -3700,7 +3573,7 @@
       </control>
       <control type="image">
         <posx>514</posx>
-        <posy>190</posy>
+        <posy>112</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3708,7 +3581,7 @@
       </control>
       <control type="button" id="1610">
         <posx>136</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <label>Q</label>
@@ -3727,7 +3600,7 @@
       </control>
       <control type="image">
         <posx>136</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3735,7 +3608,7 @@
       </control>
       <control type="button" id="1611">
         <posx>178</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <label>W</label>
@@ -3754,7 +3627,7 @@
       </control>
       <control type="image">
         <posx>178</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3762,7 +3635,7 @@
       </control>
       <control type="button" id="1612">
         <posx>220</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <label>E</label>
@@ -3781,7 +3654,7 @@
       </control>
       <control type="image">
         <posx>220</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3789,7 +3662,7 @@
       </control>
       <control type="button" id="1613">
         <posx>262</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <label>R</label>
@@ -3808,7 +3681,7 @@
       </control>
       <control type="image">
         <posx>262</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3816,7 +3689,7 @@
       </control>
       <control type="button" id="1614">
         <posx>304</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <label>T</label>
@@ -3835,7 +3708,7 @@
       </control>
       <control type="image">
         <posx>304</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3843,7 +3716,7 @@
       </control>
       <control type="button" id="1615">
         <posx>346</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <label>Y</label>
@@ -3862,7 +3735,7 @@
       </control>
       <control type="image">
         <posx>346</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3870,7 +3743,7 @@
       </control>
       <control type="button" id="1616">
         <posx>388</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <label>U</label>
@@ -3889,7 +3762,7 @@
       </control>
       <control type="image">
         <posx>388</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3897,7 +3770,7 @@
       </control>
       <control type="button" id="1617">
         <posx>430</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <label>I</label>
@@ -3916,7 +3789,7 @@
       </control>
       <control type="image">
         <posx>430</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3924,7 +3797,7 @@
       </control>
       <control type="button" id="1618">
         <posx>472</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <label>O</label>
@@ -3943,7 +3816,7 @@
       </control>
       <control type="image">
         <posx>472</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3951,7 +3824,7 @@
       </control>
       <control type="button" id="1619">
         <posx>514</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <label>P</label>
@@ -3970,7 +3843,7 @@
       </control>
       <control type="image">
         <posx>514</posx>
-        <posy>242</posy>
+        <posy>164</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -3978,7 +3851,7 @@
       </control>
       <control type="button" id="1620">
         <posx>136</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <label>A</label>
@@ -3997,7 +3870,7 @@
       </control>
       <control type="image">
         <posx>136</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4005,7 +3878,7 @@
       </control>
       <control type="button" id="1621">
         <posx>178</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <label>S</label>
@@ -4024,7 +3897,7 @@
       </control>
       <control type="image">
         <posx>178</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4032,7 +3905,7 @@
       </control>
       <control type="button" id="1622">
         <posx>220</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <label>D</label>
@@ -4051,7 +3924,7 @@
       </control>
       <control type="image">
         <posx>220</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4059,7 +3932,7 @@
       </control>
       <control type="button" id="1623">
         <posx>262</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <label>F</label>
@@ -4078,7 +3951,7 @@
       </control>
       <control type="image">
         <posx>262</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4086,7 +3959,7 @@
       </control>
       <control type="button" id="1624">
         <posx>304</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <label>G</label>
@@ -4105,7 +3978,7 @@
       </control>
       <control type="image">
         <posx>304</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4113,7 +3986,7 @@
       </control>
       <control type="button" id="1625">
         <posx>346</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <label>H</label>
@@ -4132,7 +4005,7 @@
       </control>
       <control type="image">
         <posx>346</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4140,7 +4013,7 @@
       </control>
       <control type="button" id="1626">
         <posx>388</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <label>J</label>
@@ -4159,7 +4032,7 @@
       </control>
       <control type="image">
         <posx>388</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4167,7 +4040,7 @@
       </control>
       <control type="button" id="1627">
         <posx>430</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <label>K</label>
@@ -4186,7 +4059,7 @@
       </control>
       <control type="image">
         <posx>430</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4194,7 +4067,7 @@
       </control>
       <control type="button" id="1628">
         <posx>472</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <label>L</label>
@@ -4213,7 +4086,7 @@
       </control>
       <control type="image">
         <posx>472</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4221,7 +4094,7 @@
       </control>
       <control type="button" id="1629">
         <posx>514</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <label>-</label>
@@ -4240,7 +4113,7 @@
       </control>
       <control type="image">
         <posx>514</posx>
-        <posy>294</posy>
+        <posy>216</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4248,7 +4121,7 @@
       </control>
       <control type="button" id="1630">
         <posx>136</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <label>Z</label>
@@ -4267,7 +4140,7 @@
       </control>
       <control type="image">
         <posx>136</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4275,7 +4148,7 @@
       </control>
       <control type="button" id="1631">
         <posx>178</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <label>X</label>
@@ -4294,7 +4167,7 @@
       </control>
       <control type="image">
         <posx>178</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4302,7 +4175,7 @@
       </control>
       <control type="button" id="1632">
         <posx>220</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <label>C</label>
@@ -4321,7 +4194,7 @@
       </control>
       <control type="image">
         <posx>220</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4329,7 +4202,7 @@
       </control>
       <control type="button" id="1633">
         <posx>262</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <label>V</label>
@@ -4348,7 +4221,7 @@
       </control>
       <control type="image">
         <posx>262</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4356,7 +4229,7 @@
       </control>
       <control type="button" id="1634">
         <posx>304</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <label>B</label>
@@ -4375,7 +4248,7 @@
       </control>
       <control type="image">
         <posx>304</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4383,7 +4256,7 @@
       </control>
       <control type="button" id="1635">
         <posx>346</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <label>N</label>
@@ -4402,7 +4275,7 @@
       </control>
       <control type="image">
         <posx>346</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4410,7 +4283,7 @@
       </control>
       <control type="button" id="1636">
         <posx>388</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <label>M</label>
@@ -4429,7 +4302,7 @@
       </control>
       <control type="image">
         <posx>388</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4437,7 +4310,7 @@
       </control>
       <control type="button" id="1637">
         <posx>430</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <label>,</label>
@@ -4456,7 +4329,7 @@
       </control>
       <control type="image">
         <posx>430</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4464,7 +4337,7 @@
       </control>
       <control type="button" id="1638">
         <posx>472</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <label>.</label>
@@ -4483,7 +4356,7 @@
       </control>
       <control type="image">
         <posx>472</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4491,7 +4364,7 @@
       </control>
       <control type="button" id="1639">
         <posx>514</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <label>?</label>
@@ -4510,7 +4383,7 @@
       </control>
       <control type="image">
         <posx>514</posx>
-        <posy>346</posy>
+        <posy>268</posy>
         <width>38</width>
         <height>44</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4518,7 +4391,7 @@
       </control>
       <control type="button" id="1520">
         <posx>136</posx>
-        <posy>500</posy>
+        <posy>422</posy>
         <width>414</width>
         <height>42</height>
         <label>Movies</label>
@@ -4536,7 +4409,7 @@
       </control>
       <control type="image">
         <posx>136</posx>
-        <posy>500</posy>
+        <posy>422</posy>
         <width>414</width>
         <height>42</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4544,7 +4417,7 @@
       </control>
       <control type="button" id="1521">
         <posx>136</posx>
-        <posy>558</posy>
+        <posy>480</posy>
         <width>414</width>
         <height>42</height>
         <label>Series</label>
@@ -4562,7 +4435,7 @@
       </control>
       <control type="image">
         <posx>136</posx>
-        <posy>558</posy>
+        <posy>480</posy>
         <width>414</width>
         <height>42</height>
         <texture border="10" colordiffuse="$INFO[Window(Home).Property(jf.selector)]">jf-control-selector.png</texture>
@@ -4570,7 +4443,7 @@
       </control>
       <control type="label">
         <posx>598</posx>
-        <posy>110</posy>
+        <posy>32</posy>
         <width>612</width>
         <height>42</height>
         <label>$INFO[Window(Home).Property(jf.searchheading)]</label>
@@ -4581,9 +4454,9 @@
       </control>
       <control type="panel" id="1510">
         <posx>598</posx>
-        <posy>164</posy>
+        <posy>86</posy>
         <width>612</width>
-        <height>528</height>
+        <height>606</height>
         <orientation>vertical</orientation>
         <scrolltime>220</scrolltime>
         <onleft>1639</onleft>
@@ -4648,7 +4521,7 @@
       </control>
       <control type="label">
         <posx>598</posx>
-        <posy>660</posy>
+        <posy>582</posy>
         <width>612</width>
         <height>34</height>
         <visible>StringCompare(Window(Home).Property(jf.searching),1)</visible>
@@ -4660,7 +4533,7 @@
       </control>
       <control type="label">
         <posx>598</posx>
-        <posy>300</posy>
+        <posy>222</posy>
         <width>612</width>
         <height>42</height>
         <visible>StringCompare(Window(Home).Property(jf.searchempty),1) + !StringCompare(Window(Home).Property(jf.searching),1)</visible>
@@ -4672,7 +4545,7 @@
       </control>
       <control type="label">
         <posx>598</posx>
-        <posy>600</posy>
+        <posy>522</posy>
         <width>612</width>
         <height>60</height>
         <label>$INFO[Window(Home).Property(jf.searcherror)]</label>
@@ -4684,14 +4557,14 @@
       </control>
       <control type="image">
         <posx>138</posx>
-        <posy>414</posy>
+        <posy>336</posy>
         <width>28</width>
         <height>28</height>
         <texture>jf-pad-x.png</texture>
       </control>
       <control type="label">
         <posx>176</posx>
-        <posy>410</posy>
+        <posy>332</posy>
         <width>138</width>
         <height>36</height>
         <label>Delete</label>
@@ -4702,14 +4575,14 @@
       </control>
       <control type="image">
         <posx>342</posx>
-        <posy>414</posy>
+        <posy>336</posy>
         <width>28</width>
         <height>28</height>
         <texture>jf-pad-y.png</texture>
       </control>
       <control type="label">
         <posx>380</posx>
-        <posy>410</posy>
+        <posy>332</posy>
         <width>138</width>
         <height>36</height>
         <label>Space</label>
@@ -5340,6 +5213,10 @@
     </control>
     <control type="group" id="1900">
       <visible>StringCompare(Window(Home).Property(jf.mode),seasons)</visible>
+      <animation type="Visible" condition="StringCompare(Window(Home).Property(jf.menuMotion),1)" reversible="false">
+        <effect type="slide" start="18,0" end="0,0" time="240" tween="cubic" easing="out" />
+        <effect type="fade" start="40" end="100" time="190" />
+      </animation>
       <control type="image">
         <posx>0</posx>
         <posy>0</posy>

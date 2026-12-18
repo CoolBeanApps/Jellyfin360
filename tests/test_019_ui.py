@@ -79,13 +79,88 @@ return false;}};
 int main(){Home h;const int size=sizeof(settingsOrder)/sizeof(settingsOrder[0]);for(int n=0;n<size;n++){int id=settingsOrder[n];h.m_settingsCategory=SettingsCategory(id);for(int direction=0;direction<2;direction++){h.m_pendingFocus=id;int step=direction?1:-1,next=n+step;while(next>=0&&next<size&&SettingsCategory(settingsOrder[next])!=h.m_settingsCategory)next+=step;assert(h.navigate(id,direction?ACTION_MOVE_DOWN:ACTION_MOVE_UP));assert(h.m_pendingFocus==(next>=0&&next<size?settingsOrder[next]:id));}assert(h.navigate(id,ACTION_MOVE_LEFT));assert(h.m_pendingFocus==1440+SettingsCategory(id));}for(int n=0;n<6;n++){assert(h.navigate(1440+n,ACTION_MOVE_RIGHT));assert(h.m_pendingFocus==settingsCategoryFirst[n]&&h.m_settingsCategory==n);}}
 ''')
   xml=E.parse(R/'skins/PM3.HD/Home.xml');group=xml.find('.//control[@id="1430"]');self.assertEqual(group.get('type'),'grouplist');self.assertEqual(group.findtext('pagecontrol'),'1431')
-  rows=[c for c in group.iter('control') if c.get('type') in {'button','radiobutton'}];self.assertEqual(len(rows),24)
-  checkboxes={c.get('id'):c for c in rows if c.get('type')=='radiobutton'}
-  self.assertEqual(set(checkboxes),{'1423','1424','1425'})
-  for control,kind in zip(('1423','1424','1425'),('Intro','Recap','Outro')):
-   self.assertEqual(checkboxes[control].findtext('selected'),f'StringCompare(Window(Home).Property(jf.autoSkip{kind}Setting),1)')
+  rows=group.findall('control/control[@type="button"]')
+  ids=[int(c.get('id')) for c in rows]
+  expected=[int(id) for id in data.split('{',1)[1].split('}',1)[0].split(',')]
+  self.assertEqual(ids,expected)
+  self.assertEqual(group.findtext('.//control[@id="1423"]/label'),'Episode automation')
+  self.assertEqual(group.findtext('.//control[@id="1428"]/label'),'Custom video bitrate')
+  self.assertEqual(group.findtext('.//control[@id="1429"]/label'),'$INFO[Window(Home).Property(jf.motionSetting)]')
   self.assertEqual({(c.findtext('height'),c.findtext('font')) for c in rows},{('56','fontAction')})
   self.assertGreater(sum(float(c.findtext('height')) for c in group.findall('control')),float(group.findtext('height')))
+
+ def test_both_sticks_toggle_the_debug_overlay_once_per_press(self):
+  source=(R/'xbmc360/Application.cpp').read_text()
+  start=source.index('bool CApplication::ProcessGamepad(')
+  chord=source[start:source.index('// Handle the gamepad button presses.',start)]
+  self.cpp(r'''
+#include <cassert>
+typedef unsigned DWORD;
+typedef unsigned short WORD;
+enum {XUSER_MAX_COUNT=4,XINPUT_GAMEPAD_LEFT_THUMB=64,XINPUT_GAMEPAD_RIGHT_THUMB=128};
+struct CApplication{
+ struct Gamepad{bool bConnected=true;WORD wButtons=0;}m_Gamepads[XUSER_MAX_COUNT];
+ bool ProcessGamepad(float);
+}app;
+int toggles=0;
+namespace JF360{void ToggleDebugOverlay(){++toggles;}}
+'''+chord+r'''
+ return false;
+}
+int main(){
+ app.m_Gamepads[0].wButtons=XINPUT_GAMEPAD_LEFT_THUMB;
+ app.m_Gamepads[1].wButtons=XINPUT_GAMEPAD_RIGHT_THUMB;
+ assert(!app.ProcessGamepad(0)&&toggles==0);
+ app.m_Gamepads[0].wButtons|=XINPUT_GAMEPAD_RIGHT_THUMB;
+ assert(app.ProcessGamepad(0)&&app.ProcessGamepad(0)&&toggles==1);
+ app.m_Gamepads[0].wButtons=XINPUT_GAMEPAD_LEFT_THUMB;
+ assert(!app.ProcessGamepad(0)&&toggles==1);
+ app.m_Gamepads[0].wButtons|=XINPUT_GAMEPAD_RIGHT_THUMB;
+ assert(app.ProcessGamepad(0)&&toggles==2);
+}
+''')
+
+ def test_paused_artwork_opens_after_one_minute(self):
+  source=(R/'xbmc360/guilib/windows/GUIWindowHome.cpp').read_text()
+  poll=function(source,'void PollPausedArtwork()')
+  self.cpp(r'''
+#include <cassert>
+#include <string>
+#include <vector>
+#include "jellyfin360/TVState.h"
+using DWORD=unsigned;using LONG=int;
+DWORD timeNow=0;DWORD GetTickCount(){return timeNow;}
+const int ART_WINDOW=1,CONTROLS_WINDOW=2,OPTIONS_WINDOW=3,STYLE_WINDOW=4;
+struct CGUIDialog{
+ bool open=false;
+ bool IsDialogRunning(){return open;}
+ void Close(bool=false){open=false;}
+ void Show(){open=true;}
+};
+using ArtworkDialog=CGUIDialog;
+struct Windows{
+ CGUIDialog controls;
+ CGUIDialog* art=nullptr;
+ CGUIDialog* GetWindow(int which){return which==ART_WINDOW?art:which==CONTROLS_WINDOW?&controls:nullptr;}
+ void Add(CGUIDialog* dialog){art=dialog;}
+ ~Windows(){delete art;}
+}g_windowManager;
+struct Player{bool buffering=false;bool IsBuffering(){return buffering;}}player;
+struct Application{Player* m_pPlayer=&player;bool paused=true;bool IsPaused(){return paused;}}g_application;
+struct Item{std::string id="fixture";}playing;
+std::vector<Item> showcase;
+struct Prefs{int pauseMinutes=1;}prefs;
+bool active=true,busy=false,changing=false,videoStartPending=false;
+JF360::PausedIdle pausedIdle;
+'''+poll+r'''
+int main(){
+ g_windowManager.controls.Show();
+ PollPausedArtwork();timeNow=59999;PollPausedArtwork();assert(!g_windowManager.art);
+ timeNow=60000;PollPausedArtwork();assert(g_windowManager.art->open&&!g_windowManager.controls.open);
+ assert(showcase.size()==1);
+ g_application.paused=false;PollPausedArtwork();assert(!g_windowManager.art->open);
+}
+''')
 
  def test_direct_artwork_retries_after_a_transient_failure(self):
   text=(R/'xbmc360/GUILargeTextureManager.cpp').read_text();body=function(text,'bool CGUILargeTextureManager::CLargeTexture::RetryDue() const')

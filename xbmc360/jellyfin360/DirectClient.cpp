@@ -1027,9 +1027,14 @@ std::string DirectClient::Prepare(const std::string &route,bool freshItem) {
     throw std::runtime_error("Invalid playback position or subtitle track.");
   bool audio = quality == "audio";int requestedAudio=AudioIndex(DirectQuery(route,"audio"));
   const QualityPreset* preset = FindVideoQuality(quality);
-  if (!audio && !preset) throw std::runtime_error("Choose a server-conversion quality from 360p to 4K.");
+  if (!audio && !preset) throw std::runtime_error("Choose a server-conversion quality from 360p to 1080p.");
   bool original = false;
   int width=preset?preset->width:0, height=preset?preset->height:0, bitrate=preset?preset->bitrate:0;
+  const std::string requestedBitrate=DirectQuery(route,"bitrate");
+  if (!audio && !requestedBitrate.empty()) {
+    bitrate=ValidVideoBitrate(requestedBitrate);
+    if (!bitrate) throw std::runtime_error("Video bitrate must be between 0.25 and 20 Mbps.");
+  }
   Json item = Item(id, freshItem);
   bool live = item["Type"].Text() == "TvChannel";
   // Release a previous tuner before opening another, including one-tuner servers.
@@ -1230,7 +1235,8 @@ std::string DirectClient::Prepare(const std::string &route,bool freshItem) {
   s.base = original ? 0 : start;
   sessions[session] = s;
   return "<playback version=\"2\">" + Tag("url", stream) + Tag("session", session) +
-         Tag("method", s.method) + Tag("sourcefps", Decimal(sourceFps)) + Tag("audioindex",Number(actualAudio)) + ChapterXml(item,chosen) + TrackXml(chosen) + "</playback>";
+         Tag("method", s.method) + Tag("sourcefps", Decimal(sourceFps)) + Tag("videobitrate",Number(audio?0:bitrate)) +
+         Tag("audioindex",Number(actualAudio)) + ChapterXml(item,chosen) + TrackXml(chosen) + "</playback>";
   } catch (...) {
     // AutoOpenLiveStream already acquired a tuner, even if URL/profile validation failed.
     if (!openedLive.empty()) { Session failed; failed.liveStream = openedLive; failed.playSession = info["PlaySessionId"].Text(); failed.method = "Transcode"; try { Release(failed); } catch (...) {} }
@@ -1246,7 +1252,8 @@ std::string DirectClient::PrepareNext(const std::string& route) {
   const double start=AfterSkippedOpening(markers,0,duration,DirectQuery(route,"skipintro")=="true",
                                        DirectQuery(route,"skiprecap")=="true");
   std::string playback=Prepare("/v1/prepare.xml?id="+DirectEncode(id)+"&quality="+
-      DirectEncode(DirectQuery(route,"quality"))+"&start="+Number(start*10000000.0)+"&subtitle=-1&audio=-1",false);
+      DirectEncode(DirectQuery(route,"quality"))+"&bitrate="+DirectEncode(DirectQuery(route,"bitrate"))+
+      "&start="+Number(start*10000000.0)+"&subtitle=-1&audio=-1",false);
   return "<next>"+Tag("start",Decimal(start))+details+playback+"</next>";
 }
 bool DirectClient::AcceptPrepared(DirectClient& from) {

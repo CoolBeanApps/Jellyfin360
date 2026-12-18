@@ -34,10 +34,11 @@ int main(int argc,char** argv){try{
    assert(!JF360::IsDirectArtwork("http://server/?redirect=/Items/abc/Images/Primary"));
    std::cout<<"extensionless image classification passed\n";
  }else if(mode=="quality"){
-   unsigned n;const JF360::QualityPreset* all=JF360::VideoQualities(n);assert(n==5);
+   unsigned n;const JF360::QualityPreset* all=JF360::VideoQualities(n);assert(n==4);
    int last=10000;for(unsigned k=0;k<n;++k){assert(all[k].height<last);last=all[k].height;assert(JF360::FindVideoQuality(all[k].id)==all+k);}
-   assert(all[0].width==3840&&all[0].height==2160&&all[1].width==1920&&all[1].height==1080);
-   assert(!JF360::FindVideoQuality("original"));std::cout<<"descending conversion presets passed\n";
+   assert(all[0].width==1920&&all[0].height==1080&&all[1].width==1280&&all[1].height==720);
+   assert(!JF360::FindVideoQuality("2160p")&&!JF360::FindVideoQuality("original"));
+   std::cout<<"descending conversion presets passed\n";
  }else if(mode=="fps"){
    const double targets[]={23.976,24,25,29.97,30,59.94};
    for(unsigned n=0;n<6;++n){JF360::PresentedFrameRate meter;for(unsigned t=1;t<7000;t+=8)meter.Presented(1+(unsigned)(t*targets[n]/1000),t);assert(std::fabs(meter.FPS(6999)-targets[n])<1.2);assert(meter.FPS(10001)==0);}

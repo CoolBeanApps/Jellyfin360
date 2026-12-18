@@ -9,7 +9,7 @@ def function(start,end):return source[source.index(start):source.index(end,sourc
 detail=function('struct Detail {','Detail detail,playing,hero,pendingHero;')
 present=function('void PresentVideo(){','void Play(const Detail&') if 'void PresentVideo(){' in source else 'void PresentVideo(){}\n'
 play=function('void Play(const Detail&','void SeekAbsolute(')
-ui=function('void UpdatePlaybackUI(){',' if(prefs.debugOverlay)')+'}\n'
+ui=function('void UpdatePlaybackUI(){',' if(musicOpen&&active')+'}\n'
 ended=function('void PlaybackEnded(bool ended)','void CheckPlaybackError()')
 check=function('void CheckPlaybackError(){','void CaptureLog(int level,')
 # This occurrence is the definition (the only direct definition in the source).
@@ -52,7 +52,7 @@ struct Application{FakePlayer player;FakePlayer* m_pPlayer;std::vector<int> answ
  bool IsPaused(){return player.paused;}bool PlayFile(const CFileItem& f){if(quietEpisodeHandoff){assert(heldEpisodeFrame&&episodeHandoffAt==clockNow);quietOpens++;}player.paused=false;opened.push_back(f);size_t i=opened.size()-1;return i<answers.size()?answers[i]!=0:true;}void StopPlaying(){stops++;}}g_application;
 bool busy=false,videoTransition=false,active=false,changing=false,musicGoingBack=false,musicOpen=false,videoStartPending=false,pauseControlsShown=false;
 bool playbackRecoveryUsed=false;DWORD playOpenedAt=0,ratingUntil=0;double recoveryPosition=0,playBase=0,sourceFrameRate=0;
-std::string playQuality="480p",playSession,captionItem,failedReplayPath,lastPlayerError;int playAudio=-1,playSubtitle=-1,playBurnSubtitle=-1,captionTrack=-1;DWORD lastErrorTime=0;
+std::string playQuality="480p",playSession,captionItem,failedReplayPath,lastPlayerError;int playVideoBitrate=0,playAudio=-1,playSubtitle=-1,playBurnSubtitle=-1,captionTrack=-1;DWORD lastErrorTime=0;
 volatile LONG pendingFailure=0,pendingNext=0,failedReplay=0,pendingLiveReturn=0;DWORD liveHeaderUntil=0;double failedReplayAt=0;
 namespace JF360{
  std::vector<std::string> releasedLive;void ReleaseLiveSession(const std::string& session){releasedLive.push_back(session);}
@@ -70,7 +70,7 @@ std::map<std::string,std::string> properties;void Prop(const char* key,const std
 void RememberEpisode(bool=false){}void ReturnToEpisode(){}
 JF360::EpisodeAutoplay episodeAutoplay;volatile LONG pendingEpisodeNext=0,pendingEpisodeReturn=0;std::string pendingEpisodeItem;
 JF360::SegmentSkipper segmentSkipper;volatile LONG pendingSegmentSkip=0;double pendingSegmentEnd=0;std::string pendingSegmentSession,pendingSegmentType;
-struct Preferences{bool autoplayEpisodes,autoSkipIntro,autoSkipRecap,autoSkipOutro;Preferences():autoplayEpisodes(true),autoSkipIntro(false),autoSkipRecap(false),autoSkipOutro(false){}}prefs;
+struct Preferences{bool autoplayEpisodes,skipSections;Preferences():autoplayEpisodes(true),skipSections(false){}int VideoBitrate(const std::string&)const{return 1800000;}}prefs;
 void StopPlayback(){active=false;videoStartPending=false;g_application.StopPlaying();mainVideoOwner=0;}
 double Position(){return playBase;}
 double sought=-1;int autoSeeks=0,automaticHandoffs=0;
@@ -87,7 +87,7 @@ bool NativeTrack(const Detail&,int){return false;}bool LoadCaptions(const Detail
 std::vector<Detail> musicHistory;Detail playing;
 '''
 tests=r'''
-void reset(){preparedReady=false;preparedFinished=0;sought=-1;autoSeeks=0;pendingSegmentSkip=0;segmentSkipper.Clear();prefs.autoSkipIntro=prefs.autoSkipRecap=prefs.autoSkipOutro=false;mainVideoOwner=0;g_renderManager.uploaded=g_renderManager.drawn=true;videoStartPending=false;pauseControlsShown=false;controlOpens=0;dialog.running=false;g_windowManager.current=WINDOW_HOME;g_windowManager.activations=0;g_application.video=true;g_application.player.buffering=false;g_application.opened.clear();g_application.answers.clear();g_application.stops=0;g_application.player.paused=false;JF360::requests.clear();JF360::releasedLive.clear();JF360::notices.clear();JF360::requestFailure=false;active=false;busy=false;changing=false;playbackRecoveryUsed=false;pendingFailure=0;pendingNext=0;lastErrorTime=0;lastPlayerError.clear();playing=Detail();clockNow=1000;}
+void reset(){preparedReady=false;preparedFinished=0;sought=-1;autoSeeks=0;pendingSegmentSkip=0;segmentSkipper.Clear();prefs.skipSections=false;mainVideoOwner=0;g_renderManager.uploaded=g_renderManager.drawn=true;videoStartPending=false;pauseControlsShown=false;controlOpens=0;dialog.running=false;g_windowManager.current=WINDOW_HOME;g_windowManager.activations=0;g_application.video=true;g_application.player.buffering=false;g_application.opened.clear();g_application.answers.clear();g_application.stops=0;g_application.player.paused=false;JF360::requests.clear();JF360::releasedLive.clear();JF360::notices.clear();JF360::requestFailure=false;active=false;busy=false;changing=false;playbackRecoveryUsed=false;pendingFailure=0;pendingNext=0;lastErrorTime=0;lastPlayerError.clear();playing=Detail();clockNow=1000;}
 Detail movie(){Detail d;d.id="movie";d.type="Movie";d.title="A movie";d.plot="Its plot";d.duration=7200;return d;}
 int main(){
  Detail d=movie();
@@ -116,27 +116,27 @@ int main(){
  reset();d=movie();preparedReady=true;Play(d,0,"480p",-1);assert(active&&JF360::requests.empty()&&playSession=="prepared"&&preparedFinished==1);
  reset();d=movie();JF360::MediaSegment recap;recap.type="recap";recap.start=0;recap.end=20;d.segments.push_back(recap);Play(d,0,"480p",-1);
  JF360::UpdatePlaybackUI();JF360::CheckPlaybackError();assert(autoSeeks==0&&home.flags["jf.skipvisible"]&&properties["jf.skiplabel"]=="Skip recap"); // manual by default
- prefs.autoSkipRecap=true;g_application.player.paused=true;JF360::UpdatePlaybackUI();assert(!pendingSegmentSkip);g_application.player.paused=false;
+ prefs.skipSections=true;g_application.player.paused=true;JF360::UpdatePlaybackUI();assert(!pendingSegmentSkip);g_application.player.paused=false;
  g_application.player.buffering=true;JF360::UpdatePlaybackUI();assert(!pendingSegmentSkip);g_application.player.buffering=false;
  JF360::UpdatePlaybackUI();assert(pendingSegmentSkip&&autoSeeks==0);g_application.player.buffering=true;JF360::CheckPlaybackError();assert(pendingSegmentSkip&&autoSeeks==0);g_application.player.buffering=false;g_application.player.paused=true;JF360::CheckPlaybackError();assert(pendingSegmentSkip&&autoSeeks==0);g_application.player.paused=false;JF360::CheckPlaybackError();assert(sought==20&&autoSeeks==1);
  JF360::UpdatePlaybackUI();JF360::CheckPlaybackError();assert(autoSeeks==1); // exactly one deferred seek while the player catches up
- reset();Play(d,0,"480p",-1);prefs.autoSkipRecap=true;JF360::UpdatePlaybackUI();assert(pendingSegmentSkip);playSession="replacement";JF360::CheckPlaybackError();assert(autoSeeks==0);
+ reset();Play(d,0,"480p",-1);prefs.skipSections=true;JF360::UpdatePlaybackUI();assert(pendingSegmentSkip);playSession="replacement";JF360::CheckPlaybackError();assert(autoSeeks==0);
  reset();d.type="Episode";d.id="next";JF360::MediaSegment intro;intro.type="intro";intro.start=20;intro.end=50;d.segments.push_back(intro);
- prefs.autoSkipIntro=prefs.autoSkipRecap=true;
+ prefs.skipSections=true;
  g_windowManager.current=WINDOW_FULLSCREEN_VIDEO;preparedReady=true;Play(d,0,"480p",-1,true);
  JF360::UpdatePlaybackUI();JF360::CheckPlaybackError();
  assert(g_application.opened.size()==1&&playBase==50&&autoSeeks==0&&JF360::requests.empty()&&preparedFinished==1&&quietOpens==1);
  assert(!quietEpisodeHandoff&&!heldEpisodeFrame);
  reset();d.id="episode";d.type="Episode";d.next="next";d.duration=1260;d.segments.clear();
  JF360::MediaSegment outro;outro.type="outro";outro.start=1200;outro.end=1255;d.segments.push_back(outro);
- prefs.autoSkipIntro=prefs.autoSkipRecap=prefs.autoSkipOutro=true;Play(d,1199,"480p",-1);
+ prefs.skipSections=true;Play(d,1199,"480p",-1);
  JF360::UpdatePlaybackUI();assert(!pendingEpisodeNext&&automaticHandoffs==0);
  playBase=1200;g_application.player.buffering=true;JF360::UpdatePlaybackUI();assert(!pendingEpisodeNext);
  g_application.player.buffering=false;preloadPending=true;JF360::UpdatePlaybackUI();assert(!pendingEpisodeNext&&!pendingSegmentSkip);
  preloadPending=false;JF360::UpdatePlaybackUI();assert(pendingEpisodeNext&&!pendingSegmentSkip&&!home.flags["jf.autoplayvisible"]);
  JF360::CheckPlaybackError();JF360::UpdatePlaybackUI();JF360::CheckPlaybackError();assert(automaticHandoffs==1&&autoSeeks==0);
  reset();d.segments.back().followedByChapter=true;
- prefs.autoSkipIntro=prefs.autoSkipRecap=prefs.autoSkipOutro=true;Play(d,1200,"480p",-1);
+ prefs.skipSections=true;Play(d,1200,"480p",-1);
  JF360::UpdatePlaybackUI();assert(!pendingEpisodeNext&&pendingSegmentSkip);
  JF360::CheckPlaybackError();assert(automaticHandoffs==1&&autoSeeks==1&&sought==1255);
  std::cout<<"Production cold start/fullscreen/pause/Play/PlaybackEnded/CheckPlaybackError passed: bounded retry, same resume point, video/audio separation, original fallback, decoder failure, intentional stop, metadata failure and existing no-StopPlaying handoff. Xbox decoder/output not simulated.\n";

@@ -935,6 +935,7 @@ std::string CDVDPlayerVideo::GetPlayerInfo()
 {
 	std::ostringstream strTmp;
 	strTmp << "fr:"     << fixed << setprecision(3) << m_fFrameRate;
+	strTmp << ", size:" << m_output.width << "x" << m_output.height;
   	strTmp << ", vq:"   << setw(2) << min(99,GetLevel()) << "%";
 	strTmp << ", dc:"   << m_codecname;
 	strTmp << ", Mb/s:" << fixed << setprecision(2) << (double)GetVideoBitrate() / (1024.0*1024.0);

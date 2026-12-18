@@ -430,13 +430,22 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
         self.assertFalse(request[3]["EnableDirectPlay"])
 
     def test_quality_profiles(self):
-        for quality, width, height in [("360p", "640", "360"), ("480p", "854", "480"), ("720p", "1280", "720"), ("1080p", "1920", "1080"), ("2160p", "3840", "2160")]:
+        for quality, width, height in [("360p", "640", "360"), ("480p", "854", "480"), ("720p", "1280", "720"), ("1080p", "1920", "1080")]:
             query = parse_qs(urlsplit(self.prepare(quality).findtext("url")).query)
             self.assertEqual((query["MaxWidth"][0], query["MaxHeight"][0]), (width, height))
             self.assertEqual(query["Profile"], ["baseline"])
             self.assertEqual(query["CopyTimestamps"], ["false"])
             self.assertNotIn("Framerate", query)
             self.assertNotIn("MaxFramerate", query)
+
+    def test_custom_bitrate_preserves_requested_resolution(self):
+        result = self.request("/v1/prepare.xml?id=movie&quality=1080p&bitrate=2750000")
+        query = parse_qs(urlsplit(result.findtext("url")).query)
+        self.assertEqual((query["MaxWidth"], query["MaxHeight"]), (["1920"], ["1080"]))
+        self.assertEqual(query["VideoBitRate"], ["2750000"])
+        self.assertEqual(result.findtext("videobitrate"), "2750000")
+        request = next(r for r in Fixture.records if r[1].endswith("/PlaybackInfo"))
+        self.assertEqual(request[3]["MaxStreamingBitrate"], 2942000)
 
     def test_resume_and_seek_report_absolute_time(self):
         result = self.prepare(start=1200000000)

@@ -1,41 +1,48 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <window id="3707" type="dialog">
   <controls>
     <control type="image">
-      <posx>738</posx>
+      <posx>748</posx>
       <posy>16</posy>
-      <width>526</width>
-      <height>390</height>
-      <texture>jf-rating-card.png</texture>
+      <width>516</width>
+      <height>310</height>
+      <texture colordiffuse="ef10141c">jf-white.png</texture>
     </control>
     <control type="label">
-      <posx>752</posx>
-      <posy>20</posy>
-      <width>496</width>
+      <posx>764</posx>
+      <posy>24</posy>
+      <width>484</width>
       <height>28</height>
-      <label>Jellyfin360 debug</label>
+      <label>Performance</label>
       <font>fontSmall</font>
       <textcolor>fff4f4f7</textcolor>
-      <shadowcolor>b0000000</shadowcolor>
-      <aligny>center</aligny>
     </control>
     <control type="textbox">
-      <posx>752</posx>
-      <posy>224</posy>
-      <width>496</width>
-      <height>152</height>
-      <label>$INFO[Window(Home).Property(jf.debugtext)]</label>
-      <font>font10</font>
+      <posx>764</posx>
+      <posy>56</posy>
+      <width>484</width>
+      <height>112</height>
+      <label>$INFO[Window(Home).Property(jf.debugmetrics)]</label>
+      <font>fontSmall</font>
       <textcolor>fff4f4f7</textcolor>
       <autoscroll>false</autoscroll>
     </control>
+    <control type="label">
+      <posx>764</posx>
+      <posy>174</posy>
+      <width>484</width>
+      <height>25</height>
+      <label>Recent log</label>
+      <font>font10</font>
+      <textcolor>ffb7b7c3</textcolor>
+    </control>
     <control type="textbox">
-      <posx>752</posx>
-      <posy>54</posy>
-      <width>496</width>
-      <height>160</height>
-      <label>$INFO[Window(Home).Property(jf.debugmetrics)]</label>
-      <font>fontSmall</font>
+      <posx>764</posx>
+      <posy>204</posy>
+      <width>484</width>
+      <height>110</height>
+      <label>$INFO[Window(Home).Property(jf.debugtext)]</label>
+      <font>font10</font>
       <textcolor>fff4f4f7</textcolor>
       <autoscroll>false</autoscroll>
     </control>
