@@ -54,6 +54,13 @@ int main(){
  assert(std::string(StartupLogo()).empty());
  assert(IsDirectPngArtwork("http://server/Items/channel/Images/Primary?Format=Png&jf360_user=u"));assert(!IsDirectPngArtwork("http://server/Items/channel/Images/Primary?Format=PngExtra"));
  unsigned w,h;ArtworkSize(320,180,1024,720,w,h);assert(w==320&&h==180);ArtworkSize(2000,1000,1024,720,w,h);assert(w==1024&&h==512);ArtworkSize(1280,1920,1024,720,w,h);assert(w==480&&h==720);
+ int maxWidth=1024,maxHeight=720;
+ ApplyScreensaverArtworkBounds("https://server/Items/movie/Images/Backdrop?jf360_image=50&Format=Jpg",maxWidth,maxHeight);
+ assert(maxWidth==1024&&maxHeight==720);
+ ApplyScreensaverArtworkBounds("https://server/Items/movie/Images/Backdrop?jf360_image=5&Format=Jpg",maxWidth,maxHeight);
+ assert(maxWidth==1920&&maxHeight==1080);
+ ApplyScreensaverArtworkBounds("https://server/Items/movie/Images/Primary?Format=Jpg&jf360_image=6",maxWidth,maxHeight);
+ assert(maxWidth==1280&&maxHeight==1920);
 }
 ''',[('logo.png',(R/'media/splash.png').read_bytes())])
 

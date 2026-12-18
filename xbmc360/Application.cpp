@@ -1469,7 +1469,9 @@ void CApplication::DoRender()
 #endif
 
  bool bridgeVideo=JF360::MainThreadVideo()&&IsPlayingVideo()&&(g_windowManager.GetActiveWindow()==WINDOW_FULLSCREEN_VIDEO||g_windowManager.GetActiveWindow()==WINDOW_HOME);
- if(bridgeVideo){
+ // Keep the last video frame under the fades, then give the opaque artwork the frame budget.
+ bool drawVideo=bridgeVideo&&!JF360::OpaqueArtworkScreensaver();
+ if(drawVideo){
   RESOLUTION resolution=g_graphicsContext.GetVideoResolution();
   g_graphicsContext.SetFullScreenViewWindow(resolution);
   g_graphicsContext.SetRenderingResolution(resolution,false);
@@ -1479,7 +1481,7 @@ void CApplication::DoRender()
   if(g_windowManager.GetActiveWindow()==WINDOW_FULLSCREEN_VIDEO){
    CGUIWindowFullScreen* screen=(CGUIWindowFullScreen*)g_windowManager.GetWindow(WINDOW_FULLSCREEN_VIDEO);if(screen)screen->RenderFullScreen();
   }
- }else g_windowManager.Render();
+ }else if(!bridgeVideo) g_windowManager.Render();
  // Dialogs share this same backbuffer and Present call.
  g_windowManager.RenderDialogs();
 
@@ -1492,7 +1494,7 @@ void CApplication::DoRender()
 	m_pd3dDevice->EndScene();
 
  HRESULT presented=m_pd3dDevice->Present(NULL,NULL,NULL,NULL);
- if(bridgeVideo&&SUCCEEDED(presented))g_renderManager.VideoFramePresented();
+ if(drawVideo&&SUCCEEDED(presented))g_renderManager.VideoFramePresented();
  if(FAILED(presented))CLog::Log(LOGERROR,"Jellyfin360 Present failed: 0x%08x",presented);
 
 	g_graphicsContext.TUnlock();

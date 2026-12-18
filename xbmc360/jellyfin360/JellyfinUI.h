@@ -8,6 +8,7 @@ namespace JF360 {
  void NoticeUI(const std::string& message,const std::string& detail="");
  void Busy(bool active,const char* phase="Loading",int progress=0);
  bool MainThreadVideo();bool IsBusy(); bool ActivePlayback(); void Controls(); void UpdatePlaybackUI();
+ bool OpaqueArtworkScreensaver();
  bool PlaybackAction(int action); void PlaybackEnded(bool ended); void CheckPlaybackError();
  bool HandleMusicPlaybackEvent(const std::string& path,bool ended);
  int ControllerDeadzone();bool PlaybackButton(int button);bool EpisodeOverlay();

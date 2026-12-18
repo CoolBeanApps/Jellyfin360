@@ -1,6 +1,7 @@
 #include "Version.h"
 // Copyright 2026 Cool Bean Apps. GPL-2.0-or-later.
 #include "DirectClient.h"
+#include "Artwork.h"
 #include "PlaybackQuality.h"
 #include <algorithm>
 #include <cmath>
@@ -632,10 +633,11 @@ Json DirectClient::Listing(const std::string &path, int limit) {
 std::string DirectClient::Artwork(const Json &item, const std::string &shape) {
   std::string id = item["Id"].Text(), type = "Primary", kind = item["Type"].Text();
   bool music = kind == "Audio" || kind == "AudioBook" || kind == "MusicAlbum" || kind == "MusicArtist";
+  const bool screensaver = shape == "screensaver";
   if (item["CollectionType"].Text() == "livetv") return "";
   if (music && item["ImageTags"]["Primary"].kind == Json::Null && !item["AlbumId"].Text().empty())
     id = item["AlbumId"].Text();
-  if (!music && kind != "TvChannel" && (shape == "backdrop" || (shape == "wide" && kind != "Episode"))) {
+  if (!music && kind != "TvChannel" && (screensaver || shape == "backdrop" || (shape == "wide" && kind != "Episode"))) {
     if (!item["BackdropImageTags"].array.empty())
       type = "Backdrop";
     else if (!item["ParentBackdropItemId"].Text().empty()) {
@@ -656,6 +658,15 @@ std::string DirectClient::Artwork(const Json &item, const std::string &shape) {
   q["Quality"] = "80";
   q["jf360_user"] = config.userId;
   q["jf360_image"] = kind=="TvChannel"?"3":"2";
+  if (screensaver) {
+    const bool portrait = type == "Primary" && (kind == "Movie" || kind == "Series" || kind == "Season");
+    int width, height;
+    ScreensaverArtworkBounds(portrait, width, height);
+    q["MaxWidth"] = Number(width);
+    q["MaxHeight"] = Number(height);
+    q["Quality"] = "90";
+    q["jf360_image"] = portrait ? "6" : "5";
+  }
   // Keep channel transparency. Flattening a dark transparent logo to JPEG
   // creates a black tile in the player; the skin supplies a neutral backing.
   q["Format"] = kind=="TvChannel"?"Png":"Jpg";
@@ -754,7 +765,8 @@ std::string DirectClient::Home() {
       if (k > 0 && k < 4 && seen.size() < 24 && seen.insert(id).second) {
         size_t begin = e.find('>');
         size_t end = e.rfind("</item>");
-        slides += "<slide>" + e.substr(begin + 1, end - begin - 1) + "</slide>";
+        slides += "<slide>" + e.substr(begin + 1, end - begin - 1) +
+                  Tag("screensaverart", Artwork(items[i], "screensaver")) + "</slide>";
       }
     }
     out += "<section id=\"" + std::string(kinds[k]) + "\">" + list + "</directory></section>";
@@ -949,6 +961,7 @@ std::string DirectClient::Details(const std::string &id, bool channel,std::vecto
          Tag("plot", Plain(i["Overview"].Text("No description available."))) +
          Tag("poster", Artwork(i, type == "Episode" ? "wide" : "poster")) +
          Tag("backdrop", Artwork(i, "backdrop")) + Tag("logo", TitleLogo(i)) +
+         Tag("screensaverart", Artwork(i, "screensaver")) +
          Tag("detailart", Artwork(i, type == "Episode" ? "episode" : "backdrop"));
   out += Tag("duration", Decimal(i["RunTimeTicks"].Numeric() / 10000000.0)) +
          Tag("runtime", Number(i["RunTimeTicks"].Numeric() / 600000000.0)) +

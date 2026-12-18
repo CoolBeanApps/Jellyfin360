@@ -222,20 +222,19 @@ void CGUITextureBase::Render(float left, float top, float right, float bottom, f
 
 	float x[4], y[4], z[4];
 
-	#define ROUND_TO_PIXEL(x) (float)(MathUtils::round_int(x))
-
-	x[0] = ROUND_TO_PIXEL(g_graphicsContext.ScaleFinalXCoord(vertex.x1, vertex.y1));
-	y[0] = ROUND_TO_PIXEL(g_graphicsContext.ScaleFinalYCoord(vertex.x1, vertex.y1));
-	z[0] = ROUND_TO_PIXEL(g_graphicsContext.ScaleFinalZCoord(vertex.x1, vertex.y1));
-	x[1] = ROUND_TO_PIXEL(g_graphicsContext.ScaleFinalXCoord(vertex.x2, vertex.y1));
-	y[1] = ROUND_TO_PIXEL(g_graphicsContext.ScaleFinalYCoord(vertex.x2, vertex.y1));
-	z[1] = ROUND_TO_PIXEL(g_graphicsContext.ScaleFinalZCoord(vertex.x2, vertex.y1));
-	x[2] = ROUND_TO_PIXEL(g_graphicsContext.ScaleFinalXCoord(vertex.x2, vertex.y2));
-	y[2] = ROUND_TO_PIXEL(g_graphicsContext.ScaleFinalYCoord(vertex.x2, vertex.y2));
-	z[2] = ROUND_TO_PIXEL(g_graphicsContext.ScaleFinalZCoord(vertex.x2, vertex.y2));
-	x[3] = ROUND_TO_PIXEL(g_graphicsContext.ScaleFinalXCoord(vertex.x1, vertex.y2));
-	y[3] = ROUND_TO_PIXEL(g_graphicsContext.ScaleFinalYCoord(vertex.x1, vertex.y2));
-	z[3] = ROUND_TO_PIXEL(g_graphicsContext.ScaleFinalZCoord(vertex.x1, vertex.y2));
+	const float leftRight[] = { vertex.x1, vertex.x2, vertex.x2, vertex.x1 };
+	const float topBottom[] = { vertex.y1, vertex.y1, vertex.y2, vertex.y2 };
+	for (int i = 0; i < 4; ++i)
+	{
+		x[i] = g_graphicsContext.ScaleFinalXCoord(leftRight[i], topBottom[i]);
+		y[i] = g_graphicsContext.ScaleFinalYCoord(leftRight[i], topBottom[i]);
+		z[i] = (float)MathUtils::round_int(g_graphicsContext.ScaleFinalZCoord(leftRight[i], topBottom[i]));
+		if (m_info.pixelAligned)
+		{
+			x[i] = (float)MathUtils::round_int(x[i]);
+			y[i] = (float)MathUtils::round_int(y[i]);
+		}
+	}
 
 	if (y[2] == y[0]) y[2] += 1.0f; if (x[2] == x[0]) x[2] += 1.0f;
 	if (y[3] == y[1]) y[3] += 1.0f; if (x[3] == x[1]) x[3] += 1.0f;

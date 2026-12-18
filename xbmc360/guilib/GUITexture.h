@@ -53,14 +53,14 @@ public:
 class CTextureInfo
 {
 public:
-	CTextureInfo() : tint(0xffffffff)
+	CTextureInfo() : tint(0xffffffff), pixelAligned(true)
 	{
 		memset(&border, 0, sizeof(FRECT));
 		orientation = 0;
 		useLarge = false;
 	};
 
-	CTextureInfo(const CStdString &file) : tint(0xffffffff)
+	CTextureInfo(const CStdString &file) : tint(0xffffffff), pixelAligned(true)
 	{
 		memset(&border, 0, sizeof(FRECT));
 		orientation = 0;
@@ -76,10 +76,12 @@ public:
 		tint = right.tint;
 		filename = right.filename;
 		useLarge = right.useLarge;
+		pixelAligned = right.pixelAligned;
 	};
 
 	CGUIInfoColor tint;     // Optional per-texture color, including dynamic accents.
 	bool       useLarge;
+	bool       pixelAligned;
 	FRECT      border;      // Scaled  - Unneeded if we get rid of scale on load
 	int        orientation; // Orientation of the texture (0 - 7 == EXIForientation - 1)
 	CStdString diffuse;     // Diffuse overlay texture

@@ -135,6 +135,7 @@ void CGUILargeTextureManager::Process()
       }
       int width = min((int)g_graphicsContext.GetWidth(), 1024);
       int height = min((int)g_graphicsContext.GetHeight(), 720);
+      JF360::ApplyScreensaverArtworkBounds(path.c_str(), width, height);
       // if loading a .tbn that is not a fanart, try and load at requested thumbnail size as actual on disk
       // tbn might be larger due to libjpeg 1/8 - 8/8 scaling.
       CStdString directoryPath;

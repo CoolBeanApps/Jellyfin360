@@ -73,7 +73,7 @@ struct CGUIFont{void DrawText(float,float,unsigned,unsigned,const vecText& text,
 struct CGUIWindowFullScreen{void RenderFullScreen(){event("hud");}}screen;
 struct Windows{int current=WINDOW_HOME;int GetActiveWindow(){return current;}void UpdateModelessVisibility(){event("visibility");}void Render(){event("home");}void RenderDialogs(){event("dialogs");}void* GetWindow(int){return &screen;}}g_windowManager;
 struct RenderManager{int commits=0;void VideoFramePresented(){commits++;}CCriticalSection frame;CCriticalSection& FrameSection(){return frame;}void RenderUpdate(bool clear){assert(clear&&depths[&frame]&&depths[&g_graphicsContext]);event("video");}}g_renderManager;
-namespace JF360{bool mainVideo=false;bool MainThreadVideo(){return mainVideo;}}
+namespace JF360{bool mainVideo=false,opaqueArt=false;bool MainThreadVideo(){return mainVideo;}bool OpaqueArtworkScreensaver(){return opaqueArt;}}
 void Sleep(int){event("sleep");}struct Info{void ResetCache(){event("cache");}}g_infoManager;
 struct CApplication{Device* m_pd3dDevice=&device;bool video=true,paused=false;bool IsPlayingVideo(){return video;}bool IsPlaying(){return true;}bool IsPaused(){return paused;}void ResetScreenSaver(){event("screensaver");}void RenderMemoryStatus(){}void DoRender();void Render();void DoRenderFullScreen(){event("legacy overlay");}}g_application;
 namespace CTimeUtils{int timeGetTime(){return 0;}};
@@ -87,6 +87,9 @@ int index(const char* s){for(unsigned n=0;n<events.size();n++)if(events[n]==s)re
 int main(){
  JF360::mainVideo=true;g_windowManager.current=WINDOW_FULLSCREEN_VIDEO;g_graphicsContext.full=true;
  for(int pause=0;pause<2;pause++){events.clear();g_application.paused=pause;g_application.Render();assert(count("home")==0&&count("video")==1&&count("present")==1&&count("hud")==1&&index("video")<index("hud")&&index("hud")<index("dialogs")&&index("dialogs")<index("end")&&index("end")<index("present")&&count("sleep")==0);}
+ events.clear();JF360::opaqueArt=true;int framesBeforeArt=g_renderManager.commits;g_application.Render();
+ assert(count("home")==0&&count("video")==0&&count("hud")==0&&count("dialogs")==1&&count("present")==1&&g_renderManager.commits==framesBeforeArt);
+ events.clear();JF360::opaqueArt=false;g_application.Render();assert(count("video")==1&&count("hud")==1&&count("present")==1);
  events.clear();{CSingleLock frame(g_renderManager.frame);g_graphicsContext.TLock();g_ApplicationRenderer.Render(true);assert(g_graphicsContext.deviceDepth==1);g_graphicsContext.TUnlock();}assert(count("legacy overlay")==1);
  events.clear();g_windowManager.current=WINDOW_HOME;g_application.Render();assert(count("home")==0&&count("video")==1&&count("present")==1&&count("hud")==0);
  events.clear();g_windowManager.current=11000;g_application.Render();assert(count("home")==1&&count("video")==0&&count("present")==1);

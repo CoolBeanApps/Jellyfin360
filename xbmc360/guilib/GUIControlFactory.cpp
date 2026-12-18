@@ -283,6 +283,9 @@ bool CGUIControlFactory::GetTexture(const TiXmlNode* pRootNode, const char* strT
 	if (background && strnicmp(background, "true", 4) == 0)
 		image.useLarge = true;
 
+	const char *pixelalign = pNode->Attribute("pixelalign");
+	image.pixelAligned = !pixelalign || strcmpi(pixelalign, "false") != 0;
+
 	image.filename = (pNode->FirstChild() && pNode->FirstChild()->ValueStr() != "-") ? pNode->FirstChild()->Value() : "";
 
 	return true;

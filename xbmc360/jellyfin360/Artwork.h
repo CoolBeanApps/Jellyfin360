@@ -15,12 +15,30 @@ inline bool IsDirectArtwork(const std::string& url) {
   std::string type=route.substr(image+8);
   return type=="Primary"||type=="Backdrop"||type=="Backdrop/0"||type=="Thumb"||type=="Logo";
 }
+inline bool HasArtworkOption(const std::string& url, const std::string& option) {
+  size_t position = url.find('?');
+  if (position == std::string::npos) return false;
+  do {
+    ++position;
+    size_t end = url.find_first_of("&#", position);
+    if (url.compare(position, end - position, option) == 0) return true;
+    position = end;
+  } while (position != std::string::npos && url[position] == '&');
+  return false;
+}
 inline bool IsDirectPngArtwork(const std::string& url) {
-  if(!IsDirectArtwork(url))return false;
-  size_t query=url.find('?');if(query==std::string::npos)return false;
-  size_t at=url.find("Format=Png",query+1);
-  return at!=std::string::npos&&(at==query+1||url[at-1]=='&')&&
-    (at+10==url.size()||url[at+10]=='&');
+  return HasArtworkOption(url, "Format=Png") && IsDirectArtwork(url);
+}
+inline void ScreensaverArtworkBounds(bool portrait, int& width, int& height) {
+  width = portrait ? 1280 : 1920;
+  height = portrait ? 1920 : 1080;
+}
+inline void ApplyScreensaverArtworkBounds(const std::string& url, int& width, int& height) {
+  // The dedicated requests and their decode bounds agree even on a 720p GUI.
+  if (HasArtworkOption(url, "jf360_image=5") && IsDirectArtwork(url))
+    ScreensaverArtworkBounds(false, width, height);
+  else if (HasArtworkOption(url, "jf360_image=6") && IsDirectArtwork(url))
+    ScreensaverArtworkBounds(true, width, height);
 }
 inline void ArtworkSize(unsigned sourceWidth,unsigned sourceHeight,int limitWidth,int limitHeight,
                         unsigned& width,unsigned& height) {

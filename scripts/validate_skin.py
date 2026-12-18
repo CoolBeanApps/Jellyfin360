@@ -39,7 +39,20 @@ for name in ['jf-background.png','jf-sidebar.png','jf-panel.png']:
 for name in ['jf-player-vignette.png','jf-hero-shade.png','jf-rail-shade.png']:
  im=Image.open(root/'media'/name).convert('RGBA');assert im.getextrema()[3][1]>=200 and im.getextrema()[3][0]<100
 mask=Image.open(root/'media/jf-rounded-wide-mask.png').convert('RGBA');assert mask.getpixel((0,0))[3]==0
-assert len(E.parse(root/'JellyfinArtwork.xml').findall('.//animation[@effect="slide"]'))==2
+pans = []
+for control in E.parse(root/'JellyfinArtwork.xml').findall('.//control[@type="image"]'):
+ pan = control.find('animation[@effect="slide"]')
+ if pan is None:
+  continue
+ pans.append(pan)
+ assert control.find('texture').get('pixelalign') == 'false'
+ assert pan.get('tween') == 'linear'
+ x, y = (float(control.findtext(axis)) for axis in ('posx', 'posy'))
+ width, height = (float(control.findtext(axis)) for axis in ('width', 'height'))
+ for endpoint in ('start', 'end'):
+  dx, dy = (float(value) for value in pan.get(endpoint).split(','))
+  assert x + dx <= 0 and y + dy <= 0 and x + dx + width >= 1280 and y + dy + height >= 720
+assert len(pans) == 2
 for name in ['JellyfinControls.xml','JellyfinOptions.xml']:
  assert any(t.text=='jf-player-vignette.png' for t in E.parse(root/name).findall('.//texture'))
 style=E.parse(root/'JellyfinCaptionStyle.xml').find('controls/control/texture');assert style.text=='jf-white.png' and style.get('colordiffuse')=='ff101014'

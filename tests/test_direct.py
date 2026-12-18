@@ -334,6 +334,30 @@ JF360::DirectResponse HostFetch(const std::string& url){FetchJob j;j.url=url;Fet
         self.assertEqual([s.get("id") for s in home.findall("section")], ["views", "resume", "movies", "shows", "nextup"])
         self.assertTrue(home.findall("showcase/slide"))
 
+    def test_screensaver_requests_sharper_art_without_enlarging_home_images(self):
+        home = self.request("/v1/home.xml")
+        slide = home.find("showcase/slide[id='movie']")
+        regular = parse_qs(urlsplit(slide.findtext("backdrop")).query)
+        self.assertEqual((regular["MaxWidth"], regular["MaxHeight"]), (["960"], ["540"]))
+        full_size = urlsplit(slide.findtext("screensaverart"))
+        self.assertEqual(full_size.path, "/jellyfin/Items/movie/Images/Backdrop")
+        query = parse_qs(full_size.query)
+        self.assertEqual((query["MaxWidth"], query["MaxHeight"], query["jf360_image"]),
+                         (["1920"], ["1080"], ["5"]))
+        self.assertEqual(self.request("/v1/details.xml?id=movie").findtext("screensaverart"),
+                         slide.findtext("screensaverart"))
+
+        original = Fixture.movies[0]["BackdropImageTags"]
+        try:
+            Fixture.movies[0]["BackdropImageTags"] = []
+            poster = urlsplit(self.request("/v1/details.xml?id=movie").findtext("screensaverart"))
+            self.assertEqual(poster.path, "/jellyfin/Items/movie/Images/Primary")
+            query = parse_qs(poster.query)
+            self.assertEqual((query["MaxWidth"], query["MaxHeight"], query["jf360_image"]),
+                             (["1280"], ["1920"], ["6"]))
+        finally:
+            Fixture.movies[0]["BackdropImageTags"] = original
+
     def test_title_logos_preserve_alpha_and_inherit_from_series(self):
         original = copy.deepcopy(Fixture.movies[0])
         episode = copy.deepcopy(Fixture.episodes[0])

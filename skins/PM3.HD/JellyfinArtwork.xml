@@ -17,13 +17,13 @@
       <animation effect="fade" start="0" end="100" time="1100">Visible</animation>
       <animation effect="fade" start="100" end="0" time="1100">Hidden</animation>
       <control type="image">
-        <posx>-48</posx>
-        <posy>-24</posy>
-        <width>1376</width>
-        <height>774</height>
-        <texture background="true" fallback="jf-background.png">$INFO[Window(Home).Property(jf.artAimage)]</texture>
+        <posx>-96</posx>
+        <posy>-54</posy>
+        <width>1472</width>
+        <height>828</height>
+        <texture background="true" pixelalign="false" fallback="jf-background.png">$INFO[Window(Home).Property(jf.artAimage)]</texture>
         <aspectratio>scale</aspectratio>
-        <animation effect="slide" start="-24,0" end="24,0" time="14500" tween="linear" condition="StringCompare(Window(Home).Property(jf.artslot),A)">Conditional</animation>
+        <animation effect="slide" start="-72,0" end="72,0" time="14500" tween="linear" condition="StringCompare(Window(Home).Property(jf.artslot),A)">Conditional</animation>
       </control>
       <control type="image">
         <posx>0</posx>
@@ -97,13 +97,13 @@
       <animation effect="fade" start="0" end="100" time="1100">Visible</animation>
       <animation effect="fade" start="100" end="0" time="1100">Hidden</animation>
       <control type="image">
-        <posx>-48</posx>
-        <posy>-24</posy>
-        <width>1376</width>
-        <height>774</height>
-        <texture background="true" fallback="jf-background.png">$INFO[Window(Home).Property(jf.artBimage)]</texture>
+        <posx>-96</posx>
+        <posy>-54</posy>
+        <width>1472</width>
+        <height>828</height>
+        <texture background="true" pixelalign="false" fallback="jf-background.png">$INFO[Window(Home).Property(jf.artBimage)]</texture>
         <aspectratio>scale</aspectratio>
-        <animation effect="slide" start="24,0" end="-24,0" time="14500" tween="linear" condition="StringCompare(Window(Home).Property(jf.artslot),B)">Conditional</animation>
+        <animation effect="slide" start="72,0" end="-72,0" time="14500" tween="linear" condition="StringCompare(Window(Home).Property(jf.artslot),B)">Conditional</animation>
       </control>
       <control type="image">
         <posx>0</posx>

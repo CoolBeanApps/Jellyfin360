@@ -30,7 +30,7 @@ pre=r'''
 #include "jellyfin360/MusicTransport.h"
 typedef uint32_t color_t;typedef float FLOAT;const int D3DPT_TRIANGLESTRIP=1,XBFONT_CENTER_Y=4,XBFONT_CENTER_X=2,XBFONT_LEFT=0,MUSIC_WINDOW=13705;
 struct CGUIInfoColor{color_t color;CGUIInfoColor(color_t c=0xffffffff):color(c){}operator color_t()const{return color;}CGUIInfoColor& operator=(color_t c){color=c;return *this;}void Parse(const std::string& s,int){color=s.find("accentText")!=std::string::npos?0xff080a0c:0xff00c8f0;}void Update(){}};
-struct Border{float left=0,right=0,top=0,bottom=0;};struct CTextureInfo{std::string filename;Border border;CGUIInfoColor tint;int orientation=0;CTextureInfo(const std::string& n=""):filename(n){}};
+struct Border{float left=0,right=0,top=0,bottom=0;};struct CTextureInfo{std::string filename;Border border;CGUIInfoColor tint;int orientation=0;bool pixelAligned=true;CTextureInfo(const std::string& n=""):filename(n){}};
 struct CPoint{float x=0,y=0;CPoint(float x=0,float y=0):x(x),y(y){}};
 struct CRect{float x1=0,y1=0,x2=0,y2=0;CRect(float a=0,float b=0,float c=0,float d=0):x1(a),y1(b),x2(c),y2(d){}float Width()const{return x2-x1;}float Height()const{return y2-y1;}bool IsEmpty()const{return Width()<=0||Height()<=0;}void SetRect(float a,float b,float c,float d){x1=a;y1=b;x2=c;y2=d;}CRect& operator+=(const CPoint& p){x1+=p.x;x2+=p.x;y1+=p.y;y2+=p.y;return *this;}};
 namespace MathUtils{int round_int(float x){return (int)std::floor(x+0.5f);}}
@@ -64,6 +64,17 @@ struct MusicWindow:CGUIWindow{
 void dump(const char* path){std::ofstream out(path);for(auto& q:quads){out<<q.owner<<" "<<q.texture;for(float v:q.xy)out<<" "<<v;for(float v:q.uv)out<<" "<<v;for(float v:q.color)out<<" "<<v;out<<"\n";}}
 int main(int argc,char** argv){
  assert(argc==3);media=argv[1];std::string output=argv[2];MusicWindow window;
+ CTextureInfo art("jf-background.png");
+ CGUITexture snapped(10.25f,20.125f,128,72,art);
+ snapped.Render();
+ assert(quads.size()==1&&quads.back().xy[0]==9.5f&&quads.back().xy[1]==19.5f);
+ art.pixelAligned=false;
+ CGUITexture panning(10.25f,20.125f,128,72,art);
+ panning.Render();
+ assert(quads.size()==2&&quads.back().xy[0]==9.75f&&quads.back().xy[1]==19.625f);
+ panning.SetPosition(10.375f,20.125f);
+ panning.Render();
+ assert(quads.size()==3&&quads.back().xy[0]==9.875f);
  // Reproduce a mixed old skin: offset white selectors and duplicate transport buttons.
  for(float x:{348.f,436.f,854.f})window.AddControl(new CGUIControl(MUSIC_WINDOW,0,x,550,68,60));
  window.AddControl(new CGUIControl(MUSIC_WINDOW,2,438,552,72,56));window.OnWindowLoaded();assert(window.Children().size()==8);
